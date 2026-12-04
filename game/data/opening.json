@@ -1,0 +1,22 @@
+{
+  "script": [
+    { "pattern": "bubbles", "formation": "line" },
+    { "pattern": "pearls", "formation": "line" },
+    { "pattern": "net" },
+    { "pattern": "bubbles", "formation": "arc_up" },
+    { "pattern": "jelly" },
+    { "pattern": "bubbles", "formation": "wave" },
+    { "pattern": "shark" },
+    { "pattern": "pearls", "formation": "arc_down" },
+    { "pattern": "moray" },
+    { "pattern": "bubbles", "formation": "slope_up" },
+    { "pattern": "buried" },
+    { "pattern": "bird_bait" },
+    { "pattern": "bubbles", "formation": "pick" },
+    { "pattern": "clam" },
+    { "pattern": "mega" },
+    { "pattern": "bubbles", "formation": "pick" },
+    { "pattern": "shield" },
+    { "pattern": "tiger" }
+  ]
+}

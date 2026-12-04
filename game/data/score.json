@@ -1,0 +1,8 @@
+{
+  "px_per_metre": 40,
+  "fast_above_mul": 1.3,
+  "fast_points_per_s": 4,
+  "flow_award_share": 0.5,
+  "award_flow_above_mul": 1.6,
+  "full_set_points": 5
+}

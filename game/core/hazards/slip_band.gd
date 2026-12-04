@@ -1,0 +1,48 @@
+class_name SlipBand
+extends Hazard
+## A band across the water (top .. bottom) that only a small Puff slips through; Mega smashes it.
+## Nets and jellyfish set the band.
+
+var top: float = 0.0
+var bottom: float = 0.0
+var smashed: bool = false
+
+var _inside: bool = false
+var _spent: bool = false
+
+
+func step(_dt: float, puff: PuffModel, field: HazardField) -> void:
+	var sx: float = _screen_x(puff)
+	if phase == Phase.WAIT and sx <= field.width + num("warn_px"):
+		_warn(field)
+	if not _spent:
+		_pass(sx, puff, field)
+	if _spent or (sx < puff.puff_x - num("reach_x") and phase != Phase.WAIT):
+		phase = Phase.DONE
+	_drop_when_behind(puff, field)
+
+
+func _pass(sx: float, puff: PuffModel, field: HazardField) -> void:
+	var edge: float = puff.size.radius * num("edge_share")
+	var over: bool = puff.swim.y + edge > top and puff.swim.y - edge < bottom
+	var reach: float = num("reach_x") + (num("mega_reach_x") if puff.mega.is_active() else 0.0)
+	if absf(sx - puff.puff_x) < reach:
+		if phase == Phase.WARN and absf(sx - puff.puff_x) < num("reach_x"):
+			phase = Phase.ACTIVE
+		if over:
+			_meet(puff, field)
+	elif _inside and sx < puff.puff_x - num("reach_x"):
+		_spent = true
+		_beat(field, &"slip")
+
+
+func _meet(puff: PuffModel, field: HazardField) -> void:
+	if puff.mega.is_active():
+		_spent = true
+		smashed = true
+		_beat(field, &"smash")
+	elif not puff.is_small():
+		_spent = true
+		_hit(field)
+	else:
+		_inside = true

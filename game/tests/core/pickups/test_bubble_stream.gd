@@ -50,15 +50,55 @@ func test_the_first_set_waits_at_mid_height_ahead_of_puff() -> void:
 	var stream: BubbleStream = _stream(3)
 	stream.advance(0.0)
 	assert_eq(stream.positions[0], Vector2(Kit.num("bubbles.first_x"), Kit.num("bubbles.first_y")))
+	assert_eq(stream.positions[1].y, Kit.num("bubbles.first_y"), "the first set is a plain line")
 
 
 func test_bubbles_stay_in_the_swim_band_and_size_range() -> void:
 	var stream: BubbleStream = _stream(5)
 	_walk(stream, 40000.0)
-	var wave: float = Kit.num("bubbles.wave_px")
 	for i: int in stream.positions.size():
-		assert_between(stream.positions[i].y, Kit.num("bubbles.y_min") - wave, Kit.num("bubbles.y_max") + wave)
+		assert_between(stream.positions[i].y, Kit.num("formations.band.top_px"), Kit.num("formations.band.bottom_px"))
 		assert_between(stream.radii[i], Kit.num("bubbles.radius_min"), Kit.num("bubbles.radius_max"))
+
+
+func test_sets_come_in_more_than_one_shape() -> void:
+	var stream: BubbleStream = _stream(8)
+	_walk(stream, 40000.0)
+	var sizes: Dictionary = {}
+	for id: int in stream.set_ids:
+		sizes[id] = sizes.get(id, 0) + 1
+	var distinct: Dictionary = {}
+	for id: int in sizes:
+		distinct[sizes[id]] = true
+	assert_gt(distinct.size(), 1, "every set had the same number of bubbles")
+
+
+func _first_set(stream: BubbleStream) -> PackedInt32Array:
+	var out: PackedInt32Array = PackedInt32Array()
+	for i: int in stream.set_ids.size():
+		if stream.set_ids[i] == 0:
+			out.append(i)
+	return out
+
+
+func test_gulping_a_whole_set_finishes_it_once() -> void:
+	var stream: BubbleStream = _stream(4)
+	stream.advance(0.0)
+	var first: PackedInt32Array = _first_set(stream)
+	stream.remove(first.slice(1))
+	assert_eq(stream.take_finished_sets(), 0, "one bubble is still out")
+	stream.remove(_first_set(stream))
+	assert_eq(stream.take_finished_sets(), 1)
+	assert_eq(stream.take_finished_sets(), 0)
+
+
+func test_a_set_with_a_bubble_left_behind_can_not_be_finished() -> void:
+	var stream: BubbleStream = _stream(4)
+	stream.advance(0.0)
+	var first: PackedInt32Array = _first_set(stream)
+	stream.remove(first.slice(0, first.size() - 1))
+	stream.advance(Kit.num("bubbles.first_x") + 3000.0)
+	assert_eq(stream.take_finished_sets(), 0)
 
 
 func test_passed_bubbles_are_dropped() -> void:

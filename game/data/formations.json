@@ -1,0 +1,57 @@
+{
+  "band": { "top_px": 90, "bottom_px": 405 },
+  "first": "line",
+  "shapes": {
+    "line": { "shape": "path", "weight": 6, "count": [5, 7], "spacing_px": [28, 36], "scale": [1, 1] },
+    "slope_up": { "shape": "path", "weight": 6, "count": [5, 7], "spacing_px": [28, 36], "scale": [0.8, 1.2], "rise_px": 90 },
+    "slope_down": { "shape": "path", "weight": 6, "count": [5, 7], "spacing_px": [28, 36], "scale": [0.8, 1.2], "rise_px": -90 },
+    "arc_up": { "shape": "path", "weight": 7, "count": [6, 8], "spacing_px": [28, 34], "scale": [0.8, 1.3], "arc_px": 55 },
+    "arc_down": { "shape": "path", "weight": 7, "count": [6, 8], "spacing_px": [28, 34], "scale": [0.8, 1.3], "arc_px": -55 },
+    "wave": {
+      "shape": "path", "weight": 9, "count": [6, 8], "spacing_px": [28, 34], "scale": [1, 1],
+      "wave_px": [18, 45], "wave_cycles": [0.6, 1.5], "mirror": true
+    },
+    "zigzag": {
+      "shape": "path", "weight": 6, "count": [7, 9], "spacing_px": [26, 32], "scale": [0.8, 1.2],
+      "zigzag_px": 30, "zigzag_cycles": [1.5, 2], "flip": true
+    },
+    "vee": { "shape": "path", "weight": 5, "count": [7, 7], "spacing_px": [26, 32], "scale": [0.8, 1.2], "vee_px": 70 },
+    "inverted_vee": { "shape": "path", "weight": 5, "count": [7, 7], "spacing_px": [26, 32], "scale": [0.8, 1.2], "vee_px": -70 },
+    "column": {
+      "shape": "path", "weight": 3, "count": [5, 6], "spacing_px": [28, 32], "scale": [0.9, 1.1],
+      "x_share": 0.12, "rise_px": 150, "flip": true
+    },
+    "staircase_up": {
+      "shape": "path", "weight": 4, "count": [6, 8], "spacing_px": [28, 34], "scale": [0.8, 1.2],
+      "steps": 3, "step_px": 45
+    },
+    "staircase_down": {
+      "shape": "path", "weight": 4, "count": [6, 8], "spacing_px": [28, 34], "scale": [0.8, 1.2],
+      "steps": 3, "step_px": -45
+    },
+    "double_row": {
+      "shape": "path", "weight": 4, "count": [3, 4], "spacing_px": [32, 38], "scale": [1, 1],
+      "rows": 2, "row_gap_px": [40, 56]
+    },
+    "cloud": {
+      "shape": "path", "weight": 4, "count": [6, 8], "spacing_px": [20, 26], "scale": [1, 1],
+      "jitter_px": 55, "jitter_x_px": 14
+    },
+    "diamond": {
+      "shape": "points", "weight": 3, "size_px": [34, 44], "scale": [1, 1],
+      "points": [[-1, 0], [-0.5, -0.5], [0, -1], [0.5, -0.5], [1, 0], [0.5, 0.5], [0, 1], [-0.5, 0.5]]
+    },
+    "heart": {
+      "shape": "points", "weight": 2, "size_px": [36, 44], "scale": [1, 1],
+      "points": [
+        [0, 0.9], [-0.55, 0.35], [-0.95, -0.2], [-0.75, -0.75], [-0.3, -0.8], [0, -0.4],
+        [0.3, -0.8], [0.75, -0.75], [0.95, -0.2], [0.55, 0.35]
+      ]
+    },
+    "ring": { "shape": "polar", "weight": 3, "count": [8, 8], "radius_px": [40, 50], "scale": [1, 1], "turns": 1, "closed": true },
+    "spiral": {
+      "shape": "polar", "weight": 2, "count": [8, 9], "radius_px": [46, 56], "scale": [1, 1],
+      "turns": 1.6, "start_share": 0.2, "mirror": true, "flip": true
+    }
+  }
+}

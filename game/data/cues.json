@@ -1,16 +1,7 @@
 {
-  "pop_decay_per_s": 5,
   "events": {
-    "gulp": { "pop": 0.06 },
-    "boost": { "pop": 0.18, "haptic_ms": 25 },
-    "chain": { "pop": 0.12 },
-    "flow_up": { "flash_s": 0.15 },
-    "fever_start": { "flash_s": 0.4 },
-    "mega_start": { "pop": 0.35, "flash_s": 0.4, "haptic_ms": 70 },
-    "mega_boost": { "haptic_ms": 40 },
-    "mega_end": { "pop": -0.2 },
-    "thud": { "pop": -0.12 },
-    "hurt": { "flash_s": 0.3 },
-    "shield_saved": { "flash_s": 0.3 }
+    "boost": { "haptic_ms": 25 },
+    "mega_start": { "haptic_ms": 70 },
+    "mega_boost": { "haptic_ms": 40 }
   }
 }

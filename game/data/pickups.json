@@ -1,0 +1,36 @@
+{
+  "drop_behind_px": 300,
+  "trail": {
+    "spacing_px": 34,
+    "wave_px": 40,
+    "wave_step": 0.8
+  },
+  "kinds": {
+    "pearl": {
+      "touch_px": 10,
+      "points": 2,
+      "stats": { "pearls": 1 }
+    },
+    "clam_pearl": {
+      "pass_px": 50,
+      "award": 4,
+      "stats": { "pearls": 1, "escapes": 1 }
+    },
+    "buried_pearl": {
+      "reach_px": 44,
+      "above_floor_px": 75,
+      "jet_min": 0.3,
+      "award": 8,
+      "stats": { "pearls": 1 }
+    },
+    "o2_tank": {
+      "touch_px": 18
+    },
+    "shield": {
+      "touch_px": 18
+    },
+    "mega": {
+      "touch_px": 18
+    }
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "first_x": 1080,
+  "ahead_px": 1360,
+  "max_threats": 3,
+  "late_after": 17,
+  "crowded_pattern": "bubbles",
+  "gap": {
+    "min": 420,
+    "max": 540,
+    "speed_ref": 265,
+    "speed_power": 0.7,
+    "level_px": 30000,
+    "level_shrink": 0.25,
+    "early_until": 17,
+    "early_scale": 1.25
+  },
+  "seabed": [
+    { "height": 26, "per_px": 0.0042, "phase": 0 },
+    { "height": 15, "per_px": 0.011, "phase": 1 },
+    { "height": 7, "per_px": 0.029, "phase": 2 }
+  ],
+  "picks": [
+    { "pattern": "net", "weight": 12 },
+    { "pattern": "jelly", "weight": 11 },
+    { "pattern": "shark", "weight": 10 },
+    { "pattern": "moray", "weight": 11 },
+    { "pattern": "clam", "weight": 4, "late_weight": 8 },
+    { "pattern": "tiger", "weight": 0, "late_weight": 7, "none_live": "tiger", "since": { "mark": "tiger", "over": 8 } },
+    { "pattern": "bird_bait", "weight": 7 },
+    { "pattern": "buried", "weight": 8 },
+    { "pattern": "bubbles", "weight": 12, "low_o2_below": 40, "low_o2_weight": 24 },
+    { "pattern": "pearls", "weight": 6 },
+    { "pattern": "combo", "weight": 0, "late_weight": 9, "late_per_px": 0.0004 },
+    { "pattern": "power_up", "weight": 10, "since": { "mark": "power", "over": 6 } }
+  ],
+  "patterns": {
+    "bubbles": {
+      "gap_scale": 0.8,
+      "place": [{ "pickup": "bubble", "formation": "pick", "args": { "y": { "early_until": 3, "early": 250, "then": null } } }]
+    },
+    "pearls": {
+      "gap_scale": 0.8,
+      "place": [{ "pickup": "pearl", "formation": "pick" }]
+    },
+    "net": {
+      "place": [{ "hazard": "net", "args": { "variant": { "early_until": 4, "early": "full", "then": { "pick": ["full", "top", "bot"] } } } }]
+    },
+    "jelly": {
+      "after_per_hazard": 40,
+      "place": [{
+        "hazard": "jelly", "count": { "early_until": 7, "early": 1, "then": { "pick": [1, 2, 3] } }, "dx_step": 70,
+        "each": { "y": [108, 300] }, "apart": { "key": "y", "min": 110, "tries": 20 }
+      }]
+    },
+    "shark": {
+      "after": 80,
+      "place": [{ "hazard": "shark", "args": { "y": { "early_until": 6, "early": 250, "then": [118, 410] } } }]
+    },
+    "moray": {
+      "after": 60,
+      "place": [{ "hazard": "moray" }]
+    },
+    "clam": {
+      "after": 140,
+      "place": [{ "hazard": "clam", "args": { "cy": [240, 320], "min_gap": { "early_until": 20, "early": 96, "then": 56 } } }]
+    },
+    "tiger": {
+      "marks": ["tiger"],
+      "place": [{ "hazard": "tiger" }]
+    },
+    "buried": {
+      "after": 200,
+      "place": [{ "pickup": "buried_pearl", "count": 3, "dx_step": [120, 170], "on_floor": true }]
+    },
+    "bird_bait": {
+      "after": 160,
+      "place": [
+        { "pickup": "pearl", "formation": "line", "args": { "y": 100 } },
+        { "hazard": "jelly", "dx": 60, "when_over": 8, "args": { "y": [250, 300] } },
+        { "hazard": "jelly", "dx": 190, "when_over": 8, "args": { "y": [230, 290] } }
+      ]
+    },
+    "bird_jelly": {
+      "after": 160,
+      "place": [
+        { "pickup": "pearl", "formation": "line", "args": { "y": 100 } },
+        { "hazard": "jelly", "dx": 60, "args": { "y": [250, 300] } },
+        { "hazard": "jelly", "dx": 190, "args": { "y": [230, 290] } }
+      ]
+    },
+    "moray_net": {
+      "after": 320,
+      "place": [
+        { "hazard": "moray" },
+        { "hazard": "net", "dx": [240, 300], "args": { "variant": "full" } }
+      ]
+    },
+    "tiger_clam": {
+      "after": 950,
+      "marks": ["tiger"],
+      "place": [
+        { "hazard": "tiger" },
+        { "hazard": "clam", "dx": 900, "args": { "cy": [240, 320] } }
+      ]
+    },
+    "combo": {
+      "one_of": ["moray_net", "tiger_clam", "bird_jelly"]
+    },
+    "power_up": {
+      "marks": ["power"],
+      "place": [{ "pickup": { "pick": ["o2_tank", "shield"] }, "args": { "y": [118, 410] } }]
+    },
+    "mega": {
+      "marks": ["power"],
+      "place": [{ "pickup": "mega", "args": { "y": [118, 410] } }]
+    },
+    "shield": {
+      "marks": ["power"],
+      "place": [{ "pickup": "shield", "args": { "y": [118, 410] } }]
+    }
+  }
+}
