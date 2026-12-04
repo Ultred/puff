@@ -1,0 +1,28 @@
+---
+name: puff-character-art
+description: Making or changing any Puff character, hazard or sprite art in ChatGPT (cast sheets, poses, blinks, mouths, sprite strips, new hazards). Prompt rules, the checks every render must pass, and how it gets cut into the game.
+---
+
+# Puff character art (ChatGPT only, cut out, never redrawn)
+
+Rules: `CLAUDE.md` (art), `docs/art/STYLE.md`, `docs/art/CHARACTERS.md`. Research: `docs/research/character-design.md`.
+
+## Where to ask
+- Cast (Puff, Crab, Chef, Blitz): the cast chat "Create Character Sheet". Hazards, world, sprites: "Create hazard asset sheet" (the style anchor). UI: "Create game UI kit image".
+- Saved references (ChatGPT Images 2.6): `@style-anchor`, `@puff-ref`, `@crab-ref`, `@chef-ref`, `@blitz-ref` when set up; otherwise point at "the FIRST image in this chat".
+
+## Prompt shape
+1. "Create an image." first (or it may only answer in text; if it stalls: "Please generate that ... image now.").
+2. Name the reference and what to keep: "EXACTLY the X from the FIRST image in this chat (same colours, hand-painted style, ink and texture; not smoother)".
+3. Restate the character's fixed details every time (Puff: yellow, few orange-brown spots, orange fins, one buck tooth, curled tail, huge eyes).
+4. Edits: "change ONLY X; keep everything else". Blinks and mouths are edits of the approved pose; cut out only the eye or mouth.
+5. Sprite strips: one row, equal cells, the anchor point (hinge, bell top, base) at the SAME place in every cell, flat plain WHITE background, no text, no props, small even changes; one strip in one pass.
+
+## Checks before it goes in
+- Lay it over the approved base: any repaint or style drift outside the change → discard.
+- Solid-black silhouette at play size reads; greyscale on the real reef reads; named in under 2 seconds.
+- Round shapes for friends, pointed for threats; one main feature per character.
+- Sprite frames that repaint the texture boil: prefer mesh bend of one pose; use strips only where the shape really changes (chomp, pulse, snap).
+
+## Into the game
+Download with a JS blob fetch from the chat into `art/approved/` (lossless), cut with the shared matting (`art/tools/matting.py`, `godot_import.py`) through the right cutter, lossless + mipmaps, 3x. Log the render in `plan/DECISION-LOG.md` when it changes a design.
