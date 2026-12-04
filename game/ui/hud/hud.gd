@@ -4,8 +4,9 @@ extends CanvasLayer
 ## bubbles and the O2 bar (water revealed by amount) with the star and gold Mega bar under it top-left, FLOW pips in
 ## the middle, then the score and distance and the pearl count as clean text (no boards), and the round pause button.
 ## Everything sits on one row of hud.board_h inside the safe area, over a soft shade that lifts it off the scene.
-## The run scene feeds it with show_state({o2, mega, flow, fever, score, distance, pearls}); o2 and mega are 0..1.
-## Low O2 flashes the water and emits low_o2_changed, which drives the WarnRing round Puff.
+## The run scene feeds it with show_state({o2, mega, flow, fever, score, distance, pearls, boost}); o2, mega and
+## boost are 0..1.
+## Low O2 flashes the water and emits low_o2_changed, which drives the red edge pulse (AlarmVignette).
 
 signal low_o2_changed(low: bool)
 signal pause_pressed
@@ -51,6 +52,8 @@ func show_state(state: Dictionary) -> void:
 		_set_low(o2 < UiTokens.hud(&"low_o2"))
 	if state.has("mega"):
 		_o2_board.mega.value = state["mega"]
+	if state.has("boost"):
+		_o2_board.life.set_boost(state["boost"])
 	if state.has("flow") or state.has("fever"):
 		_flow.set_level(state.get("flow", 0), state.get("fever", false))
 	if state.has("score"):
@@ -69,6 +72,8 @@ func show_state(state: Dictionary) -> void:
 ## radius; the word lands fully above-right of her (below-right near the top). A word isn't repeated within
 ## motion.status_repeat_s of its last showing.
 func pop_status(key: String, at: Vector2, radius: float = 0.0) -> void:
+	if UiTokens.list("o2_life.hit_words").has(key):
+		_o2_board.life.hit()
 	_status.pop(key, at, radius)
 
 

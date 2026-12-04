@@ -63,6 +63,22 @@ func test_the_traps_teeth_sit_on_the_live_gap_and_its_cage_reaches_surface_and_f
 	assert_almost_eq(foot.position.y, clam.floor_y - clam.y + view.look("foot_sink_px"), 0.01)
 
 
+func test_the_top_jaw_drops_through_every_closing_drawing_as_the_gap_shrinks() -> void:
+	var field: HazardField = Kit.field()
+	var puff: PuffModel = Kit.puff(MIDDLE)
+	var clam: GiantClam = Kit.place(field, &"clam", puff, 1100.0, {"cy": MIDDLE}) as GiantClam
+	var view: HazardView = _view(GiantClamView, clam)
+	var tops: Array[Sprite2D] = view.get("_tops")
+	var seen: Dictionary = {}
+	while clam.gap > clam.min_gap:
+		Kit.glide(puff, field, DT, 345.0)
+		view.call("_animate", DT)
+		for i: int in tops.size():
+			if tops[i].visible and tops[i].modulate.a >= 1.0:
+				seen[i] = true
+	assert_eq(seen.size(), tops.size(), "every top-jaw drawing was the one shown at some gap")
+
+
 func test_the_trap_snaps_shut_then_bounces_then_holds() -> void:
 	var field: HazardField = Kit.field()
 	var puff: PuffModel = Kit.puff(MIDDLE)
@@ -72,8 +88,12 @@ func test_the_trap_snaps_shut_then_bounces_then_holds() -> void:
 	while clam.gap > clam.min_gap:
 		Kit.glide(puff, field, DT, 345.0)
 	view.call("_animate", DT)
-	assert_false((view.get("_top") as Sprite2D).visible, "the open jaws give way to the snapped pair")
-	assert_true(snaps[0].visible)
+	assert_false((view.get("_top") as Sprite2D).visible, "the open jaws give way to the closing drawings")
+	var approach: Array[Sprite2D] = view.get("_approach")
+	assert_true(approach[0].visible, "the in-betweens with the teeth overlapping play first")
+	for _i: int in ceili(view.look("approach_s") * approach.size() / DT) + 1:
+		view.call("_animate", DT)
+	assert_true(snaps[0].visible, "then the snapped pair")
 	var seen_bounce: bool = false
 	for _i: int in 60:
 		view.call("_animate", DT)

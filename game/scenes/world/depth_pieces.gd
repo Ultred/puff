@@ -19,7 +19,8 @@ static func wide(layer: Node2D, spec: Dictionary) -> float:
 	return tile.period()
 
 
-## Props stand on bottom_y [min, max]; with peek_px [min, max] only that much of each shows above edge_y.
+## Props stand on bottom_y [min, max]; with peek_px [min, max] only that much of each shows above edge_y. "sway"
+## {art: {deg, period_s}} sways those pieces.
 static func props(layer: Node2D, spec: Dictionary) -> float:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(spec["seed"])
@@ -44,6 +45,10 @@ static func props(layer: Node2D, spec: Dictionary) -> float:
 			var bottoms: Array = spec["bottom_y"]
 			y = rng.randf_range(float(bottoms[0]), float(bottoms[1]))
 		s.position = Vector2(x, y)
+		var sways: Dictionary = spec.get("sway", {})
+		if sways.has(name):
+			var sway: Dictionary = sways[name]
+			DepthFx.set_sway(s, float(sway["deg"]), rng.randf_range(float(sway["period_s"][0]), float(sway["period_s"][1])), rng)
 		s.use_parent_material = true
 		layer.add_child(s)
 	return period

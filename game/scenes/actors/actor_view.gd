@@ -59,7 +59,12 @@ func _animate(_dt: float) -> void:
 
 ## A sprite of the look under `key` in this kind's table (data/views.json).
 func add_art(key: String = "body", size: Vector2 = Vector2.ZERO) -> ArtSprite:
-	var sprite: ArtSprite = ArtSprite.make(Tuning.data.table(_path + key), size)
+	return add_art_of(Tuning.data.table(_path + key), size)
+
+
+## A sprite of a look given as a table.
+func add_art_of(look_table: Dictionary, size: Vector2 = Vector2.ZERO) -> ArtSprite:
+	var sprite: ArtSprite = ArtSprite.make(look_table, size)
 	# Warnings (_draw) stay on top of the art.
 	sprite.show_behind_parent = true
 	add_child(sprite)

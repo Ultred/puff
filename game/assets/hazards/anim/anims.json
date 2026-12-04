@@ -319,15 +319,239 @@
       "centre_x": 188.8,
       "rope_x": 113.0
     },
+    "mound": {
+      "texture": "res://assets/hazards/anim/chef_trap/mound.png",
+      "size": [
+        2142,
+        363
+      ],
+      "trough_x": 1093,
+      "trough_y": 216,
+      "bottom_y": 357
+    },
+    "top_jaw_1": {
+      "texture": "res://assets/hazards/anim/chef_trap/top_jaw_1.png",
+      "size": [
+        430,
+        315
+      ],
+      "teeth_y": 282,
+      "join_y": 85,
+      "centre_x": 244.0,
+      "rope_x": 112.0,
+      "fit": 0.8634
+    },
+    "top_jaw_2": {
+      "texture": "res://assets/hazards/anim/chef_trap/top_jaw_2.png",
+      "size": [
+        423,
+        310
+      ],
+      "teeth_y": 282,
+      "join_y": 74,
+      "centre_x": 238.8,
+      "rope_x": 111.0,
+      "fit": 0.8684
+    },
+    "approach_1": {
+      "texture": "res://assets/hazards/anim/chef_trap/approach_1.png",
+      "size": [
+        473,
+        395
+      ],
+      "top_join": 66,
+      "bottom_join": 389,
+      "bite_y": 278.0,
+      "centre_x": 265.8,
+      "rope_x": 136.0,
+      "fit": 0.8634
+    },
+    "approach_2": {
+      "texture": "res://assets/hazards/anim/chef_trap/approach_2.png",
+      "size": [
+        473,
+        371
+      ],
+      "top_join": 72,
+      "bottom_join": 365,
+      "bite_y": 267.0,
+      "centre_x": 267.0,
+      "rope_x": 207.0,
+      "fit": 0.8609
+    },
     "snap": [
       "snap_3",
       "snap_4"
+    ],
+    "closing": [
+      "top_jaw",
+      "top_jaw_1",
+      "top_jaw_2"
+    ],
+    "approach": [
+      "approach_1",
+      "approach_2"
     ],
     "size": [
       394,
       615
     ],
     "source": "art/approved/sprites/chef_trap.png"
+  },
+  "trap_smash": {
+    "frames": [
+      {
+        "texture": "res://assets/hazards/anim/trap_smash/0.png",
+        "size": [
+          478,
+          647
+        ],
+        "pivot": [
+          212.6,
+          641.0
+        ],
+        "source_frame": 1,
+        "source_rect": [
+          33,
+          30,
+          511,
+          677
+        ]
+      },
+      {
+        "texture": "res://assets/hazards/anim/trap_smash/1.png",
+        "size": [
+          487,
+          640
+        ],
+        "pivot": [
+          275.0,
+          634.0
+        ],
+        "source_frame": 1,
+        "source_rect": [
+          25,
+          34,
+          512,
+          674
+        ]
+      },
+      {
+        "texture": "res://assets/hazards/anim/trap_smash/2.png",
+        "size": [
+          512,
+          648
+        ],
+        "pivot": [
+          236.5,
+          642.0
+        ],
+        "source_frame": 2,
+        "source_rect": [
+          543,
+          29,
+          1055,
+          677
+        ]
+      },
+      {
+        "texture": "res://assets/hazards/anim/trap_smash/3.png",
+        "size": [
+          515,
+          641
+        ],
+        "pivot": [
+          292.6,
+          635.0
+        ],
+        "source_frame": 2,
+        "source_rect": [
+          558,
+          33,
+          1073,
+          674
+        ]
+      },
+      {
+        "texture": "res://assets/hazards/anim/trap_smash/4.png",
+        "size": [
+          490,
+          618
+        ],
+        "pivot": [
+          253.0,
+          612.0
+        ],
+        "source_frame": 3,
+        "source_rect": [
+          1102,
+          59,
+          1592,
+          677
+        ]
+      },
+      {
+        "texture": "res://assets/hazards/anim/trap_smash/5.png",
+        "size": [
+          495,
+          553
+        ],
+        "pivot": [
+          264.2,
+          547.0
+        ],
+        "source_frame": 3,
+        "source_rect": [
+          1101,
+          121,
+          1596,
+          674
+        ]
+      },
+      {
+        "texture": "res://assets/hazards/anim/trap_smash/6.png",
+        "size": [
+          501,
+          235
+        ],
+        "pivot": [
+          293.6,
+          229.0
+        ],
+        "source_frame": 4,
+        "source_rect": [
+          1646,
+          440,
+          2147,
+          675
+        ]
+      },
+      {
+        "texture": "res://assets/hazards/anim/trap_smash/7.png",
+        "size": [
+          506,
+          214
+        ],
+        "pivot": [
+          219.7,
+          208.0
+        ],
+        "source_frame": 4,
+        "source_rect": [
+          1640,
+          463,
+          2146,
+          677
+        ]
+      }
+    ],
+    "fps": 9,
+    "loop": false,
+    "size": [
+      498,
+      629
+    ],
+    "source": "art/approved/sprites/trap_smash.png"
   },
   "jelly_swim": {
     "frames": [

@@ -7,14 +7,13 @@
 script = ExtResource("1")
 fever_color = Color(1, 0.69, 0.3, 1)
 mega_color = Color(1, 0.88, 0.45, 1)
+gasp_color = Color(0.8, 0.9, 1.05, 1)
 placeholder_fill = Color(0.99, 0.76, 0.13, 1)
 placeholder_line = Color(0.29, 0.14, 0.07, 1)
 
 [node name="Squash" type="Node2D" parent="."]
 
 [node name="Shape" type="Node2D" parent="Squash"]
-
-[node name="Face" type="Node2D" parent="Squash/Shape"]
 
 [node name="Shield" type="Node2D" parent="."]
 script = ExtResource("2")

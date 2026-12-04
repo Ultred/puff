@@ -86,7 +86,7 @@ func _bends(drive: BendDrive) -> Array[Bend]:
 
 # Sampled vertices in game px: the pose fitted to its stage's game radius (poses.json "model_radius").
 func _game_px(bend: Bend, every: int) -> PackedVector2Array:
-	var pose: String = String(bend.name).get_slice("_", 1)
+	var pose: String = String(bend.name).substr(String(bend.name).find("_") + 1)
 	var fit: float = float(BendWeights.pose_entry("puff", pose).get("model_radius", 30.0)) / bend.radius
 	var out := PackedVector2Array()
 	for p: Vector2 in BendMirror.points(bend, every):

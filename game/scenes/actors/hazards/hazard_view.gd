@@ -2,6 +2,8 @@ class_name HazardView
 extends ActorView
 ## The view of one Hazard: its cut art and its warning (data/views.json "hazards"); each kind places and moves them.
 
+const GRADE := preload("res://scenes/actors/hazards/grade.gdshader")
+
 var hazard: Hazard:
 	get:
 		return item as Hazard
@@ -10,6 +12,8 @@ var hazard: Hazard:
 var phase_t: float = 0.0
 
 var _seen_phase: int = -1
+var _smash: FrameAnim
+var _smash_t: float = -1.0
 
 
 func anchor() -> Vector2:
@@ -29,10 +33,30 @@ func warning() -> bool:
 	return hazard.phase == Hazard.Phase.WARN
 
 
+## A material that grades a piece toward the world from the kind's "grade" table (data/views.json): saturation and
+## value, and when given tint (colour) + tint_amount, and foot [from, to, alpha] (see grade.gdshader).
+func grade_material() -> ShaderMaterial:
+	var grade: Dictionary = Tuning.data.table(_path + "grade")
+	var mat := ShaderMaterial.new()
+	mat.shader = GRADE
+	for key: String in ["saturation", "value", "tint_amount"]:
+		if grade.has(key):
+			mat.set_shader_parameter(StringName(key), float(grade[key]))
+	if grade.has("tint"):
+		mat.set_shader_parameter(&"tint", Color(float(grade["tint"][0]), float(grade["tint"][1]), float(grade["tint"][2])))
+	if grade.has("foot"):
+		mat.set_shader_parameter(&"foot_from", float(grade["foot"][0]))
+		mat.set_shader_parameter(&"foot_to", float(grade["foot"][1]))
+		mat.set_shader_parameter(&"foot_alpha", float(grade["foot"][2]))
+	return mat
+
+
 ## A frame player of the look under `key` (data/views.json), at the kind's "fps" when it gives one.
 func add_anim(key: String = "body", size: Vector2 = Vector2.ZERO) -> FrameAnim:
 	var player: FrameAnim = FrameAnim.of(Tuning.data.table(_path + key), size)
-	if has_look("fps"):
+	if has_look(key + ".fps"):
+		player.fps = look(key + ".fps")
+	elif has_look("fps"):
 		player.fps = look("fps")
 	player.show_behind_parent = true
 	add_child(player)
@@ -50,6 +74,32 @@ func add_piece(entry: Dictionary, logic_per_px: float, hinge: Vector2, parent: N
 	sprite.show_behind_parent = true
 	parent.add_child(sprite)
 	return sprite
+
+
+## The kind's smash drawing (data "smash": anim, size_px, fps, hold_s, fade_s), hidden until show_smash().
+func add_smash() -> FrameAnim:
+	_smash = add_anim("smash")
+	_smash.visible = false
+	return _smash
+
+
+## Once the core has recorded a Mega smash (hazard.beaten), plays the smash drawing from the base point `at` (view
+## space): its frames, a hold on the last one (the pile), then a fade. Returns whether it is playing; the kind hides
+## its own pieces when it is.
+func show_smash(at: Vector2, dt: float) -> bool:
+	if _smash == null or hazard.beaten != &"smash":
+		return false
+	if _smash_t < 0.0:
+		_smash_t = 0.0
+		_smash.visible = true
+		_smash.play(0)
+	_smash_t += dt
+	_smash.position = at
+	_smash.advance(dt)
+	var over: float = _smash_t - float(_smash.count()) / _smash.fps - look("smash.hold_s")
+	_smash.modulate.a = 1.0 - clampf(over / look("smash.fade_s"), 0.0, 1.0)
+	_smash.visible = _smash.modulate.a > 0.0
+	return true
 
 
 ## A repeating column of a cut piece (TileColumn), behind the warnings.

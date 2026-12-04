@@ -36,11 +36,19 @@ PAD = 3
 RIM = 2  # px of soft edge kept outside the solid body
 
 # Per animation: the sheet, its frame count (one row), playback, how frames are aligned, and the source frames left
-# out (1-based) with the measured reason. Frames are written 0.. in the order kept.
+# out (1-based) with the measured reason. Frames are written 0.. in the order kept. "more" adds sheets whose frames
+# number on from the first's; "by_size" anims are shown by the model's size, so their frames are sorted small to big
+# and each gets the size range its ball radius stands for.
 ANIMS = {
     "puffup": {"sheet": "puff_puffup.png", "count": 6, "fps": None, "loop": False, "align": "ball",
-               "drop": {5: "the same surprised face and stage as frame 6 with its spikes at other angles, so the swap "
-                           "pops the spikes instead of growing them; frame 6 is the one full drawing"}},
+               "drop": {}, "by_size": True},
+    "boost": {"sheet": "puff_boost_deflate.png", "count": 6, "more": [("puff_deflate_inbetweens.png", 6)],
+              "fps": None, "loop": False, "align": "ball", "by_size": True, "drop": {
+                  5: "a near copy of 6 (ball radius within 3%); the strip ends on one small drawing",
+                  11: "a near copy of 6 (ball radius within 3%), with a different grin, so it would flicker the face",
+                  12: "a near copy of 6 (ball radius within 3%)",
+                  7: "a near copy of 1 (ball radius 145 vs 146)",
+                  9: "a near copy of 3 (ball radius 104 vs 103, shape differs by 6%)"}},
     "swim": {"sheet": "puff_swim.png", "count": 8, "fps": 12, "loop": True, "align": "face", "drop": {}},
 }
 
@@ -138,8 +146,9 @@ def register(frames: list[dict]) -> None:
 
 
 def size_ranges(frames: list[dict]) -> None:
-    """Puff-up: each frame stands for the model size a its ball radius draws (first frame a=0, last a=1, linear in
-    radius between), and covers a up to halfway to each neighbour."""
+    """By size: sorted small to big, each frame stands for the model size a its ball radius draws (smallest a=0,
+    biggest a=1, linear in radius between), and covers a up to halfway to each neighbour."""
+    frames.sort(key=lambda f: f["radius"])
     r0, r1 = frames[0]["radius"], frames[-1]["radius"]
     for f in frames:
         f["a"] = (f["radius"] - r0) / (r1 - r0)
@@ -151,25 +160,33 @@ def size_ranges(frames: list[dict]) -> None:
 
 
 def cut_anim(name: str, spec: dict) -> list[dict]:
-    a = np.asarray(Image.open(SRC / spec["sheet"]).convert("RGB")).astype(np.float32)
+    frames = []
+    for sheet, count in [(spec["sheet"], spec["count"])] + spec.get("more", []):
+        frames += cut_sheet(name, sheet, count, len(frames))
+    if spec["align"] == "face":
+        register(frames)
+    else:
+        for f in frames:
+            f["offset"] = [0.0, 0.0]
+    return frames
+
+
+def cut_sheet(name: str, sheet: str, count: int, first: int) -> list[dict]:
+    a = np.asarray(Image.open(SRC / sheet).convert("RGB")).astype(np.float32)
     bg = matting.background(a)
-    masks, dropped = find_frames(a, bg, spec["count"])
+    masks, dropped = find_frames(a, bg, count)
     for msg in dropped:
         print(f"  {name}: dropped a loose mark of {msg}")
     frames = []
-    for n, mask in enumerate(masks, 1):
+    for n, mask in enumerate(masks, first + 1):
         rgba, (l, t) = cut(a, bg, mask)
         cy, cx = nd.center_of_mass(mask)
         full = np.zeros(a.shape[:2] + (4,), np.uint8)
         full[t:t + rgba.shape[0], l:l + rgba.shape[1]] = rgba
         (bx, by), rad, _ = ball(a, full, (int(cx), int(cy)), 300)
         frames.append({"source_frame": n, "rgba": rgba, "pivot": (bx - l, by - t), "radius": rad,
-                       "source_rect": [l, t, l + rgba.shape[1], t + rgba.shape[0]], "sheet_ball": (bx, by)})
-    if spec["align"] == "face":
-        register(frames)
-    else:
-        for f in frames:
-            f["offset"] = [0.0, 0.0]
+                       "source_rect": [l, t, l + rgba.shape[1], t + rgba.shape[0]], "sheet_ball": (bx, by),
+                       "sheet": sheet})
     return frames
 
 
@@ -181,7 +198,8 @@ def write(name: str, spec: dict, frames: list[dict]) -> dict:
         Image.fromarray(f["rgba"], "RGBA").save(OUT / name / f"{n}.png", optimize=True)
         item = {"texture": f"res://assets/cast/puff_anim/{name}/{n}.png", "size": [f["rgba"].shape[1], f["rgba"].shape[0]],
                 "pivot": [round(f["pivot"][0], 1), round(f["pivot"][1], 1)], "radius": round(f["radius"], 1),
-                "offset": f["offset"], "source_frame": f["source_frame"], "source_rect": f["source_rect"]}
+                "offset": f["offset"], "source_frame": f["source_frame"], "source_rect": f["source_rect"],
+                "sheet": f"art/approved/sprites/{f['sheet']}"}
         if "size_range" in f:
             item.update({"size_range": f["size_range"], "model_radius": f["model_radius"]})
         entry["frames"].append(item)
@@ -217,7 +235,7 @@ def main() -> None:
         frames = cut_anim(name, spec)
         every[name] = frames
         kept[name] = [f for f in frames if f["source_frame"] not in spec["drop"]]
-        if name == "puffup":
+        if spec.get("by_size"):
             size_ranges(kept[name])
         manifest[name] = write(name, spec, kept[name])
     copy_to_game(manifest)

@@ -14,8 +14,9 @@ func setup(cfg: Dictionary) -> void:
 
 
 ## One shadow per caster: Vector3(x, lowest y of the body, body width), all on the field. floor_at(x) is the floor's
-## y under a screen x.
-func show_under(casters: Array[Vector3], floor_at: Callable) -> void:
+## y under a screen x. drops (optional, one per caster) seat a shadow that far below that line, for things standing
+## down in the sand.
+func show_under(casters: Array[Vector3], floor_at: Callable, drops: Array[float] = []) -> void:
 	while _sprites.size() < casters.size():
 		var s := Sprite2D.new()
 		s.texture = _dot
@@ -27,7 +28,7 @@ func show_under(casters: Array[Vector3], floor_at: Callable) -> void:
 		if not s.visible:
 			continue
 		var c: Vector3 = casters[i]
-		var ground: float = floor_at.call(c.x)
+		var ground: float = float(floor_at.call(c.x)) + (drops[i] if i < drops.size() else 0.0)
 		var height: float = maxf(ground - c.y, 0.0)
 		var share: float = 1.0 - clampf(height / float(_cfg["fade_px"]), 0.0, 1.0)
 		var across: float = c.z * float(_cfg["width"]) * lerpf(float(_cfg["min_scale"]), 1.0, share)

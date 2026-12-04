@@ -1,5 +1,23 @@
 # Progress
 
+## While you slept (2026-12-05, second night)
+- Blender 3D is dropped (your call): Puff and the cast stay painted 2D. The half-built 3D files are parked in C:\puff-3d-parked, outside the repo. The repo is public: https://github.com/Ultred/puff.
+- **Look first (GIFs and shots):**
+  - Puff: build/feel/puffup_smooth.gif (all 6 sizes, one inflating body), boost_deflate.gif (new 12-frame shrink, normal + 0.25x), face_blinks.gif, swim_life.gif, low_o2.gif, puff_clean_after.png (stray brush marks gone).
+  - World: build/world/seabed_coral_after.png and seabed_coral.gif (the toned-down coral seabed you picked, colours raised a little, swaying kelp), moray_after_crop.png (eel graded and grounded).
+  - Chef's trap: build/hazard_anim/trap_close_smooth.gif (more closing drawings), trap_smash.gif (8-frame Mega smash), trap_foot_after.png (foot in a sand mound).
+  - HUD: build/ui/o2_bar_life.gif (shake + red flash + ghost drain on a hit, bounce on a gulp, slosh, low-O2 pulse, Mega pop).
+- Low O2: the red ring round Puff is gone; Puff gasps (shocked eyes, "o" mouth, paler, gasp bubbles) and the screen edges pulse red. Spiral eyes only at death and game over.
+- Bot + sim are in (`godot --headless --path game -s res://tools/sim/run.gd -- --runs 50 --seed 1`). Pearl trails were made rarer (bot: 46 per run, ~25 by 30 s).
+- New art rule: every ChatGPT render attaches a game screenshot of where it goes.
+- **Your calls:**
+  1. Mega's end: code and prototype keep Puff fully puffed until Mega ends; the design doc says he shrinks over ~4 s (RULES gap 9). Which?
+  2. Nets and jellyfish cause ~70% of deaths: at top speed a net is on screen ~0.5 s. Options: an edge-of-screen warning for them (new UI), or a lower top speed (departs from the prototype) (RULES gap 10).
+  3. Face moods (FEVER star eyes, low O2 shocked + "o", Mega fierce): OK? There's no worried-eyes art; want a ChatGPT render for it?
+  4. Boost frames: the puckered mouth looks a bit like a "3" when zoomed in; fine at game size?
+  5. More life needs new renders: drifting light patches and swaying light beams (on black), a small fish-silhouette sheet. Want them?
+  6. The earlier ones still stand: trap gap (really close or jaws slightly apart), seagull smaller, Blitz's sail on blue water.
+
 ## While you slept (2026-12-05)
 - 3D Puff research is done: docs/research/consistent-character.md. Plan: a ChatGPT 4-view turnaround → an AI 3D service makes the shape only (Tripo, which has a fish auto-rig, vs Meshy; ~$20/month each; nothing runs on your RX 6600) → the colour is the approved ChatGPT painting projected onto it in Blender → shape keys for small/half/full, a spike mesh, 6–8 bones for tail and fins → into the 2D game through one SubViewport with a toon look and a brown outline; the eyes and mouth stay painted 2D. Biggest risk: keeping the paint feel in 3D. A ~10-day test decides it.
 - Your decisions for 3D: (1) sign up and pay for Tripo and/or Meshy (try both on the same views for a few dollars, then keep one); API keys go in .secrets/; (2) OK the rule change: shape from an AI 3D service and scripts may build geometry, but every pixel of colour still comes from approved ChatGPT art (the doc has the wording).

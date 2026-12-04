@@ -13,6 +13,7 @@ Rules: `CLAUDE.md` (art), `docs/art/STYLE.md`, `docs/art/CHARACTERS.md`. Researc
 
 ## Prompt shape
 0. ALWAYS attach the approved picture itself (the developer, 2026-12-05: renders from chat memory alone drift). Composite the cut pose on white into the scratchpad (`ref_puff_<body>.png`) and upload it with the prompt; say "Use the ATTACHED image as the exact reference".
+0b. ALSO attach where it will go (the developer, 2026-12-05): a game screenshot of the spot it sits in (the run at that place, or the nearest scene), plus the neighbouring approved art it touches (e.g. the sand strip under a base), and say in the prompt how it sits there (on the sand, hanging from the top, in front of the reef), so the render belongs to the game instead of floating as a sticker.
 1. "Create an image." first (or it may only answer in text; if it stalls: "Please generate that ... image now.").
 2. Name the reference and what to keep: "EXACTLY the X from the FIRST image in this chat (same colours, hand-painted style, ink and texture; not smoother)".
 3. Restate the character's fixed details every time (Puff: yellow, few orange-brown spots, orange fins, one buck tooth, curled tail, huge eyes).

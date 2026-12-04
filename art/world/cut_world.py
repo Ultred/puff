@@ -45,7 +45,7 @@ SHEETS = {
         [("brain_coral", "all", 50)], [("sponge_rock", "all", 50)], [("kelp", "all", 50)],
         [("mossy_rock", "all", 50)], [("sea_fan", "all", 50)], [("starfish_rock", "all", 50)],
     ]},
-    "sand_strip.png": {"grid": (1, 1), "matte": SOFT, "bare": (255, 255, 255), "cells": [[("sand", "all", None, BAND)]]},
+    "seabed_coral_strip.png": {"grid": (1, 1), "matte": SOFT, "bare": (255, 255, 255), "cells": [[("sand", "all", None, BAND)]]},
     "occluders.png": {"grid": (5, 1), "matte": SOFT, "cells": [
         [("occluder_coral", "all", None, BLUR)], [("occluder_kelp", "all", None, BLUR)], [("occluder_rock", "all", None, BLUR)],
         [("occluder_fan", "all", None, BLUR)], [("occluder_grass", "all", None, BLUR)],

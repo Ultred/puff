@@ -49,15 +49,16 @@ func test_thumbs_alone_never_swap() -> void:
 		assert_eq(rig.swaps, 0, "swim taps swapped the picture at size %.2f (now %s)" % [a, rig.pose])
 
 
-# data/puff_rig.json "similar": a full Puff going Mega keeps its drawing; the glow, flash and squash show the change.
-func test_similar_drawings_never_swap() -> void:
+# A full Puff going Mega keeps his full drawing; the glow, flash and squash show the change.
+func test_mega_keeps_the_full_drawing() -> void:
 	var data: TuningData = TuningScript.load_all()
 	var rig: PuffRig = RIG.instantiate()
 	add_child_autofree(rig)
 	var model := PuffModel.new(data, true)
 	model.size.radius = data.num("puff.size.radius_max")
 	rig.start(model)
-	assert_eq(rig.pose, "full", "a full-size Puff should start on the full drawing")
+	var biggest: String = PuffBody.new(data.table("puff_rig")).stages.back()
+	assert_eq(rig.pose, biggest, "a full-size Puff should start on the full drawing")
 	model.start_mega()
 	for _i: int in roundi(2.0 / STEP):
 		model.step(false, true, STEP)
@@ -74,10 +75,12 @@ func test_the_cut_has_every_size_stage() -> void:
 	var holder := Node2D.new()
 	add_child_autofree(holder)
 	var poses := PuffPoses.new()
-	poses.build(holder, PosePicker.wanted(cfg), Color.WHITE, Color.BLACK, data, BendDrive.new(data.table("bend.drive")))
+	var body := PuffBody.new(cfg)
+	var wanted: Array[String] = body.stages + body.deflate + PosePicker.wanted(cfg)
+	poses.build(holder, wanted, Color.WHITE, Color.BLACK, data, BendDrive.new(data.table("bend.drive")))
 	assert_eq(poses.is_placeholder, not FileAccess.file_exists(PuffPoses.PATH), "placeholders only until the cut lands")
-	for stage: Dictionary in cfg["poses"]["stages"]:
-		assert_true(poses.has(String(stage["pose"])), "poses.json has no %s pose for Puff" % stage["pose"])
+	for pose: String in body.stages + body.deflate:
+		assert_true(poses.has(pose), "the cut has no %s frame for Puff" % pose)
 	for sprite: Node2D in poses.sprites:
 		assert_not_null(sprite.get(&"texture"), "pose %s has no picture" % sprite.name)
 	# Every pose with a weight map is bent, so the idle life shows on it.

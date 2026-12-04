@@ -23,6 +23,7 @@ var haze_material: ShaderMaterial
 
 var _animate: Callable
 var _floor: SeabedStrips
+var _life: SeabedLife
 var _seabed: Seabed
 
 
@@ -48,7 +49,12 @@ func setup(layer_spec: Dictionary, haze: Dictionary) -> void:
 			_floor = SeabedStrips.new()
 			_floor.use_parent_material = true
 			add_child(_floor)
-	if _floor == null:
+		"sand_life":
+			_life = SeabedLife.new()
+			_life.use_parent_material = true
+			add_child(_life)
+			_life.setup(spec)
+	if _floor == null and _life == null:
 		repeat_size = Vector2(period, 0.0)
 		repeat_times = ceili(float(spec.get("cover_px", COVER_PX)) / period) + 1
 	if _animate.is_valid():
@@ -78,10 +84,16 @@ func show_at(distance: float, flat: bool, rise: float, t: float) -> void:
 	if _floor != null:
 		_floor.show_floor(_seabed, distance)
 		return
+	if _life != null:
+		_life.show_life(_seabed, distance, t)
+		return
 	var speed: float = 1.0 if flat else float(spec["scroll"])
 	scroll_offset = Vector2(-distance * speed, -float(spec["drift"]) * rise)
 	if _animate.is_valid():
 		_animate.call(self, spec, t)
+	if spec.has("sway"):
+		for child: Node in get_children():
+			DepthFx.sway_prop(child as Sprite2D, t)
 
 
 func set_haze(on: bool) -> void:

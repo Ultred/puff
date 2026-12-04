@@ -60,7 +60,8 @@ func setup(pose: Texture2D, entry: Dictionary, rig: Dictionary, cfg: Dictionary,
 	var eye_at := PackedVector2Array()
 	var eye_r := PackedFloat32Array()
 	for i: int in EYES:
-		eye_at.append(_point(eyes[i]["at"], pivot) if i < eyes.size() else Vector2.INF)
+		# A missing eye sits far off the drawing (not at infinity, which the squeeze maths would turn into NaN).
+		eye_at.append(_point(eyes[i]["at"], pivot) if i < eyes.size() else Vector2.ONE * 1.0e6)
 		eye_r.append(float(eyes[i]["r"]) if i < eyes.size() else 1.0)
 	weights = (load(String(rig["weights"])) as Texture2D).get_image()
 	fixed = {

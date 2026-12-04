@@ -8,13 +8,20 @@ extends RefCounted
 const POSES_PATH := "res://assets/cast/poses.json"
 
 
-## The pose's entry in assets/cast/poses.json (texture, pivot, radius, angle), or {} when it is missing.
+## The pose's entry in assets/cast/poses.json (texture, pivot, radius, angle), or {} when it is missing. A pose named
+## "<anim>_<n>" that poses.json lacks is frame n of the character's cut strip <anim> (FrameAnim), drawn facing right.
 static func pose_entry(character: String, pose: String) -> Dictionary:
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(POSES_PATH))
-	if not parsed is Dictionary:
+	var cast: Variant = (parsed as Dictionary).get(character, {}) if parsed is Dictionary else {}
+	if cast is Dictionary and (cast as Dictionary).has(pose):
+		return cast[pose]
+	var split: int = pose.rfind("_")
+	var id: String = "%s.%s" % [character, pose.left(split)]
+	if split < 0 or not pose.substr(split + 1).is_valid_int() or not FrameAnim.has(id):
 		return {}
-	var cast: Variant = (parsed as Dictionary).get(character, {})
-	return (cast as Dictionary).get(pose, {}) if cast is Dictionary else {}
+	var frames: Array = FrameAnim.anim(id)["frames"]
+	var n: int = pose.substr(split + 1).to_int()
+	return frames[n] if n < frames.size() else {}
 
 
 ## The weight map for one pose: `source` is the pose's RGBA image, `rig` its bend.json pose entry.

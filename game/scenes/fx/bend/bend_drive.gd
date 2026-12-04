@@ -23,6 +23,10 @@ class Values:
 	var squash: float = 1.0
 	## A pose swap is under way: no pulse starts.
 	var busy: bool = false
+	## Forward speed 0..1: the tail and fins beat faster with it.
+	var speed: float = 0.0
+	## Out of breath 0..1: slower, heavier fin strokes.
+	var tired: float = 0.0
 
 
 ## Tail turn in radians about its root.
@@ -39,6 +43,8 @@ var body_scale := Vector2.ONE
 ## The whole body's breath (uniform scale) and bob (px in the holder's space), for the node that holds the pose.
 var lungs: float = 1.0
 var bob := Vector2.ZERO
+## The body's small counter-turn against each tail stroke, in degrees, for the node that holds the pose.
+var rock_deg: float = 0.0
 var idle: BendIdle
 
 var _cfg: Dictionary
@@ -88,6 +94,7 @@ func reset(seed_offset: int = 0) -> void:
 	body_scale = Vector2.ONE
 	lungs = 1.0
 	bob = Vector2.ZERO
+	rock_deg = 0.0
 
 
 ## A named event's kick from data/bend.json "drive.kicks" (tail in deg/s, cheek in swell/s); unknown names do nothing.
@@ -106,7 +113,9 @@ func step(v: Values, dt: float) -> void:
 	_bob += TAU / float(bob_cfg["period_s"]) * dt
 	var depth: float = heavy * (1.0 + idle.breath)
 	lungs = 1.0 + float(breath["scale"]) * depth * sin(_breath)
-	bob = (Vector2(0.0, float(bob_cfg["px"]) * sin(_bob)) + idle.bob) * heavy
+	# The bob is fullest at rest; swimming strokes take over from it.
+	var bob_px: float = float(bob_cfg["px"]) + float(bob_cfg["rest_px"]) * (1.0 - clampf(v.swim, 0.0, 1.0))
+	bob = (Vector2(0.0, bob_px * sin(_bob)) + idle.bob) * heavy
 	var squash: float = maxf(v.squash, 0.01)
 	body_scale = Vector2(squash, 1.0 / squash)
 	_step_tail(v, heavy, dt)
@@ -119,6 +128,7 @@ func step(v: Values, dt: float) -> void:
 	eye_squash = float(pulse["eyes"]) * idle.pulse
 	var wave: Dictionary = _cfg["wave"]
 	_wave.target = float(wave["idle_r"]) * heavy + float(wave["rise_r"]) * clampf(v.rise, 0.0, 1.0)
+	_wave.target += float(wave["swim_r"]) * clampf(v.swim, 0.0, 1.0) * heavy
 	_wave.step(dt)
 	wave_amp = _wave.value
 	wave_phase += TAU * float(wave["hz"]) * dt
@@ -132,8 +142,12 @@ func _step_tail(v: Values, heavy: float, dt: float) -> void:
 	_was_held = v.held
 	_tail.target = v.pitch_deg
 	_tail.step(dt)
-	_tail_phase += TAU * lerpf(float(tail["idle_hz"]), float(tail["swim_hz"]), v.swim) * dt
-	var swish: float = lerpf(float(tail["idle_deg"]), float(tail["swim_deg"]), v.swim) * heavy * sin(_tail_phase)
+	var hz: float = lerpf(float(tail["idle_hz"]), float(tail["swim_hz"]), v.swim)
+	hz *= (1.0 + float(tail["speed_rate"]) * v.speed) * (1.0 - float(tail["tired_rate"]) * v.tired)
+	_tail_phase += TAU * hz * dt
+	var deg: float = lerpf(float(tail["idle_deg"]), float(tail["swim_deg"]), v.swim) + float(tail["speed_deg"]) * v.speed
+	var swish: float = deg * heavy * sin(_tail_phase)
+	rock_deg = -swish * float(tail["rock_share"])
 	var trail: float = (_tail.value - v.pitch_deg) * float(tail["lag_share"])
 	tail_angle = deg_to_rad(swish + trail + idle.tail_deg * heavy + v.boost * float(tail["boost_deg"]))
 
@@ -141,8 +155,10 @@ func _step_tail(v: Values, heavy: float, dt: float) -> void:
 func _step_fins(v: Values, heavy: float, dt: float) -> void:
 	var fins: Dictionary = _cfg["fins"]
 	var rate: float = lerpf(float(fins["idle_hz"]), float(fins["swim_hz"]), v.swim) * (1.0 + idle.fin_rate)
+	rate *= (1.0 + float(fins["speed_rate"]) * v.speed) * (1.0 - float(fins["tired_rate"]) * v.tired)
 	_fin_phase += TAU * rate * dt
 	var amp: float = lerpf(float(fins["idle_deg"]), float(fins["swim_deg"]), v.swim) * heavy
+	amp *= 1.0 + float(fins["tired_amp"]) * v.tired
 	for i: int in _slots.size():
 		var slot: Dictionary = fins["slots"][_slots[i]]
 		var beat: float = amp * float(slot["amp"]) * sin(_fin_phase * float(slot["rate"]) + float(slot["phase"]))

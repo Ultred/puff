@@ -4,8 +4,6 @@ extends HazardView
 ## swaying from the bell; squashed when Puff meets it, faded once smashed. Graded toward the world (data grade: less
 ## saturation and value), so the big pink jelly never outshines Puff.
 
-const GRADE := preload("res://scenes/actors/hazards/grade.gdshader")
-
 var jelly: Jellyfish:
 	get:
 		return item as Jellyfish
@@ -16,11 +14,7 @@ var _touched: bool = false
 
 func _build() -> void:
 	_body = add_anim("body", Vector2(0.0, jelly.bottom - jelly.top))
-	var mat := ShaderMaterial.new()
-	mat.shader = GRADE
-	mat.set_shader_parameter(&"saturation", look("grade.saturation"))
-	mat.set_shader_parameter(&"value", look("grade.value"))
-	_body.material = mat
+	_body.material = grade_material()
 
 
 func _animate(dt: float) -> void:

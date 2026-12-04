@@ -130,20 +130,20 @@
       "texture": "res://assets/world/shallows/sand.png",
       "size": [
         2172,
-        208
+        226
       ],
       "pivot": [
-        1081.8,
-        113.9
+        1080.5,
+        139.8
       ],
-      "source_sheet": "art/approved/sand_strip.png",
+      "source_sheet": "art/approved/seabed_coral_strip.png",
       "source_rect": [
         0,
-        516,
+        475,
         2172,
-        724
+        701
       ],
-      "sand_top": 23
+      "sand_top": 64
     },
     "shallows_occluder_coral": {
       "texture": "res://assets/world/shallows/occluder_coral.png",

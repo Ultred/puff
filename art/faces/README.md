@@ -1,6 +1,6 @@
 # Puff's faces (overlays on a fixed body)
 
-Puff's body never swaps for a mood: each size (small, half, full) keeps its one approved body, and only the face changes. Every face is cut from the approved sheets in `../cast_raster/approved/` (through the cut poses in `game/assets/cast/puff/`), split into an **eyes** layer (eyes and brows) and a **mouth** layer, and fitted onto each body. Nothing is drawn or generated: soft masks, flip/scale/turn, a gentle per-channel gain on the feathered skin edge, and an underpaint copied from the same body's own skin.
+Puff's body never swaps for a mood: each size drawing (small, half, full, and the six puff-up frames `puffup_0..5` from `art/approved/sprites/puff_puffup.png`, which the game blends by size) keeps its one approved body, and only the face changes. The deflate flipbook (`boost`) has no overlays: its own drawn faces show for its half second. Every face is cut from the approved sheets in `../cast_raster/approved/` (through the cut poses in `game/assets/cast/puff/`), split into an **eyes** layer (eyes and brows) and a **mouth** layer, and fitted onto each body. Nothing is drawn or generated: soft masks, flip/scale/turn, a gentle per-channel gain on the feathered skin edge, and an underpaint copied from the same body's own skin.
 
 ## Re-run
 

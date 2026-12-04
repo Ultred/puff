@@ -16,8 +16,11 @@ Needs Pillow, numpy, scipy and scikit-image (about 15 s). It writes:
 
 ## Animations
 
-- `puffup` (`puff_puffup.png`, 6 drawings, small torpedo to full spiky ball). Source frame 5 is left out: it has the same surprised face and stage as frame 6 with the spikes at other angles, so swapping 5 and 6 pops the spikes instead of growing them. Frame 6 is the one full drawing. The size drives the frame (no fps).
+- `puffup` (`puff_puffup.png`, 6 drawings, small torpedo to full spiky ball). All 6 are kept: the game cross-fades neighbours by the model's size (`PuffBody`, `StageBlend`), so 5 and 6 blend instead of popping. The size drives the frame (no fps).
+- `boost` (`puff_boost_deflate.png` frames 1-6 and `puff_deflate_inbetweens.png` as 7-12, full spiky to small, blowing out). Sorted by ball radius; near copies (ball radius within ~3% of a kept frame) are dropped, listed in `cut_sprites.py`. The game plays it as a flipbook driven by the shrinking size the moment a big puff is let go.
 - `swim` (`puff_swim.png`, 8 drawings of small Puff), a 12 fps loop. All 8 are kept: no two neighbours are near copies (see `consistency.txt`).
+
+`bend_rigs.py` then measures each by-size frame's bend rig (tail, fins, cheek, eyes) into `game/data/bend.json` "poses" (`puff/<anim>_<n>`); bake the weight maps after it with `godot --headless --path game -s res://tools/bend_weights.gd`.
 
 ## How a frame is cut
 

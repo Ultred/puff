@@ -1,6 +1,6 @@
 extends Control
 ## Shows the HUD over a stand-in reef with fake values that move, so its look and motion can be checked on the PC.
-## O2 drains into the low zone to show the flash and the ring; status words pop over the stand-in Puff.
+## O2 drains into the low zone to show the bar flash and the red edge pulse; status words pop over the stand-in Puff.
 
 const PUFF_RADIUS := 30.0
 const STATUS_KEYS: Array[String] = ["boost", "bonk", "fast", "shield"]
@@ -9,12 +9,11 @@ var _t: float = 0.0
 var _word: int = 0
 
 @onready var _hud: Hud = $Hud
-@onready var _ring: WarnRing = $WarnRing
+@onready var _alarm: AlarmVignette = $Alarm
 
 
 func _ready() -> void:
-	_hud.low_o2_changed.connect(_ring.set_active)
-	_ring.place(_puff_at(), PUFF_RADIUS)
+	_hud.low_o2_changed.connect(_alarm.set_active)
 	var low: bool = OS.get_cmdline_user_args().has("--low")
 	var long: bool = OS.get_cmdline_user_args().has("--long")
 	_hud.show_state({"o2": 0.18 if low else 0.64, "mega": 0.42, "flow": 3, "fever": false,

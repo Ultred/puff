@@ -7,6 +7,8 @@ extends RefCounted
 ## only ease at the rig's own growth cap (Mega grows fast and that is its own check). Too many swaps a second, or
 ## two too close, flag. A bent pose is also checked per vertex through BendMirror: its own bending (net of the node's
 ## transform, which the checks above cover) may move no sampled vertex more than data/bend.json "check.vertex_px".
+## Face overlays (a "Face" under a pose) may change picture, place or alpha only on a frame the face changed; a body
+## drawing may appear or go at once only on a swap or a frame of the deflate flipbook (a drawn animation).
 
 const STEP := 1.0 / 60.0
 const RIG := preload("res://scenes/actors/puff/puff_rig.tscn")
@@ -147,7 +149,10 @@ func _frame(swim: bool, puff: bool, t: float) -> void:
 		swaps.append(t)
 	seen["pose " + rig.pose] = true
 	var now: Dictionary = _sample()
-	if not now.values().any(func(part: Dictionary) -> bool: return float(part.get("alpha", 0.0)) > 0.5):
+	# Blended drawings overlap, so what counts is how much body shows in all.
+	var shown: float = now.values().reduce(func(sum: float, part: Dictionary) -> float:
+		return sum + float(part.get("alpha", 0.0)), 0.0)
+	if shown <= 0.5:
 		flags.append("t=%.2f: the rig drew nothing" % t)
 	_compare(now, t)
 	_last = now
@@ -181,9 +186,10 @@ func _sample() -> Dictionary:
 func _alpha(sprite: Node2D) -> float:
 	if not sprite.is_visible_in_tree() or sprite.get(&"texture") == null:
 		return 0.0
+	# The rig's own tint (Squash: the hurt flicker, glows) is one designed effect over everything, not a part's pop.
 	var alpha: float = sprite.self_modulate.a
 	var node: Node = sprite
-	while node != rig:
+	while node != rig and node.name != &"Squash":
 		alpha *= (node as CanvasItem).modulate.a
 		node = node.get_parent()
 	return alpha
@@ -208,16 +214,17 @@ func _compare(now: Dictionary, t: float) -> void:
 		if a.is_empty() or (float(a["alpha"]) < 0.02 and float(b["alpha"]) < 0.02):
 			continue
 		var visible_both: bool = float(a["alpha"]) > 0.02 and float(b["alpha"]) > 0.02
+		var face_swap: bool = path.contains("/Face/") and rig.face_changed()
 		var move: float = (b["at"] as Vector2).distance_to(a["at"]) if visible_both else 0.0
 		var alpha: float = absf(float(b["alpha"]) - float(a["alpha"]))
 		var grow: Vector2 = (b["scale"] as Vector2) / (a["scale"] as Vector2).max(Vector2.ONE * 1.0e-4) / growth
 		var scale: float = maxf(absf(grow.x - 1.0), absf(grow.y - 1.0)) if visible_both else 0.0
-		_note(path, t, "move_px", move, move_limit, false)
-		_note(path, t, "alpha", alpha, float(_cfg["alpha"]), rig.swapped())
+		_note(path, t, "move_px", move, move_limit, face_swap)
+		_note(path, t, "alpha", alpha, float(_cfg["alpha"]), rig.swapped() or rig.played() or face_swap)
 		_note(path, t, "scale", scale, float(_cfg["scale"]), kicked)
 		if a.has("verts") and b.has("verts"):
 			_compare_verts(path, a["verts"], b["verts"], t, move_limit / float(_cfg["move_px"]))
-		if a["part"] != b["part"]:
+		if a["part"] != b["part"] and not face_swap:
 			flags.append("t=%.2f %s: a sprite's picture changed (a pose keeps its own sprite)" % [t, path])
 
 

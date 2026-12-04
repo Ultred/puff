@@ -9,7 +9,7 @@
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="7"]
 [ext_resource type="Script" path="res://scenes/run/tap_prompt.gd" id="8"]
 [ext_resource type="Script" path="res://scenes/run/actor_layer.gd" id="10"]
-[ext_resource type="PackedScene" path="res://ui/components/warn_ring.tscn" id="11"]
+[ext_resource type="Script" path="res://scenes/world/alarm_vignette.gd" id="11"]
 [ext_resource type="Script" path="res://scenes/fx/fx_spawner.gd" id="12"]
 
 [node name="Run" type="Node2D"]
@@ -39,7 +39,8 @@ script = ExtResource("12")
 
 [node name="WorldFront" type="Node2D" parent="."]
 
-[node name="WarnRing" parent="." instance=ExtResource("11")]
+[node name="Alarm" type="ColorRect" parent="."]
+script = ExtResource("11")
 
 [node name="ThumbInput" type="Node" parent="."]
 process_mode = 3

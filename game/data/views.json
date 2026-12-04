@@ -13,8 +13,14 @@
       "bob_px": 3, "bob_hz": 0.9, "sway_deg": 2, "sway_hz": 1.6
     },
     "moray": {
-      "contact_shadow": false,
+      "contact_shadow": true,
       "body": { "art": "hazards.moray", "size_px": [140, 0], "flip": true, "pivot_at": [0.55, 0.985] },
+      "grade": { "saturation": 0.74, "value": 0.86, "tint": [0.2, 0.42, 0.47], "tint_amount": 0.14, "foot": [0.9, 0.985, 0.0] },
+      "flank": {
+        "kelp": { "art": "world.shallows_kelp", "size_px": [34, 0], "x": 62, "drop": 3 },
+        "fan": { "art": "world.shallows_sea_fan", "size_px": [30, 0], "x": 92, "drop": 3 },
+        "rock": { "art": "world.shallows_starfish_rock", "size_px": [34, 0], "x": -58, "drop": 4 }
+      },
       "rest_x": 0.9, "lunge_x": 1.35, "lunge_y": 1.08, "lunge_turn_deg": 6,
       "zone": "warn", "zone_alpha": 0.42, "zone_pad_px": 22, "zone_feather_px": 26, "zone_top_share": 0.35
     },
@@ -31,8 +37,10 @@
     },
     "clam": {
       "contact_shadow": true,
-      "trap": "hazards.chef_trap", "width_px": 140, "cap_dip_px": 0, "foot_sink_px": 6, "overlap_px": 4,
-      "snap_s": 0.22, "bounce_s": 0.16, "shake_px": 3, "shake_hz": 26, "smashed_dark": 0.45,
+      "trap": "hazards.chef_trap", "width_px": 140, "cap_dip_px": 0, "foot_sink_px": 12,
+      "mound_width_px": 400, "mound_up_px": 22, "mound_shade": 0.8,
+      "smash": { "anim": "hazards.trap_smash", "size_px": [205, 0], "fps": 14, "hold_s": 0.8, "fade_s": 1.0, "drop_px": 4 }, "overlap_px": 4,
+      "pose_blend": 0.4, "approach_s": 0.05, "snap_s": 0.22, "bounce_s": 0.16, "shake_px": 3, "shake_hz": 26, "smashed_dark": 0.45,
       "line": "gold", "dash_px": 10, "line_px": 150
     },
     "net": {

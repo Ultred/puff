@@ -1,23 +1,43 @@
 shader_type canvas_item;
 // Shows a meter's fill by amount on the kit's own bar art: past the fill line the fill (the bar's blue water, or the
-// whole bar when key_water is off) is tinted to the empty colour; the alarm tints the shown water. Tints, never redraws.
+// whole bar when key_water is off) is tinted to the empty colour; the alarm and hit flash tint the shown water. A
+// lighter ghost chunk shows between the fill line and ghost (the lost amount draining away), the fill's edge can glow,
+// and the edge wobbles a little (slosh). Tints, never redraws.
 
 uniform vec2 span = vec2(0.0, 1.0);
 uniform float amount : hint_range(0.0, 1.0) = 1.0;
+uniform float ghost : hint_range(0.0, 1.0) = 0.0;
+uniform float ghost_lighten : hint_range(0.0, 1.0) = 0.5;
 uniform bool key_water = true;
 uniform vec4 empty_tint : source_color = vec4(0.16, 0.23, 0.29, 1.0);
 uniform vec4 warn_tint : source_color = vec4(0.91, 0.25, 0.16, 1.0);
 uniform float warn : hint_range(0.0, 1.0) = 0.0;
+uniform float flash : hint_range(0.0, 1.0) = 0.0;
+uniform float glow : hint_range(0.0, 1.0) = 0.0;
+uniform float glow_width = 0.025;
+uniform float lift : hint_range(0.0, 1.0) = 0.0;
+uniform float slosh = 0.0;
+uniform float slosh_speed = 2.6;
+uniform float clock = 0.0;
 
 void fragment() {
 	vec4 c = texture(TEXTURE, UV);
 	// The cutter's water key (measure.water): blue well over red is water; the ticks and the outline are not.
 	float m = key_water ? clamp((c.b - c.r - 0.157) / 0.157, 0.0, 1.0) : 1.0;
-	float line = mix(span.x, span.y, amount);
+	float wobble = slosh * (sin(UV.y * 38.0 + clock * slosh_speed) + 0.5 * sin(UV.y * 71.0 - clock * slosh_speed * 1.6));
+	float line = mix(span.x, span.y, amount) + wobble;
+	float ghost_line = mix(span.x, span.y, max(ghost, amount)) + wobble;
 	float edge = max(fwidth(UV.x), 0.0001);
-	float empty = smoothstep(line - edge, line + edge, UV.x) * m;
+	float past = smoothstep(line - edge, line + edge, UV.x);
+	float past_ghost = smoothstep(ghost_line - edge, ghost_line + edge, UV.x);
 	float lum = dot(c.rgb, vec3(0.299, 0.587, 0.114));
-	vec3 shown = mix(c.rgb, warn_tint.rgb * (0.45 + 0.75 * lum), warn * m);
+	vec3 shown = mix(c.rgb, warn_tint.rgb * (0.45 + 0.75 * lum), clamp(max(warn, flash), 0.0, 1.0) * m);
+	float near = exp(-pow((UV.x - line) / glow_width, 2.0)) * (1.0 - past);
+	shown += vec3(0.55, 0.7, 0.8) * glow * near * m;
+	shown = shown * (1.0 + 0.3 * lift) + vec3(0.22, 0.16, 0.02) * lift * lum * m;
+	vec3 chunk = mix(c.rgb, vec3(1.0), ghost_lighten);
 	vec3 drained = empty_tint.rgb * (0.6 + 0.8 * lum);
-	COLOR *= vec4(mix(shown, drained, empty), c.a);
+	vec3 col = mix(shown, chunk, (past - past_ghost) * m);
+	col = mix(col, drained, past_ghost * m);
+	COLOR *= vec4(col, c.a);
 }

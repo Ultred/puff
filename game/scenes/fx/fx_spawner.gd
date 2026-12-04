@@ -4,7 +4,8 @@ extends Node2D
 ## plain "hazard_hit") or a view ("taken.pearl", "seabird.splash") names a trigger; "on" maps it to effects, each an
 ## art piece with a size, place, life, fade, growth, rise and spin. Effects on Puff sit at a share of his radius and
 ## may follow him; the rest stay where they happened and scroll with the sea. "held" effects (the shield's shimmer,
-## FEVER's aura) show as long as one of the rig's motion values is up, faded by it.
+## FEVER's aura) show as long as one of the rig's motion values is up, faded by it. The rig's face cues ("gasp") are
+## triggers too.
 
 var _puff: PuffRig
 var _back: Node2D
@@ -45,6 +46,9 @@ func trigger(key: String, world: Vector2 = Vector2.INF) -> void:
 ## Places and fades every live effect for this frame; `scroll` is the world x at the screen's left edge.
 func show_at(scroll: float, delta: float) -> void:
 	_scroll = scroll
+	# Puff's face fires its own cues (gasp bubbles while out of air).
+	if not _puff.cue().is_empty():
+		trigger(_puff.cue())
 	for i: int in range(_live.size() - 1, -1, -1):
 		var fx: Dictionary = _live[i]
 		fx["t"] = float(fx["t"]) + delta

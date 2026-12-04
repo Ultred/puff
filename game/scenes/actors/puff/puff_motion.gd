@@ -5,6 +5,8 @@ extends RefCounted
 
 ## Shown radius (follows the model, Mega included).
 var r: float
+## The radius drawn: r through a spring, so growth settles with a little overshoot.
+var drawn_r: float
 ## Size 0 (small) .. 1 (full) of the shown radius.
 var a: float = 0.0
 var swim: float = 0.0
@@ -13,6 +15,10 @@ var sink: float = 0.0
 ## How fast Puff is rising, 0 .. 1 of the top rise speed.
 var rise: float = 0.0
 var flow: float = 0.0
+## Forward speed 0..1 of swim_look.speed_ref.
+var speed: float = 0.0
+## Out of air: 1 while O2 is under the HUD's low level, eased.
+var gasp: float = 0.0
 var fever: float = 0.0
 var mega: float = 0.0
 var jet: float = 0.0
@@ -27,6 +33,7 @@ var jitter: float = 0.0
 var squash: Spring
 var wobble: Spring
 var pitch: Spring
+var size_spring: Spring
 ## True on a frame where a reaction kicked a spring (the pop test allows a fast change then).
 var kicked: bool = false
 
@@ -37,6 +44,8 @@ var _radius_min: float
 var _radius_max: float
 var _max_rise: float
 var _max_sink: float
+var _speed_ref: float
+var _low_o2: float
 var _hit_stop: float = 0.0
 var _fainting: bool = false
 var _faint_s: float = 0.0
@@ -56,7 +65,11 @@ func _init(data: TuningData) -> void:
 	squash = Spring.new(springs["squash"], 1.0)
 	wobble = Spring.new(springs["wobble"], 0.0)
 	pitch = Spring.new(_cfg["pitch"]["spring"], 0.0)
+	size_spring = Spring.new(_cfg["size_spring"], _radius_min)
+	_speed_ref = float(_cfg["swim_look"]["speed_ref"])
+	_low_o2 = data.num("theme.hud.low_o2")
 	r = _radius_min
+	drawn_r = r
 
 
 func reset(model: PuffModel) -> void:
@@ -64,8 +77,12 @@ func reset(model: PuffModel) -> void:
 	wobble.settle(0.0)
 	pitch.settle(0.0)
 	r = model.size.radius
+	size_spring.settle(r)
+	drawn_r = r
 	_update_size()
-	for value: String in ["swim", "sink", "rise", "flow", "fever", "mega", "jet", "flicker", "flash", "shield", "faint"]:
+	for value: String in [
+		"swim", "sink", "rise", "flow", "speed", "gasp", "fever", "mega", "jet", "flicker", "flash", "shield", "faint",
+	]:
 		set(value, 0.0)
 	base = 1.0
 	_hit_stop = 0.0
@@ -136,6 +153,9 @@ func _ease_inputs(model: PuffModel, swim_held: bool, dt: float) -> void:
 	var rising: float = clampf(-model.swim.vy / _max_rise, 0.0, 1.0) if not model.is_over else 0.0
 	rise = _ease(rise, rising, "swim_on", dt)
 	flow = _ease(flow, float(model.flow.level), "flow", dt)
+	speed = _ease(speed, clampf(model.speed / _speed_ref, 0.0, 1.0), "swim_off", dt)
+	var low: bool = model.oxygen.level < model.oxygen.capacity * _low_o2 and not model.is_over
+	gasp = _ease(gasp, 1.0 if low else 0.0, "gasp", dt)
 	fever = _ease(fever, 1.0 if model.flow.is_fever() else 0.0, "fever", dt)
 	mega = _ease(mega, smoothstep(0.0, float(_cfg["mega"]["fade_share"]), model.mega.share()), "mega", dt)
 	jet = _ease(jet, model.boost.jet, "jet", dt)
@@ -177,8 +197,10 @@ func _step_springs(model: PuffModel, dt: float) -> void:
 	# A big Puff answers slower: the pitch spring loosens with size instead of switching to a heavy pose.
 	pitch.set_freq(lerpf(float(cfg["spring"]["freq"]), float(cfg["big_freq"]), a))
 	squash.target = 1.0 + jet * float(_cfg["jet_stretch"])
-	for spring: Spring in [pitch, squash, wobble]:
+	size_spring.target = r
+	for spring: Spring in [pitch, squash, wobble, size_spring]:
 		spring.step(dt)
+	drawn_r = size_spring.value
 
 
 func _ease(value: float, target: float, key: String, dt: float) -> float:

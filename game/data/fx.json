@@ -8,6 +8,7 @@
     "mega_start": "mega",
     "thud": "sand",
     "faint": "dizzy",
+    "gasp": "gasp_bubbles",
     "hazard_hit.jelly": "zap",
     "seabird.splash": "splash",
     "taken.pearl": "sparkles",
@@ -28,6 +29,7 @@
     "splash": { "art": "vfx.splash", "size_px": 90, "at_px": [0, -20], "life_s": 0.5, "fade_s": 0.25, "from": 0.6, "grow": 1.1 },
     "sparkles": { "art": "vfx.sparkles", "size_px": 40, "life_s": 0.4, "fade_s": 0.25, "from": 0.6, "grow": 1.2, "rise_px": 8 },
     "sparkles_big": { "art": "vfx.sparkles", "size_px": 70, "life_s": 0.5, "fade_s": 0.3, "from": 0.6, "grow": 1.2, "rise_px": 12 },
+    "gasp_bubbles": { "art": "vfx.bubble_trail", "size_px": 8, "size_r": 0.55, "at_r": [0.95, -0.05], "life_s": 0.9, "fade_s": 0.45, "from": 0.45, "grow": 1.0, "rise_px": 22, "alpha": 0.85 },
     "dig": { "art": "vfx.sand_puff", "size_px": 70, "at_px": [0, -15], "life_s": 0.5, "fade_s": 0.3, "from": 0.7, "grow": 1.15 }
   },
   "held": {

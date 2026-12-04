@@ -11,12 +11,15 @@ static func start_run(root: Window) -> Node:
 	return run
 
 
-## Each frame: no generator picks, full O2, and a shield while `shielded`, so a staged scene plays out undisturbed.
-static func hold(run: Node, shielded: bool) -> void:
+## Each frame: no generator picks, full O2, and a shield while `shielded`, so a staged scene plays out undisturbed;
+## swim_y >= 0 also holds Puff at that height.
+static func hold(run: Node, shielded: bool, swim_y: float = -1.0) -> void:
 	var world: Variant = run.get("_world")
 	world.get("generator").set("next_x", 1.0e9)
 	world.get("model").set("has_shield", shielded)
 	world.get("model").get("oxygen").set("level", world.get("model").get("oxygen").get("capacity"))
+	if swim_y >= 0.0:
+		world.get("model").get("swim").set("y", swim_y)
 
 
 ## The world x `dx` ahead of Puff.

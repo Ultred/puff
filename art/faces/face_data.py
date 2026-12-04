@@ -15,6 +15,30 @@ BODIES = {
     "full": {"default": "shocked",
              "eyes": [(1335, 360, 82, 62), (1475, 348, 68, 60)], "brows": [[(1300, 282, 40, 22)], [(1440, 272, 38, 20)]],
              "mouth": (1420, 435), "mouth_region": [(1421, 480, 32, 54)]},
+    # The six puff-up drawings (art/approved/sprites/puff_puffup.png px; eyes measured from the eye whites, mouths
+    # from the teeth or the open mouth), so the size drawings blended in game carry the same faces.
+    "puffup_0": {"default": "grin",
+                 "eyes": [(233, 335, 33, 30), (288, 324, 26, 29)], "brows": [[], []],
+                 "mouth": (236, 393), "mouth_region": [(240, 404, 34, 22)]},
+    "puffup_1": {"default": "grin",
+                 "eyes": [(580, 324, 32, 31), (632, 314, 24, 30)], "brows": [[], []],
+                 "mouth": (592, 385), "mouth_region": [(596, 396, 36, 22)]},
+    "puffup_2": {"default": "determined",
+                 "eyes": [(926, 314, 32, 32), (992, 308, 26, 30)],
+                 "brows": [[(920, 276, 32, 14)], [(990, 262, 28, 18)]],
+                 "mouth": (970, 369), "mouth_region": [(972, 377, 44, 22)]},
+    "puffup_3": {"default": "determined",
+                 "eyes": [(1265, 304, 35, 32), (1332, 294, 28, 30)],
+                 "brows": [[(1258, 266, 34, 14)], [(1330, 254, 30, 18)]],
+                 "mouth": (1314, 357), "mouth_region": [(1316, 366, 48, 24)]},
+    "puffup_4": {"default": "shocked",
+                 "eyes": [(1618, 300, 38, 38), (1688, 294, 32, 36)],
+                 "brows": [[(1612, 248, 30, 12)], [(1690, 244, 26, 12)]],
+                 "mouth": (1660, 362), "mouth_region": [(1660, 374, 20, 24)]},
+    "puffup_5": {"default": "shocked",
+                 "eyes": [(1980, 299, 38, 38), (2052, 292, 33, 32)],
+                 "brows": [[(1974, 247, 30, 12)], [(2054, 244, 26, 12)]],
+                 "mouth": (2022, 361), "mouth_region": [(2022, 373, 20, 24)]},
 }
 
 # Every approved face: the pose it is cut from, and which layers are usable (None = not usable, with the reason in SKIPPED).
@@ -76,5 +100,5 @@ REJECT: dict = {
        for b in ("half", "full")},
     **{(b, "mouth", "happy"): "splash's mouth is half hidden under its squint and reads as a nose and a smirk fragment"
        for b in ("small", "half", "full")},
-    **{("small", "mouth", m): EDGE for m in ("scream", "rage", "fierce", "ecstatic")},
+    **{(b, "mouth", m): EDGE for b in ("small", "puffup_0", "puffup_1") for m in ("scream", "rage", "fierce", "ecstatic")},
 }

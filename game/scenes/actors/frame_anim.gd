@@ -38,6 +38,21 @@ static func anim(id: String) -> Dictionary:
 	return _anims[parts[0]][parts[1]]
 
 
+## True when a manifest holds the animation ("puff.boost").
+static func has(id: String) -> bool:
+	var parts: PackedStringArray = id.split(".")
+	if parts.size() != 2 or not ANIM_MANIFESTS.has(parts[0]) or not FileAccess.file_exists(ANIM_MANIFESTS[parts[0]]):
+		return false
+	return parts[1] in anim_names(parts[0])
+
+
+## The animations in one manifest ("puff").
+static func anim_names(group: String) -> Array:
+	if not _anims.has(group):
+		_anims[group] = JSON.parse_string(FileAccess.get_file_as_string(ANIM_MANIFESTS[group]))
+	return (_anims[group] as Dictionary).keys()
+
+
 ## A cut piece's texture (a manifest entry with "texture").
 static func piece_texture(entry: Dictionary) -> Texture2D:
 	return load(String(entry["texture"]))

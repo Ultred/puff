@@ -14,7 +14,7 @@ var _boost_full: float
 @onready var _sea: SeaWorld = $World
 @onready var _hazards: ActorLayer = $Hazards
 @onready var _pickups: ActorLayer = $Pickups
-@onready var _ring: WarnRing = $WarnRing
+@onready var _alarm: AlarmVignette = $Alarm
 @onready var _events: RunEvents = $RunEvents
 @onready var _fx: FxSpawner = $Fx
 @onready var _hud: Hud = $Hud
@@ -41,7 +41,7 @@ func _ready() -> void:
 	_events.status_popped.connect(_pop_status)
 	_events.happened.connect(_fx.on_event)
 	_hud.pause_pressed.connect(_pause)
-	_hud.low_o2_changed.connect(_ring.set_active)
+	_hud.low_o2_changed.connect(_alarm.set_active)
 	_over.tapped.connect(_start)
 	_paused.tapped.connect(_resume)
 	_start()
@@ -51,6 +51,7 @@ func _ready() -> void:
 func _fit_view() -> void:
 	var visible_size: Vector2 = get_viewport().get_visible_rect().size
 	($Water as ColorRect).size = visible_size
+	_alarm.size = visible_size
 	_sea.fit(visible_size)
 
 
@@ -96,11 +97,11 @@ func _show(centre: Vector2, blend: float, delta: float) -> void:
 	_pickups.show_items(_world.pickups.pickups, scroll)
 	_fx.show_at(scroll, delta)
 	_show_world(model, scroll, delta)
-	_ring.place(_puff.position, model.size.radius)
 	var mega: float = model.mega.share() if model.mega.is_active() else model.mega.charge / _charge_full
 	_hud.show_state({
 		"o2": model.oxygen.level / model.oxygen.capacity,
 		"mega": mega,
+		"boost": _boost_share(model),
 		"flow": model.flow.level,
 		"fever": model.flow.is_fever(),
 		"score": _world.score.value(model.distance),
@@ -117,9 +118,12 @@ func _show_world(model: PuffModel, scroll: float, delta: float) -> void:
 		casters.append(Vector3(box.get_center().x, box.end.y, box.size.x))
 	var targets: Array[Rect2] = [Rect2(_puff.position - Vector2.ONE * r, Vector2.ONE * r * 2.0)]
 	targets.append_array(_hazards.art_boxes(true))
-	# Only boosts zoom the background, not the run's slow speed-up.
-	var speed_share: float = (model.speed / model.ramp.at(model.distance) - 1.0) / (_boost_full - 1.0)
-	_sea.show_at(scroll, speed_share, _puff.position.y, casters, targets, model.time, delta)
+	_sea.show_at(scroll, _boost_share(model), _puff.position.y, casters, targets, model.time, delta)
+
+
+# Only boosts count (the background zooms, the HUD water sloshes), not the run's slow speed-up.
+func _boost_share(model: PuffModel) -> float:
+	return (model.speed / model.ramp.at(model.distance) - 1.0) / (_boost_full - 1.0)
 
 
 func _pop_status(key: String) -> void:

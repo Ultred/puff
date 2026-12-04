@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://ui/hud/hud_preview.gd" id="1"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://ui/components/warn_ring.tscn" id="3"]
+[ext_resource type="Script" path="res://scenes/world/alarm_vignette.gd" id="3"]
 
 [node name="HudPreview" type="Control"]
 layout_mode = 3
@@ -13,7 +13,11 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
 
-[node name="WarnRing" parent="." instance=ExtResource("3")]
-layout_mode = 0
+[node name="Alarm" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("3")
 
 [node name="Hud" parent="." instance=ExtResource("2")]

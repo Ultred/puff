@@ -27,7 +27,6 @@ import net_pieces  # noqa: E402
 import trap_pieces  # noqa: E402
 from cut_sprites import SEED, WEAK, cut, grey, window  # noqa: E402
 from godot_import import set_import  # noqa: E402
-from sprite_previews import WATER, sprite, stamp  # noqa: E402
 
 SRC = ROOT / "art" / "approved" / "sprites"
 OUT = HERE / "frames"
@@ -47,14 +46,18 @@ ANIMS = {
                    "measure": "lips", "close": [1, 2, 3, 4], "snap": [5, 6],
                    "preview_mouth_px": HAZARDS["clam"]["open_gap"]},
     "chef_trap": {"sheet": "chef_trap.png", "count": 5, "fps": 12, "loop": False, "align": "bottom", "open": True,
-                  "extras": {4: [[1270, 400, 1345, 560]]}, "trap": {"snap": [4, 5], "ext": "chef_trap_ext.png"}},
+                  "extras": {4: [[1270, 400, 1345, 560]]}, "trap": {"snap": [4, 5], "ext": "chef_trap_ext.png", "inbetweens": "trap_close_inbetweens.png",
+                           "mound": "trap_sand_mound.png"}},
+    "trap_smash": {"sheet": "trap_smash.png", "count": 4, "fps": 9, "loop": False, "align": "bottom", "open": True,
+                   "min_piece": 60, "register": False, "preview_height_px": 260,
+                   "between": "trap_smash_inbetweens.png", "order": ["a0", "b0", "a1", "b1", "a2", "b2", "b3", "a3"]},
     "jelly_swim": {"sheet": "jelly_swim.png", "count": 8, "fps": 10, "loop": True, "align": "top",
                    "preview_height_px": HAZARDS["jelly"]["bell_px"] + HAZARDS["jelly"]["tentacles_px"]},
     "net_pieces": {"sheet": "net_pieces.png", "count": 4, "net": True},
 }
 
 
-def find_frames(a: np.ndarray, bg: np.ndarray, count: int, extras: dict) -> list[np.ndarray]:
+def find_frames(a: np.ndarray, bg: np.ndarray, count: int, extras: dict, min_piece: int = MIN_PIECE) -> list[np.ndarray]:
     """Each frame's mask, left to right: every piece of strong paint bigger than a speck goes to the frame nearest it
     across (a tentacle strand drawn apart from the bell too), then grows through the faint paint joined to it. extras
     {frame (1-based): [[x0, y0, x1, y1], ...]} hands small loose marks in those sheet boxes to that frame (splinters
@@ -78,7 +81,7 @@ def find_frames(a: np.ndarray, bg: np.ndarray, count: int, extras: dict) -> list
                  if x0 <= xs[k] < x1 and y0 <= ys[k] < y1 and sizes[k] >= SPECK]
         if boxed:
             seeds[strong == k + 1] = boxed[0]
-        elif sizes[k] >= MIN_PIECE:
+        elif sizes[k] >= min_piece:
             seeds[strong == k + 1] = int(np.argmin(np.abs(centres - xs[k]))) + 1
     grown = matting.grow(seeds, d > WEAK)
     return [grown == k + 1 for k in range(count)]
@@ -139,21 +142,28 @@ def lips(rgba: np.ndarray) -> tuple[float, float]:
     return float(np.median(gaps)), float(np.median(mids))
 
 
-def sheet_pieces(sheet: str, count: int, extras: dict | None = None) -> tuple[np.ndarray, np.ndarray, list[np.ndarray]]:
+def sheet_pieces(sheet: str, count: int, extras: dict | None = None,
+                 min_piece: int = MIN_PIECE) -> tuple[np.ndarray, np.ndarray, list[np.ndarray]]:
     """The sheet, its white and the masks of its count pieces left to right."""
     a = np.asarray(Image.open(SRC / sheet).convert("RGB")).astype(np.float32)
     bg = matting.background(a)
-    return a, bg, find_frames(a, bg, count, extras or {})
+    return a, bg, find_frames(a, bg, count, extras or {}, min_piece)
 
 
 def cut_anim(spec: dict) -> list[dict]:
-    a, bg, masks = sheet_pieces(spec["sheet"], spec["count"], spec.get("extras"))
+    a, bg, masks = sheet_pieces(spec["sheet"], spec["count"], spec.get("extras"), spec.get("min_piece", MIN_PIECE))
     frames = []
     for n, mask in enumerate(masks, 1):
         rgba, (l, t) = net_pieces.matte_piece(a, bg, mask) if spec.get("open") else cut(a, bg, mask)
         frames.append({"source_frame": n, "rgba": rgba, "pivot": anchor(rgba, spec["align"]),
                        "source_rect": [l, t, l + rgba.shape[1], t + rgba.shape[0]]})
-    register(frames, spec["align"])
+    if spec.get("register", True):
+        register(frames, spec["align"])
+    if spec.get("between"):
+        # In-betweens from a second sheet, cut the same way, woven in by spec["order"] (a = this sheet, b = the other).
+        rest = {k: v for k, v in spec.items() if k not in ("between", "order")}
+        sets = {"a": frames, "b": cut_anim(dict(rest, sheet=spec["between"]))}
+        frames = [sets[o[0]][int(o[1:])] for o in spec["order"]]
     if spec.get("measure") == "lips":
         for f in frames:
             f["mouth_px"], f["mouth_y"] = lips(f["rgba"])
@@ -169,7 +179,14 @@ def write(name: str, spec: dict, frames: list[dict]) -> dict:
         if (SRC / spec["trap"]["ext"]).exists():
             a, bg, masks = sheet_pieces(spec["trap"]["ext"], 3)
             ext = [net_pieces.matte_piece(a, bg, m)[0] for m in masks]
-        entry.update(trap_pieces.cut_trap(frames, ext, OUT, name, [k - 1 for k in spec["trap"]["snap"]]))
+        between = None
+        if (SRC / spec["trap"]["inbetweens"]).exists():
+            between = cut_anim({"sheet": spec["trap"]["inbetweens"], "count": 4, "align": "bottom", "open": True})
+        mound = None
+        if (SRC / spec["trap"]["mound"]).exists():
+            a, bg, masks = sheet_pieces(spec["trap"]["mound"], 1)
+            mound = net_pieces.matte_piece(a, bg, masks[0])[0]
+        entry.update(trap_pieces.cut_trap(frames, ext, OUT, name, [k - 1 for k in spec["trap"]["snap"]], between, mound))
     for n, f in enumerate(frames):
         Image.fromarray(f["rgba"], "RGBA").save(OUT / name / f"{n}.png", optimize=True)
         item = {"texture": f"res://assets/hazards/anim/{name}/{n}.png", "size": [f["rgba"].shape[1], f["rgba"].shape[0]],
@@ -189,6 +206,11 @@ def write(name: str, spec: dict, frames: list[dict]) -> dict:
 
 def preview(name: str, spec: dict, entry: dict) -> None:
     """preview_<anim>.gif: the animation at the game's logic size (1x, 960 x 540) on the game's water."""
+    try:
+        from sprite_previews import WATER, sprite, stamp  # reads the Puff rig, which can be mid-edit
+    except (ImportError, KeyError) as err:
+        print(f"{name}: preview skipped ({err!r})")
+        return
     frames = [Image.open(OUT / name / f"{n}.png") for n in range(len(entry["frames"]))]
     if "preview_mouth_px" in spec:
         scale = spec["preview_mouth_px"] / entry["frames"][0]["mouth_px"]

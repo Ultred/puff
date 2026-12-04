@@ -14,6 +14,8 @@ var kind: StringName
 var x: float = 0.0
 var y: float = 0.0
 var phase: Phase = Phase.WAIT
+## The outcome it was last beaten with (&"smash" for Mega, ...), for the views; empty until then.
+var beaten: StringName = &""
 ## The generator's pick it came from; pickups placed with it carry the same link.
 var group: int = 0
 ## Counts toward the at-most-3-at-once fairness rule (every kind but a bonus).
@@ -99,6 +101,7 @@ func _hit(field: HazardField, extra: Dictionary = {}) -> void:
 
 func _beat(field: HazardField, outcome: StringName) -> void:
 	var data: Dictionary = _outcome(outcome)
+	beaten = outcome
 	data[KEY_OUTCOME] = outcome
 	field.emit(Events.HAZARD_BEATEN, self, data)
 

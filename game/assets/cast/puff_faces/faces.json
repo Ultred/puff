@@ -641,6 +641,1466 @@
    "determined": "determined"
   }
  },
+ "puffup_0": {
+  "body": "res://assets/cast/puff_anim/puffup/0.png",
+  "body_source_rect": [
+   32,
+   258,
+   329,
+   447
+  ],
+  "pivot": [
+   188.0,
+   105.0
+  ],
+  "default": "grin",
+  "underpaint": {
+   "texture": "res://assets/cast/puff_faces/puffup_0/underpaint.png",
+   "offset": [
+    147,
+    32
+   ],
+   "scale": 1.0
+  },
+  "eyes": {
+   "grin": {
+    "texture": "res://assets/cast/puff_faces/puffup_0/eyes_grin.png",
+    "offset": [
+     126,
+     12
+    ],
+    "scale": 1.0
+   },
+   "determined": {
+    "texture": "res://assets/cast/puff_faces/puffup_0/eyes_determined.png",
+    "offset": [
+     145,
+     23
+    ],
+    "scale": 1.0
+   },
+   "shocked": {
+    "texture": "res://assets/cast/puff_faces/puffup_0/eyes_shocked.png",
+    "offset": [
+     150,
+     18
+    ],
+    "scale": 1.0
+   },
+   "eager": {
+    "texture": "res://assets/cast/puff_faces/puffup_0/eyes_eager.png",
+    "offset": [
+     152,
+     33
+    ],
+    "scale": 1.0
+   },
+   "sleepy": {
+    "texture": "res://assets/cast/puff_faces/puffup_0/eyes_sleepy.png",
+    "offset": [
+     152,
+     27
+    ],
+    "scale": 1.0
+   },
+   "ecstatic": {
+    "texture": "res://assets/cast/puff_faces/puffup_0/eyes_ecstatic.png",
+    "offset": [
+     146,
+     29
+    ],
+    "scale": 1.0
+   },
+   "dizzy": {
+    "texture": "res://assets/cast/puff_faces/puffup_0/eyes_dizzy.png",
+    "offset": [
+     143,
+     25
+    ],
+    "scale": 1.0
+   },
+   "fierce": {
+    "texture": "res://assets/cast/puff_faces/puffup_0/eyes_fierce.png",
+    "offset": [
+     136,
+     17
+    ],
+    "scale": 1.0
+   },
+   "wild": {
+    "texture": "res://assets/cast/puff_faces/puffup_0/eyes_wild.png",
+    "offset": [
+     148,
+     19
+    ],
+    "scale": 1.0
+   },
+   "faint_x": {
+    "texture": "res://assets/cast/puff_faces/puffup_0/eyes_faint_x.png",
+    "offset": [
+     147,
+     31
+    ],
+    "scale": 1.0
+   },
+   "star_eyes": {
+    "texture": "res://assets/cast/puff_faces/puffup_0/eyes_star_eyes.png",
+    "offset": [
+     145,
+     32
+    ],
+    "scale": 1.0
+   },
+   "scream": {
+    "texture": "res://assets/cast/puff_faces/puffup_0/eyes_scream.png",
+    "offset": [
+     150,
+     37
+    ],
+    "scale": 1.0
+   },
+   "rage": {
+    "texture": "res://assets/cast/puff_faces/puffup_0/eyes_rage.png",
+    "offset": [
+     136,
+     16
+    ],
+    "scale": 1.0
+   },
+   "closed": {
+    "texture": "res://assets/cast/puff_faces/puffup_0/eyes_closed.png",
+    "offset": [
+     135,
+     27
+    ],
+    "scale": 1.0
+   },
+   "squeeze": {
+    "texture": "res://assets/cast/puff_faces/puffup_0/eyes_squeeze.png",
+    "offset": [
+     165,
+     20
+    ],
+    "scale": 1.0
+   }
+  },
+  "mouth": {
+   "grin": {
+    "texture": "res://assets/cast/puff_faces/puffup_0/mouth_grin.png",
+    "offset": [
+     138,
+     104
+    ],
+    "scale": 1.0
+   },
+   "determined": {
+    "texture": "res://assets/cast/puff_faces/puffup_0/mouth_determined.png",
+    "offset": [
+     159,
+     115
+    ],
+    "scale": 1.0
+   },
+   "shocked": {
+    "texture": "res://assets/cast/puff_faces/puffup_0/mouth_shocked.png",
+    "offset": [
+     185,
+     123
+    ],
+    "scale": 1.0
+   },
+   "eager": {
+    "texture": "res://assets/cast/puff_faces/puffup_0/mouth_eager.png",
+    "offset": [
+     157,
+     119
+    ],
+    "scale": 1.0
+   },
+   "sleepy": {
+    "texture": "res://assets/cast/puff_faces/puffup_0/mouth_sleepy.png",
+    "offset": [
+     173,
+     114
+    ],
+    "scale": 1.0
+   },
+   "wild": {
+    "texture": "res://assets/cast/puff_faces/puffup_0/mouth_wild.png",
+    "offset": [
+     147,
+     114
+    ],
+    "scale": 1.0
+   },
+   "star_eyes": {
+    "texture": "res://assets/cast/puff_faces/puffup_0/mouth_star_eyes.png",
+    "offset": [
+     164,
+     117
+    ],
+    "scale": 1.0
+   },
+   "happy": {
+    "texture": "res://assets/cast/puff_faces/puffup_0/mouth_happy.png",
+    "offset": [
+     180,
+     121
+    ],
+    "scale": 1.0
+   }
+  },
+  "blink": [
+   "grin",
+   "sleepy",
+   "closed"
+  ],
+  "idle_mouths": {
+   "grin": "grin",
+   "smile": "sleepy",
+   "open_grin": "eager",
+   "o": "shocked",
+   "determined": "determined"
+  }
+ },
+ "puffup_1": {
+  "body": "res://assets/cast/puff_anim/puffup/1.png",
+  "body_source_rect": [
+   384,
+   243,
+   681,
+   467
+  ],
+  "pivot": [
+   172.0,
+   121.0
+  ],
+  "default": "grin",
+  "underpaint": {
+   "texture": "res://assets/cast/puff_faces/puffup_1/underpaint.png",
+   "offset": [
+    141,
+    32
+   ],
+   "scale": 1.0
+  },
+  "eyes": {
+   "grin": {
+    "texture": "res://assets/cast/puff_faces/puffup_1/eyes_grin.png",
+    "offset": [
+     119,
+     16
+    ],
+    "scale": 1.0
+   },
+   "determined": {
+    "texture": "res://assets/cast/puff_faces/puffup_1/eyes_determined.png",
+    "offset": [
+     140,
+     28
+    ],
+    "scale": 1.0
+   },
+   "shocked": {
+    "texture": "res://assets/cast/puff_faces/puffup_1/eyes_shocked.png",
+    "offset": [
+     144,
+     23
+    ],
+    "scale": 1.0
+   },
+   "eager": {
+    "texture": "res://assets/cast/puff_faces/puffup_1/eyes_eager.png",
+    "offset": [
+     146,
+     38
+    ],
+    "scale": 1.0
+   },
+   "sleepy": {
+    "texture": "res://assets/cast/puff_faces/puffup_1/eyes_sleepy.png",
+    "offset": [
+     146,
+     33
+    ],
+    "scale": 1.0
+   },
+   "ecstatic": {
+    "texture": "res://assets/cast/puff_faces/puffup_1/eyes_ecstatic.png",
+    "offset": [
+     141,
+     34
+    ],
+    "scale": 1.0
+   },
+   "dizzy": {
+    "texture": "res://assets/cast/puff_faces/puffup_1/eyes_dizzy.png",
+    "offset": [
+     137,
+     31
+    ],
+    "scale": 1.0
+   },
+   "fierce": {
+    "texture": "res://assets/cast/puff_faces/puffup_1/eyes_fierce.png",
+    "offset": [
+     131,
+     22
+    ],
+    "scale": 1.0
+   },
+   "wild": {
+    "texture": "res://assets/cast/puff_faces/puffup_1/eyes_wild.png",
+    "offset": [
+     142,
+     24
+    ],
+    "scale": 1.0
+   },
+   "faint_x": {
+    "texture": "res://assets/cast/puff_faces/puffup_1/eyes_faint_x.png",
+    "offset": [
+     141,
+     34
+    ],
+    "scale": 1.0
+   },
+   "star_eyes": {
+    "texture": "res://assets/cast/puff_faces/puffup_1/eyes_star_eyes.png",
+    "offset": [
+     139,
+     37
+    ],
+    "scale": 1.0
+   },
+   "scream": {
+    "texture": "res://assets/cast/puff_faces/puffup_1/eyes_scream.png",
+    "offset": [
+     144,
+     42
+    ],
+    "scale": 1.0
+   },
+   "rage": {
+    "texture": "res://assets/cast/puff_faces/puffup_1/eyes_rage.png",
+    "offset": [
+     131,
+     21
+    ],
+    "scale": 1.0
+   },
+   "closed": {
+    "texture": "res://assets/cast/puff_faces/puffup_1/eyes_closed.png",
+    "offset": [
+     130,
+     32
+    ],
+    "scale": 1.0
+   },
+   "squeeze": {
+    "texture": "res://assets/cast/puff_faces/puffup_1/eyes_squeeze.png",
+    "offset": [
+     159,
+     25
+    ],
+    "scale": 1.0
+   }
+  },
+  "mouth": {
+   "grin": {
+    "texture": "res://assets/cast/puff_faces/puffup_1/mouth_grin.png",
+    "offset": [
+     142,
+     111
+    ],
+    "scale": 1.0
+   },
+   "determined": {
+    "texture": "res://assets/cast/puff_faces/puffup_1/mouth_determined.png",
+    "offset": [
+     164,
+     122
+    ],
+    "scale": 1.0
+   },
+   "shocked": {
+    "texture": "res://assets/cast/puff_faces/puffup_1/mouth_shocked.png",
+    "offset": [
+     189,
+     130
+    ],
+    "scale": 1.0
+   },
+   "eager": {
+    "texture": "res://assets/cast/puff_faces/puffup_1/mouth_eager.png",
+    "offset": [
+     161,
+     126
+    ],
+    "scale": 1.0
+   },
+   "sleepy": {
+    "texture": "res://assets/cast/puff_faces/puffup_1/mouth_sleepy.png",
+    "offset": [
+     177,
+     121
+    ],
+    "scale": 1.0
+   },
+   "wild": {
+    "texture": "res://assets/cast/puff_faces/puffup_1/mouth_wild.png",
+    "offset": [
+     151,
+     120
+    ],
+    "scale": 1.0
+   },
+   "star_eyes": {
+    "texture": "res://assets/cast/puff_faces/puffup_1/mouth_star_eyes.png",
+    "offset": [
+     168,
+     124
+    ],
+    "scale": 1.0
+   },
+   "happy": {
+    "texture": "res://assets/cast/puff_faces/puffup_1/mouth_happy.png",
+    "offset": [
+     184,
+     128
+    ],
+    "scale": 1.0
+   }
+  },
+  "blink": [
+   "grin",
+   "sleepy",
+   "closed"
+  ],
+  "idle_mouths": {
+   "grin": "grin",
+   "smile": "sleepy",
+   "open_grin": "eager",
+   "o": "shocked",
+   "determined": "determined"
+  }
+ },
+ "puffup_2": {
+  "body": "res://assets/cast/puff_anim/puffup/2.png",
+  "body_source_rect": [
+   725,
+   227,
+   1047,
+   487
+  ],
+  "pivot": [
+   185.0,
+   136.0
+  ],
+  "default": "determined",
+  "underpaint": {
+   "texture": "res://assets/cast/puff_faces/puffup_2/underpaint.png",
+   "offset": [
+    145,
+    27
+   ],
+   "scale": 1.0
+  },
+  "eyes": {
+   "grin": {
+    "texture": "res://assets/cast/puff_faces/puffup_2/eyes_grin.png",
+    "offset": [
+     151,
+     38
+    ],
+    "scale": 1.0
+   },
+   "determined": {
+    "texture": "res://assets/cast/puff_faces/puffup_2/eyes_determined.png",
+    "offset": [
+     106,
+     12
+    ],
+    "scale": 1.0
+   },
+   "shocked": {
+    "texture": "res://assets/cast/puff_faces/puffup_2/eyes_shocked.png",
+    "offset": [
+     154,
+     26
+    ],
+    "scale": 1.0
+   },
+   "eager": {
+    "texture": "res://assets/cast/puff_faces/puffup_2/eyes_eager.png",
+    "offset": [
+     156,
+     42
+    ],
+    "scale": 1.0
+   },
+   "sleepy": {
+    "texture": "res://assets/cast/puff_faces/puffup_2/eyes_sleepy.png",
+    "offset": [
+     156,
+     37
+    ],
+    "scale": 1.0
+   },
+   "ecstatic": {
+    "texture": "res://assets/cast/puff_faces/puffup_2/eyes_ecstatic.png",
+    "offset": [
+     150,
+     38
+    ],
+    "scale": 1.0
+   },
+   "dizzy": {
+    "texture": "res://assets/cast/puff_faces/puffup_2/eyes_dizzy.png",
+    "offset": [
+     145,
+     40
+    ],
+    "scale": 1.0
+   },
+   "fierce": {
+    "texture": "res://assets/cast/puff_faces/puffup_2/eyes_fierce.png",
+    "offset": [
+     140,
+     27
+    ],
+    "scale": 1.0
+   },
+   "wild": {
+    "texture": "res://assets/cast/puff_faces/puffup_2/eyes_wild.png",
+    "offset": [
+     152,
+     26
+    ],
+    "scale": 1.0
+   },
+   "faint_x": {
+    "texture": "res://assets/cast/puff_faces/puffup_2/eyes_faint_x.png",
+    "offset": [
+     152,
+     42
+    ],
+    "scale": 1.0
+   },
+   "star_eyes": {
+    "texture": "res://assets/cast/puff_faces/puffup_2/eyes_star_eyes.png",
+    "offset": [
+     149,
+     45
+    ],
+    "scale": 1.0
+   },
+   "scream": {
+    "texture": "res://assets/cast/puff_faces/puffup_2/eyes_scream.png",
+    "offset": [
+     154,
+     47
+    ],
+    "scale": 1.0
+   },
+   "rage": {
+    "texture": "res://assets/cast/puff_faces/puffup_2/eyes_rage.png",
+    "offset": [
+     142,
+     29
+    ],
+    "scale": 1.0
+   },
+   "closed": {
+    "texture": "res://assets/cast/puff_faces/puffup_2/eyes_closed.png",
+    "offset": [
+     138,
+     37
+    ],
+    "scale": 1.0
+   },
+   "squeeze": {
+    "texture": "res://assets/cast/puff_faces/puffup_2/eyes_squeeze.png",
+    "offset": [
+     169,
+     28
+    ],
+    "scale": 1.0
+   }
+  },
+  "mouth": {
+   "grin": {
+    "texture": "res://assets/cast/puff_faces/puffup_2/mouth_grin.png",
+    "offset": [
+     194,
+     115
+    ],
+    "scale": 1.0
+   },
+   "determined": {
+    "texture": "res://assets/cast/puff_faces/puffup_2/mouth_determined.png",
+    "offset": [
+     176,
+     115
+    ],
+    "scale": 1.0
+   },
+   "shocked": {
+    "texture": "res://assets/cast/puff_faces/puffup_2/mouth_shocked.png",
+    "offset": [
+     224,
+     131
+    ],
+    "scale": 1.0
+   },
+   "eager": {
+    "texture": "res://assets/cast/puff_faces/puffup_2/mouth_eager.png",
+    "offset": [
+     195,
+     123
+    ],
+    "scale": 1.0
+   },
+   "sleepy": {
+    "texture": "res://assets/cast/puff_faces/puffup_2/mouth_sleepy.png",
+    "offset": [
+     213,
+     122
+    ],
+    "scale": 1.0
+   },
+   "ecstatic": {
+    "texture": "res://assets/cast/puff_faces/puffup_2/mouth_ecstatic.png",
+    "offset": [
+     184,
+     120
+    ],
+    "scale": 1.0
+   },
+   "fierce": {
+    "texture": "res://assets/cast/puff_faces/puffup_2/mouth_fierce.png",
+    "offset": [
+     193,
+     120
+    ],
+    "scale": 1.0
+   },
+   "wild": {
+    "texture": "res://assets/cast/puff_faces/puffup_2/mouth_wild.png",
+    "offset": [
+     185,
+     120
+    ],
+    "scale": 1.0
+   },
+   "star_eyes": {
+    "texture": "res://assets/cast/puff_faces/puffup_2/mouth_star_eyes.png",
+    "offset": [
+     198,
+     124
+    ],
+    "scale": 1.0
+   },
+   "scream": {
+    "texture": "res://assets/cast/puff_faces/puffup_2/mouth_scream.png",
+    "offset": [
+     192,
+     124
+    ],
+    "scale": 1.0
+   },
+   "rage": {
+    "texture": "res://assets/cast/puff_faces/puffup_2/mouth_rage.png",
+    "offset": [
+     183,
+     120
+    ],
+    "scale": 1.0
+   },
+   "happy": {
+    "texture": "res://assets/cast/puff_faces/puffup_2/mouth_happy.png",
+    "offset": [
+     220,
+     129
+    ],
+    "scale": 1.0
+   }
+  },
+  "blink": [
+   "determined",
+   "sleepy",
+   "closed"
+  ],
+  "idle_mouths": {
+   "grin": "grin",
+   "smile": "sleepy",
+   "open_grin": "eager",
+   "o": "shocked",
+   "determined": "determined"
+  }
+ },
+ "puffup_3": {
+  "body": "res://assets/cast/puff_anim/puffup/3.png",
+  "body_source_rect": [
+   1073,
+   212,
+   1399,
+   503
+  ],
+  "pivot": [
+   177.0,
+   146.0
+  ],
+  "default": "determined",
+  "underpaint": {
+   "texture": "res://assets/cast/puff_faces/puffup_3/underpaint.png",
+   "offset": [
+    133,
+    17
+   ],
+   "scale": 1.0
+  },
+  "eyes": {
+   "grin": {
+    "texture": "res://assets/cast/puff_faces/puffup_3/eyes_grin.png",
+    "offset": [
+     140,
+     40
+    ],
+    "scale": 1.0
+   },
+   "determined": {
+    "texture": "res://assets/cast/puff_faces/puffup_3/eyes_determined.png",
+    "offset": [
+     97,
+     10
+    ],
+    "scale": 1.0
+   },
+   "shocked": {
+    "texture": "res://assets/cast/puff_faces/puffup_3/eyes_shocked.png",
+    "offset": [
+     143,
+     26
+    ],
+    "scale": 1.0
+   },
+   "eager": {
+    "texture": "res://assets/cast/puff_faces/puffup_3/eyes_eager.png",
+    "offset": [
+     145,
+     46
+    ],
+    "scale": 1.0
+   },
+   "sleepy": {
+    "texture": "res://assets/cast/puff_faces/puffup_3/eyes_sleepy.png",
+    "offset": [
+     145,
+     40
+    ],
+    "scale": 1.0
+   },
+   "ecstatic": {
+    "texture": "res://assets/cast/puff_faces/puffup_3/eyes_ecstatic.png",
+    "offset": [
+     138,
+     43
+    ],
+    "scale": 1.0
+   },
+   "dizzy": {
+    "texture": "res://assets/cast/puff_faces/puffup_3/eyes_dizzy.png",
+    "offset": [
+     135,
+     38
+    ],
+    "scale": 1.0
+   },
+   "fierce": {
+    "texture": "res://assets/cast/puff_faces/puffup_3/eyes_fierce.png",
+    "offset": [
+     127,
+     30
+    ],
+    "scale": 1.0
+   },
+   "wild": {
+    "texture": "res://assets/cast/puff_faces/puffup_3/eyes_wild.png",
+    "offset": [
+     141,
+     27
+    ],
+    "scale": 1.0
+   },
+   "faint_x": {
+    "texture": "res://assets/cast/puff_faces/puffup_3/eyes_faint_x.png",
+    "offset": [
+     140,
+     42
+    ],
+    "scale": 1.0
+   },
+   "star_eyes": {
+    "texture": "res://assets/cast/puff_faces/puffup_3/eyes_star_eyes.png",
+    "offset": [
+     138,
+     46
+    ],
+    "scale": 1.0
+   },
+   "scream": {
+    "texture": "res://assets/cast/puff_faces/puffup_3/eyes_scream.png",
+    "offset": [
+     142,
+     50
+    ],
+    "scale": 1.0
+   },
+   "rage": {
+    "texture": "res://assets/cast/puff_faces/puffup_3/eyes_rage.png",
+    "offset": [
+     129,
+     31
+    ],
+    "scale": 1.0
+   },
+   "closed": {
+    "texture": "res://assets/cast/puff_faces/puffup_3/eyes_closed.png",
+    "offset": [
+     127,
+     39
+    ],
+    "scale": 1.0
+   },
+   "squeeze": {
+    "texture": "res://assets/cast/puff_faces/puffup_3/eyes_squeeze.png",
+    "offset": [
+     159,
+     28
+    ],
+    "scale": 1.0
+   }
+  },
+  "mouth": {
+   "grin": {
+    "texture": "res://assets/cast/puff_faces/puffup_3/mouth_grin.png",
+    "offset": [
+     188,
+     118
+    ],
+    "scale": 1.0
+   },
+   "determined": {
+    "texture": "res://assets/cast/puff_faces/puffup_3/mouth_determined.png",
+    "offset": [
+     172,
+     118
+    ],
+    "scale": 1.0
+   },
+   "shocked": {
+    "texture": "res://assets/cast/puff_faces/puffup_3/mouth_shocked.png",
+    "offset": [
+     221,
+     133
+    ],
+    "scale": 1.0
+   },
+   "eager": {
+    "texture": "res://assets/cast/puff_faces/puffup_3/mouth_eager.png",
+    "offset": [
+     191,
+     127
+    ],
+    "scale": 1.0
+   },
+   "sleepy": {
+    "texture": "res://assets/cast/puff_faces/puffup_3/mouth_sleepy.png",
+    "offset": [
+     208,
+     123
+    ],
+    "scale": 1.0
+   },
+   "ecstatic": {
+    "texture": "res://assets/cast/puff_faces/puffup_3/mouth_ecstatic.png",
+    "offset": [
+     181,
+     122
+    ],
+    "scale": 1.0
+   },
+   "fierce": {
+    "texture": "res://assets/cast/puff_faces/puffup_3/mouth_fierce.png",
+    "offset": [
+     189,
+     123
+    ],
+    "scale": 1.0
+   },
+   "wild": {
+    "texture": "res://assets/cast/puff_faces/puffup_3/mouth_wild.png",
+    "offset": [
+     181,
+     123
+    ],
+    "scale": 1.0
+   },
+   "star_eyes": {
+    "texture": "res://assets/cast/puff_faces/puffup_3/mouth_star_eyes.png",
+    "offset": [
+     196,
+     126
+    ],
+    "scale": 1.0
+   },
+   "scream": {
+    "texture": "res://assets/cast/puff_faces/puffup_3/mouth_scream.png",
+    "offset": [
+     190,
+     126
+    ],
+    "scale": 1.0
+   },
+   "rage": {
+    "texture": "res://assets/cast/puff_faces/puffup_3/mouth_rage.png",
+    "offset": [
+     182,
+     122
+    ],
+    "scale": 1.0
+   },
+   "happy": {
+    "texture": "res://assets/cast/puff_faces/puffup_3/mouth_happy.png",
+    "offset": [
+     216,
+     131
+    ],
+    "scale": 1.0
+   }
+  },
+  "blink": [
+   "determined",
+   "sleepy",
+   "closed"
+  ],
+  "idle_mouths": {
+   "grin": "grin",
+   "smile": "sleepy",
+   "open_grin": "eager",
+   "o": "shocked",
+   "determined": "determined"
+  }
+ },
+ "puffup_4": {
+  "body": "res://assets/cast/puff_anim/puffup/4.png",
+  "body_source_rect": [
+   1422,
+   187,
+   1770,
+   515
+  ],
+  "pivot": [
+   184.0,
+   168.0
+  ],
+  "default": "shocked",
+  "underpaint": {
+   "texture": "res://assets/cast/puff_faces/puffup_4/underpaint.png",
+   "offset": [
+    132,
+    34
+   ],
+   "scale": 1.0
+  },
+  "eyes": {
+   "grin": {
+    "texture": "res://assets/cast/puff_faces/puffup_4/eyes_grin.png",
+    "offset": [
+     134,
+     58
+    ],
+    "scale": 1.0
+   },
+   "determined": {
+    "texture": "res://assets/cast/puff_faces/puffup_4/eyes_determined.png",
+    "offset": [
+     130,
+     49
+    ],
+    "scale": 1.0
+   },
+   "shocked": {
+    "texture": "res://assets/cast/puff_faces/puffup_4/eyes_shocked.png",
+    "offset": [
+     70,
+     6
+    ],
+    "scale": 1.0
+   },
+   "eager": {
+    "texture": "res://assets/cast/puff_faces/puffup_4/eyes_eager.png",
+    "offset": [
+     140,
+     61
+    ],
+    "scale": 1.0
+   },
+   "sleepy": {
+    "texture": "res://assets/cast/puff_faces/puffup_4/eyes_sleepy.png",
+    "offset": [
+     139,
+     55
+    ],
+    "scale": 1.0
+   },
+   "ecstatic": {
+    "texture": "res://assets/cast/puff_faces/puffup_4/eyes_ecstatic.png",
+    "offset": [
+     131,
+     56
+    ],
+    "scale": 1.0
+   },
+   "dizzy": {
+    "texture": "res://assets/cast/puff_faces/puffup_4/eyes_dizzy.png",
+    "offset": [
+     127,
+     53
+    ],
+    "scale": 1.0
+   },
+   "fierce": {
+    "texture": "res://assets/cast/puff_faces/puffup_4/eyes_fierce.png",
+    "offset": [
+     119,
+     43
+    ],
+    "scale": 1.0
+   },
+   "wild": {
+    "texture": "res://assets/cast/puff_faces/puffup_4/eyes_wild.png",
+    "offset": [
+     135,
+     43
+    ],
+    "scale": 1.0
+   },
+   "faint_x": {
+    "texture": "res://assets/cast/puff_faces/puffup_4/eyes_faint_x.png",
+    "offset": [
+     135,
+     62
+    ],
+    "scale": 1.0
+   },
+   "star_eyes": {
+    "texture": "res://assets/cast/puff_faces/puffup_4/eyes_star_eyes.png",
+    "offset": [
+     130,
+     65
+    ],
+    "scale": 1.0
+   },
+   "scream": {
+    "texture": "res://assets/cast/puff_faces/puffup_4/eyes_scream.png",
+    "offset": [
+     136,
+     66
+    ],
+    "scale": 1.0
+   },
+   "rage": {
+    "texture": "res://assets/cast/puff_faces/puffup_4/eyes_rage.png",
+    "offset": [
+     123,
+     46
+    ],
+    "scale": 1.0
+   },
+   "closed": {
+    "texture": "res://assets/cast/puff_faces/puffup_4/eyes_closed.png",
+    "offset": [
+     118,
+     55
+    ],
+    "scale": 1.0
+   },
+   "squeeze": {
+    "texture": "res://assets/cast/puff_faces/puffup_4/eyes_squeeze.png",
+    "offset": [
+     155,
+     45
+    ],
+    "scale": 1.0
+   }
+  },
+  "mouth": {
+   "grin": {
+    "texture": "res://assets/cast/puff_faces/puffup_4/mouth_grin.png",
+    "offset": [
+     179,
+     145
+    ],
+    "scale": 1.0
+   },
+   "determined": {
+    "texture": "res://assets/cast/puff_faces/puffup_4/mouth_determined.png",
+    "offset": [
+     187,
+     150
+    ],
+    "scale": 1.0
+   },
+   "shocked": {
+    "texture": "res://assets/cast/puff_faces/puffup_4/mouth_shocked.png",
+    "offset": [
+     203,
+     161
+    ],
+    "scale": 1.0
+   },
+   "eager": {
+    "texture": "res://assets/cast/puff_faces/puffup_4/mouth_eager.png",
+    "offset": [
+     180,
+     154
+    ],
+    "scale": 1.0
+   },
+   "sleepy": {
+    "texture": "res://assets/cast/puff_faces/puffup_4/mouth_sleepy.png",
+    "offset": [
+     201,
+     152
+    ],
+    "scale": 1.0
+   },
+   "ecstatic": {
+    "texture": "res://assets/cast/puff_faces/puffup_4/mouth_ecstatic.png",
+    "offset": [
+     166,
+     151
+    ],
+    "scale": 1.0
+   },
+   "fierce": {
+    "texture": "res://assets/cast/puff_faces/puffup_4/mouth_fierce.png",
+    "offset": [
+     177,
+     151
+    ],
+    "scale": 1.0
+   },
+   "wild": {
+    "texture": "res://assets/cast/puff_faces/puffup_4/mouth_wild.png",
+    "offset": [
+     169,
+     151
+    ],
+    "scale": 1.0
+   },
+   "star_eyes": {
+    "texture": "res://assets/cast/puff_faces/puffup_4/mouth_star_eyes.png",
+    "offset": [
+     184,
+     155
+    ],
+    "scale": 1.0
+   },
+   "scream": {
+    "texture": "res://assets/cast/puff_faces/puffup_4/mouth_scream.png",
+    "offset": [
+     177,
+     155
+    ],
+    "scale": 1.0
+   },
+   "rage": {
+    "texture": "res://assets/cast/puff_faces/puffup_4/mouth_rage.png",
+    "offset": [
+     165,
+     150
+    ],
+    "scale": 1.0
+   },
+   "happy": {
+    "texture": "res://assets/cast/puff_faces/puffup_4/mouth_happy.png",
+    "offset": [
+     210,
+     162
+    ],
+    "scale": 1.0
+   }
+  },
+  "blink": [
+   "shocked",
+   "sleepy",
+   "closed"
+  ],
+  "idle_mouths": {
+   "grin": "grin",
+   "smile": "sleepy",
+   "open_grin": "eager",
+   "o": "shocked",
+   "determined": "determined"
+  }
+ },
+ "puffup_5": {
+  "body": "res://assets/cast/puff_anim/puffup/5.png",
+  "body_source_rect": [
+   1797,
+   161,
+   2151,
+   538
+  ],
+  "pivot": [
+   180.0,
+   194.0
+  ],
+  "default": "shocked",
+  "underpaint": {
+   "texture": "res://assets/cast/puff_faces/puffup_5/underpaint.png",
+   "offset": [
+    119,
+    55
+   ],
+   "scale": 1.0
+  },
+  "eyes": {
+   "grin": {
+    "texture": "res://assets/cast/puff_faces/puffup_5/eyes_grin.png",
+    "offset": [
+     124,
+     83
+    ],
+    "scale": 1.0
+   },
+   "determined": {
+    "texture": "res://assets/cast/puff_faces/puffup_5/eyes_determined.png",
+    "offset": [
+     120,
+     74
+    ],
+    "scale": 1.0
+   },
+   "shocked": {
+    "texture": "res://assets/cast/puff_faces/puffup_5/eyes_shocked.png",
+    "offset": [
+     58,
+     24
+    ],
+    "scale": 1.0
+   },
+   "eager": {
+    "texture": "res://assets/cast/puff_faces/puffup_5/eyes_eager.png",
+    "offset": [
+     130,
+     86
+    ],
+    "scale": 1.0
+   },
+   "sleepy": {
+    "texture": "res://assets/cast/puff_faces/puffup_5/eyes_sleepy.png",
+    "offset": [
+     129,
+     81
+    ],
+    "scale": 1.0
+   },
+   "ecstatic": {
+    "texture": "res://assets/cast/puff_faces/puffup_5/eyes_ecstatic.png",
+    "offset": [
+     122,
+     82
+    ],
+    "scale": 1.0
+   },
+   "dizzy": {
+    "texture": "res://assets/cast/puff_faces/puffup_5/eyes_dizzy.png",
+    "offset": [
+     117,
+     78
+    ],
+    "scale": 1.0
+   },
+   "fierce": {
+    "texture": "res://assets/cast/puff_faces/puffup_5/eyes_fierce.png",
+    "offset": [
+     110,
+     69
+    ],
+    "scale": 1.0
+   },
+   "wild": {
+    "texture": "res://assets/cast/puff_faces/puffup_5/eyes_wild.png",
+    "offset": [
+     125,
+     69
+    ],
+    "scale": 1.0
+   },
+   "faint_x": {
+    "texture": "res://assets/cast/puff_faces/puffup_5/eyes_faint_x.png",
+    "offset": [
+     124,
+     87
+    ],
+    "scale": 1.0
+   },
+   "star_eyes": {
+    "texture": "res://assets/cast/puff_faces/puffup_5/eyes_star_eyes.png",
+    "offset": [
+     121,
+     90
+    ],
+    "scale": 1.0
+   },
+   "scream": {
+    "texture": "res://assets/cast/puff_faces/puffup_5/eyes_scream.png",
+    "offset": [
+     126,
+     92
+    ],
+    "scale": 1.0
+   },
+   "rage": {
+    "texture": "res://assets/cast/puff_faces/puffup_5/eyes_rage.png",
+    "offset": [
+     113,
+     71
+    ],
+    "scale": 1.0
+   },
+   "closed": {
+    "texture": "res://assets/cast/puff_faces/puffup_5/eyes_closed.png",
+    "offset": [
+     108,
+     80
+    ],
+    "scale": 1.0
+   },
+   "squeeze": {
+    "texture": "res://assets/cast/puff_faces/puffup_5/eyes_squeeze.png",
+    "offset": [
+     144,
+     70
+    ],
+    "scale": 1.0
+   }
+  },
+  "mouth": {
+   "grin": {
+    "texture": "res://assets/cast/puff_faces/puffup_5/mouth_grin.png",
+    "offset": [
+     166,
+     170
+    ],
+    "scale": 1.0
+   },
+   "determined": {
+    "texture": "res://assets/cast/puff_faces/puffup_5/mouth_determined.png",
+    "offset": [
+     175,
+     176
+    ],
+    "scale": 1.0
+   },
+   "shocked": {
+    "texture": "res://assets/cast/puff_faces/puffup_5/mouth_shocked.png",
+    "offset": [
+     190,
+     186
+    ],
+    "scale": 1.0
+   },
+   "eager": {
+    "texture": "res://assets/cast/puff_faces/puffup_5/mouth_eager.png",
+    "offset": [
+     169,
+     180
+    ],
+    "scale": 1.0
+   },
+   "sleepy": {
+    "texture": "res://assets/cast/puff_faces/puffup_5/mouth_sleepy.png",
+    "offset": [
+     189,
+     177
+    ],
+    "scale": 1.0
+   },
+   "ecstatic": {
+    "texture": "res://assets/cast/puff_faces/puffup_5/mouth_ecstatic.png",
+    "offset": [
+     155,
+     176
+    ],
+    "scale": 1.0
+   },
+   "fierce": {
+    "texture": "res://assets/cast/puff_faces/puffup_5/mouth_fierce.png",
+    "offset": [
+     166,
+     176
+    ],
+    "scale": 1.0
+   },
+   "wild": {
+    "texture": "res://assets/cast/puff_faces/puffup_5/mouth_wild.png",
+    "offset": [
+     157,
+     177
+    ],
+    "scale": 1.0
+   },
+   "star_eyes": {
+    "texture": "res://assets/cast/puff_faces/puffup_5/mouth_star_eyes.png",
+    "offset": [
+     172,
+     180
+    ],
+    "scale": 1.0
+   },
+   "scream": {
+    "texture": "res://assets/cast/puff_faces/puffup_5/mouth_scream.png",
+    "offset": [
+     166,
+     180
+    ],
+    "scale": 1.0
+   },
+   "rage": {
+    "texture": "res://assets/cast/puff_faces/puffup_5/mouth_rage.png",
+    "offset": [
+     154,
+     175
+    ],
+    "scale": 1.0
+   },
+   "happy": {
+    "texture": "res://assets/cast/puff_faces/puffup_5/mouth_happy.png",
+    "offset": [
+     198,
+     187
+    ],
+    "scale": 1.0
+   }
+  },
+  "blink": [
+   "shocked",
+   "sleepy",
+   "closed"
+  ],
+  "idle_mouths": {
+   "grin": "grin",
+   "smile": "sleepy",
+   "open_grin": "eager",
+   "o": "shocked",
+   "determined": "determined"
+  }
+ },
  "_missing": {
   "idle_mouths": [
    "stuffed"

@@ -8,26 +8,42 @@
     "mega": 0.25,
     "jet": 0.08,
     "flicker": 0.06,
-    "shield": 0.12
+    "shield": 0.12,
+    "gasp": 0.4
   },
   "radius_max_speed": 150,
   "radius_max_growth": 7,
   "poses": {
-    "stages": [
-      { "pose": "small" },
-      { "pose": "half", "enter": 0.4, "leave": 0.28 },
-      { "pose": "full", "enter": 0.78, "leave": 0.65 }
-    ],
-    "similar": [{ "keep": "full", "for": "mega" }],
-    "stage_debounce_s": 0.1,
-    "stage_hold_s": 0.3,
+    "strip": "puff.puffup",
+    "band": 0.04,
+    "deflate": { "strip": "puff.boost", "min_a": 0.45, "until_a": 0.04, "fade_per_s": 60, "flipbook": true },
     "reaction_wait_s": 0.3,
     "overlays": [
-      { "pose": "faint", "when": "faint", "enter": 0.01, "leave": -1, "priority": 6 },
-      { "pose": "mega", "when": "mega", "enter": 0.5, "leave": 0.2, "priority": 3 },
-      { "pose": "fever", "when": "fever", "enter": 0.5, "leave": 0.2, "priority": 2 }
+      { "pose": "faint", "when": "faint", "enter": 0.01, "leave": -1, "priority": 6 }
     ]
   },
+  "blend": {
+    "fade_per_s": 10,
+    "still_per_s": 0.25,
+    "flip_gap_s": 0.25,
+    "upper_in": 0.6,
+    "alpha_per_s": 16,
+    "lower_out": 0.4,
+    "kick_up": 1.2,
+    "kick_down": -1.0
+  },
+  "face": {
+    "seed": 3,
+    "blink": { "every_s": [2.0, 5.0], "double_chance": 0.2, "double_gap_s": 0.12, "half_s": 0.04, "closed_s": 0.07 },
+    "mood_hold_s": 0.5,
+    "moods": [
+      { "when": "fever", "enter": 0.5, "leave": 0.2, "priority": 1, "eyes": ["star_eyes"], "mouth": ["ecstatic", "eager"] },
+      { "when": "gasp", "enter": 0.5, "leave": 0.2, "priority": 2, "eyes": ["shocked"], "mouth": ["shocked"],
+        "cue": "gasp", "cue_every_s": [0.8, 1.6] },
+      { "when": "mega", "enter": 0.5, "leave": 0.2, "priority": 3, "eyes": ["fierce"], "mouth": ["fierce", "wild"] }
+    ]
+  },
+  "size_spring": { "freq": 20, "damping": 0.5 },
   "swap": {
     "in_s": 0.04,
     "peak": 0.95,
@@ -42,7 +58,8 @@
     "flutter": 0.012,
     "sink_tilt_deg": 5,
     "sway_hz": 0.9,
-    "sway_deg": 3
+    "sway_deg": 3,
+    "speed_ref": 500
   },
   "base": {
     "breath_hz": 0.35,
@@ -53,8 +70,8 @@
     "fever_jitter_hz": 13
   },
   "pitch": {
-    "up_deg": -12,
-    "down_deg": 8,
+    "up_deg": -15,
+    "down_deg": 11,
     "spring": { "freq": 14, "damping": 0.85 },
     "big_freq": 8
   },
@@ -62,7 +79,7 @@
     "squash": { "freq": 30, "damping": 0.42, "min": 0.75, "max": 1.3 },
     "wobble": { "freq": 26, "damping": 0.4, "min": -12, "max": 12 }
   },
-  "jet_stretch": 0.05,
+  "jet_stretch": 0.09,
   "press": {
     "puff_squash": -1.6,
     "swim_squash": -1.0
@@ -73,13 +90,13 @@
     "chain": { "squash": 1.4, "wobble": -70 },
     "flow_up": { "flash": 0.35 },
     "fever_start": { "flash": 0.8, "squash": 2.0 },
-    "mega_start": { "priority": 3, "flash": 0.9, "squash": 3.5, "hit_stop_s": 0.05, "pose": "mega", "pose_s": 0.6 },
+    "mega_start": { "priority": 3, "flash": 0.9, "squash": 3.5, "hit_stop_s": 0.05 },
     "mega_boost": { "squash": 4.5 },
     "mega_end": { "squash": -3.0 },
     "thud": { "squash": 2.5, "wobble": 40, "scale_by": "speed", "scale_ref": 200.0 },
-    "hurt": { "priority": 4, "wobble": 160, "flash": 0.7, "hit_stop_s": 0.06, "pose": "bonk", "pose_s": 0.4 },
-    "shield_saved": { "priority": 4, "wobble": 90, "flash": 0.6, "pose": "bonk", "pose_s": 0.3 },
-    "bonk": { "priority": 4, "squash": -2.6, "wobble": 60, "hit_stop_s": 0.06, "pose": "bonk", "pose_s": 0.4 },
+    "hurt": { "priority": 4, "wobble": 160, "flash": 0.7, "hit_stop_s": 0.06 },
+    "shield_saved": { "priority": 4, "wobble": 90, "flash": 0.6 },
+    "bonk": { "priority": 4, "squash": -2.6, "wobble": 60, "hit_stop_s": 0.06 },
     "caught": { "priority": 5, "squash": -4.0, "hit_stop_s": 0.08, "pose": "bonk", "pose_s": 99 },
     "faint": { "faint": true }
   },
@@ -94,6 +111,9 @@
   "fever_glow": {
     "amount": 0.22,
     "hz": 3
+  },
+  "gasp_tint": {
+    "amount": 0.75
   },
   "mega_glow": {
     "amount": 0.3,

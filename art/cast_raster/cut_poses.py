@@ -32,6 +32,8 @@ MIN_ALPHA = 0.02
 MERGE = 160  # marks farther than this from every pose are stray specks and dropped
 PAD = 3
 MAIN_GAP = 0  # with main_only, marks within this many px of Puff's body stay with it (sharpening specks at the edge)
+BRIDGE = 6  # with main_only, paint joined to the body only through a neck thinner than 2 x this is a mark, not body
+MARK_MIN = 220  # such a mark is dropped from this many px; smaller ones (spike and fin tips) stay
 MODEL_RADIUS = {"small": 17, "half": 33, "full": 58}
 # A squashed pose has no round ball to measure, so it is sized by its body's area at the half pose's area-to-ball ratio.
 AREA_TO_BALL: dict[str, float] = {}
@@ -255,6 +257,35 @@ def main_piece(mask: np.ndarray, hint: tuple, name: str) -> np.ndarray:
     return keep
 
 
+def disk(r: int) -> np.ndarray:
+    yy, xx = np.mgrid[-r : r + 1, -r : r + 1]
+    return xx * xx + yy * yy <= r * r
+
+
+def drop_bridged_marks(rgba: np.ndarray, hint: tuple, name: str) -> np.ndarray:
+    """Clears marks the body touches only by a thin neck (speed streaks, motion arcs): the solid body opened by
+    BRIDGE keeps its main piece; paint farther than that from it, in pieces over MARK_MIN px, goes. Returns the kept
+    mask. Only alpha is cleared; no pixel is drawn."""
+    paint = rgba[..., 3] > 0
+    opened = nd.binary_opening(rgba[..., 3] > 128, structure=disk(BRIDGE))
+    lab, _ = nd.label(opened)
+    ys, xs = np.nonzero(opened)
+    k = np.argmin((ys - hint[1]) ** 2 + (xs - hint[0]) ** 2)
+    near = nd.binary_dilation(lab == lab[ys[k], xs[k]], structure=disk(BRIDGE + 2))
+    rest, n = nd.label(paint & ~near, structure=np.ones((3, 3)))
+    sizes = nd.sum(np.ones_like(rest), rest, range(1, n + 1))
+    gone = np.isin(rest, [i + 1 for i, size in enumerate(sizes) if size > MARK_MIN])
+    keep = paint & ~gone
+    # Whatever the cut left floating on its own goes too.
+    lab, _ = nd.label(keep, structure=np.ones((3, 3)))
+    keep = lab == lab[int(hint[1]), int(hint[0])] if lab[int(hint[1]), int(hint[0])] else keep
+    dropped = [int(s) for s in sizes if s > MARK_MIN]
+    if dropped:
+        print(f"  {name}: trimmed {len(dropped)} bridged marks ({', '.join(map(str, sorted(dropped, reverse=True)))} px)")
+    rgba[~keep] = 0
+    return keep
+
+
 def cut_sheet(sheet: str, spec: dict) -> list[dict]:
     a = np.asarray(Image.open(SRC / sheet).convert("RGB")).astype(np.float32)
     bg = background(a)
@@ -275,6 +306,9 @@ def cut_sheet(sheet: str, spec: dict) -> list[dict]:
         full[t:b, l:r] = sub
         ys, xs = np.nonzero(full[..., 3])
         t, b, l, r = max(ys.min() - PAD, 0), min(ys.max() + PAD + 1, a.shape[0]), max(xs.min() - PAD, 0), min(xs.max() + PAD + 1, a.shape[1])
+        # Trimmed after the canvas is fixed, so pivots, face layers and bend maps keep their coordinates.
+        if spec.get("main_only") and not opts.get("with_prop"):
+            mask &= drop_bridged_marks(full, opts["ball"], f"{spec['char']}/{name}")
         img = Image.fromarray(full[t:b, l:r], "RGBA")
         rel = f"{spec['char']}/{name}.png"
         (OUT / spec["char"]).mkdir(parents=True, exist_ok=True)

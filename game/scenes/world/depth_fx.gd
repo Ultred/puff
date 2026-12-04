@@ -110,5 +110,20 @@ static func pulse(layer: Node2D, spec: Dictionary, t: float) -> void:
 		s.modulate.a = lerpf(float(alpha[0]), float(alpha[1]), 0.5 + 0.5 * sin(TAU * t / span + phase))
 
 
+## Sways a prop about its foot (the node's origin): meta "sway" (radians), "sway_s" (period) and "phase". A prop with no
+## sway stays still. t is seconds.
+static func sway_prop(s: Sprite2D, t: float) -> void:
+	var swing: float = float(s.get_meta(&"sway", 0.0))
+	if swing > 0.0:
+		s.skew = swing * sin(TAU * t / float(s.get_meta(&"sway_s")) + float(s.get_meta(&"phase")))
+
+
+## Marks a prop as swaying: swing in degrees, one sway every period_s, a random phase from rng.
+static func set_sway(s: Sprite2D, swing_deg: float, period_s: float, rng: RandomNumberGenerator) -> void:
+	s.set_meta(&"sway", deg_to_rad(swing_deg))
+	s.set_meta(&"sway_s", period_s)
+	s.set_meta(&"phase", rng.randf_range(0.0, TAU))
+
+
 static func rgb(c: Array) -> Color:
 	return Color(float(c[0]), float(c[1]), float(c[2]))

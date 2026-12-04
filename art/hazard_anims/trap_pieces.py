@@ -21,6 +21,7 @@ TEETH_SHARE = 0.5  # the teeth line is read across the middle half of a jaw (the
 FULL = 0.95  # a row this share of the widest is part of the full-width body (a rim)
 TOOTH = 25  # rows: about one tooth's height in the trap's frames
 OPEN = 0.7  # a row across the jaws' middle this empty is open water between them
+MOUND_FADE = 40  # rows the sand mound fades out over at its foot
 SAND_FLARE = 1.15  # the foot's sand disc starts where a row is this much wider than the foot's body
 
 
@@ -59,11 +60,21 @@ def dome(width: np.ndarray, start: int, end: int, wide: float) -> int:
     return start + int(reached[0] if len(reached) else np.argmax(width[start:end]))
 
 
+def open_rows(rgba: np.ndarray) -> int:
+    """How many empty rows lie between a frame's first and last drawn row (0 when its jaws overlap)."""
+    empty = ~(rgba[..., 3] >= SOLID).any(axis=1)
+    drawn = np.nonzero(~empty)[0]
+    return int(empty[drawn.min():drawn.max()].sum())
+
+
 def split_row(rgba: np.ndarray) -> int:
     """The middle of the widest run of empty rows between the two open jaws."""
     empty = ~(rgba[..., 3] >= SOLID).any(axis=1)
+    drawn = np.nonzero(~empty)[0]
     best, run, start = (0, 0), 0, 0
     for y, e in enumerate(empty):
+        if y < drawn.min() or y > drawn.max():
+            continue
         if e:
             start = y if run == 0 else start
             run += 1
@@ -71,7 +82,7 @@ def split_row(rgba: np.ndarray) -> int:
                 best = (run, start)
         else:
             run = 0
-    assert best[0] > 10, "the open trap's jaws should be drawn apart"
+    assert best[0] > 4, "the open trap's jaws should be drawn apart"
     return best[1] + best[0] // 2
 
 
@@ -188,8 +199,32 @@ def foot(base: np.ndarray, scale: float) -> tuple[np.ndarray, dict]:
                  "scale": scale, "rope_x": trap_joins.rope_x(out)}
 
 
-def cut_trap(frames: list[dict], ext_pieces: list[np.ndarray] | None, out: Path, name: str, snap: list[int]) -> dict:
-    """Saves the trap's pieces as <out>/<name>/<piece>.png and returns their manifest entries."""
+def mound(piece: np.ndarray) -> tuple[np.ndarray, dict]:
+    """The sand mound kept as cut (its thin edges stay soft): trough_x/trough_y are the lowest point of its dip (the
+    middle between the humps) in px, bottom_y its lowest solid row; the trap's foot is set into the dip."""
+    drawn = piece[..., 3] >= SOLID
+    cols = np.nonzero(drawn.any(axis=0))[0]
+    top = np.where(drawn.any(axis=0), drawn.argmax(axis=0), 0).astype(np.float32)
+    span = cols.max() - cols.min()
+    lo, hi = int(cols.min() + span * 0.3), int(cols.max() - span * 0.3)
+    smooth = np.convolve(top[lo:hi], np.ones(31) / 31, "same")[15:-15]
+    at = lo + 15 + int(np.argmax(smooth))
+    rows = np.nonzero(drawn.any(axis=1))[0]
+    # The painting's pale paper fringe along its foot melts away over MOUND_FADE rows instead of ending in a line.
+    piece = piece.copy()
+    low = int(rows.max())
+    ramp = np.linspace(1.0, 0.0, MOUND_FADE)
+    piece[low - MOUND_FADE + 1:low + 1, :, 3] = (piece[low - MOUND_FADE + 1:low + 1, :, 3] * ramp[:, None]).astype(np.uint8)
+    piece[low + 1:, :, 3] = 0
+    return piece, {"trough_x": at, "trough_y": int(top[at]), "bottom_y": int(rows.max())}
+
+
+def cut_trap(frames: list[dict], ext_pieces: list[np.ndarray] | None, out: Path, name: str, snap: list[int],
+             between: list[dict] | None = None, mound_piece: np.ndarray | None = None) -> dict:
+    """Saves the trap's pieces as <out>/<name>/<piece>.png and returns their manifest entries. between: the closing
+    in-betweens, in order; those with open water between the jaws give more top jaws (top_jaw_1, ... the view picks by
+    the live gap), the ones whose teeth already overlap give snapped-style pairs (approach_1, ...) that play just before
+    the snap."""
     full, _, _, outline = open_bottom(frames[0])
     rim = float(spans(full)[0][outline - 1])
     pieces = {}
@@ -202,6 +237,20 @@ def cut_trap(frames: list[dict], ext_pieces: list[np.ndarray] | None, out: Path,
     pieces.update(jaws(frames[0], section_w))
     for k in snap:
         pieces[f"snap_{k}"] = snapped(frames[k], section_w)
+    if mound_piece is not None:
+        pieces["mound"] = mound(mound_piece)
+    closing, approach = ["top_jaw"], []
+    for frame in between or []:
+        if open_rows(frame["rgba"]) > 4 and not approach:
+            closing.append(f"top_jaw_{len(closing)}")
+            piece, info = jaws(frame, section_w)["top_jaw"]
+            # The in-betweens are drawn a little bigger than the open frame: fit shrinks them to its rim.
+            below, _, _, outline = open_bottom(frame)
+            pieces[closing[-1]] = (piece, {**info, "fit": round(rim / float(spans(below)[0][outline - 1]), 4)})
+        else:
+            approach.append(f"approach_{len(approach) + 1}")
+            piece, info = snapped(frame, section_w)
+            pieces[approach[-1]] = (piece, {**info, "fit": round(rim / float(spans(piece)[0][info["bottom_join"] - 1]), 4)})
     (out / name).mkdir(parents=True, exist_ok=True)
     entries = {}
     for key, (img, info) in pieces.items():
@@ -209,4 +258,6 @@ def cut_trap(frames: list[dict], ext_pieces: list[np.ndarray] | None, out: Path,
         entries[key] = {"texture": f"res://assets/hazards/anim/{name}/{key}.png",
                         "size": [img.shape[1], img.shape[0]], **info}
     entries["snap"] = [f"snap_{k}" for k in snap]
+    entries["closing"] = closing
+    entries["approach"] = approach
     return entries

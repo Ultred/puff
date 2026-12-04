@@ -17,7 +17,7 @@
     "seed": 7,
     "big_share": 0.7,
     "breath": { "period_s": 1.6, "scale": 0.022, "belly": 0.035 },
-    "bob": { "period_s": 3.2, "px": 1.0 },
+    "bob": { "period_s": 3.2, "px": 1.0, "rest_px": 1.4 },
     "tail": {
       "spring": { "freq": 15, "damping": 0.45, "min": -40, "max": 40 },
       "lag_share": 1.0,
@@ -26,7 +26,11 @@
       "idle_deg": 6,
       "swim_deg": 14,
       "press_kick": -160,
-      "boost_deg": -6
+      "boost_deg": -6,
+      "speed_rate": 0.6,
+      "speed_deg": 4,
+      "rock_share": 0.12,
+      "tired_rate": 0.4
     },
     "fins": {
       "idle_hz": 3.0,
@@ -34,6 +38,9 @@
       "idle_deg": 5,
       "swim_deg": 11,
       "fold_deg": 14,
+      "speed_rate": 0.5,
+      "tired_rate": 0.45,
+      "tired_amp": 0.4,
       "slots": {
         "top": { "phase": 0.0, "rate": 0.5, "amp": 0.8, "fold": -1 },
         "near": { "phase": 0.0, "rate": 1.0, "amp": 1.0, "fold": 1 },
@@ -48,6 +55,7 @@
       "spring": { "freq": 10, "damping": 0.6 },
       "idle_r": 0.012,
       "rise_r": 0.07,
+      "swim_r": 0.025,
       "hz": 1.1,
       "len_r": 2.8
     },
@@ -56,7 +64,7 @@
       "every_s": [3.0, 6.0],
       "s": 0.24,
       "cheek": 0.06,
-      "eyes": 0.14
+      "eyes": 0.0
     },
     "wander": {
       "every_s": [0.6, 1.8],
@@ -158,6 +166,211 @@
         { "at": [371, 140], "r": 40, "soft": 8, "eye": true }
       ],
       "wave": { "head_x": 379, "tail_x": 59 }
+    },
+    "puff/puffup_0": {
+      "weights": "res://assets/cast/bend/puff/puffup_0.png",
+      "tail": { "root": [74, 90], "shapes": [{ "at": [49, 90], "r": 28, "soft": 20 }] },
+      "fins": [
+        { "slot": "near", "root": [154, 136], "shapes": [{ "at": [119, 144], "r": 31, "soft": 10 }] },
+        { "slot": "top", "root": [166, 31], "shapes": [{ "at": [140, 26], "r": 17, "soft": 10 }] }
+      ],
+      "cheek": [
+        { "at": [196, 128], "r": 35, "soft": 27 }
+      ],
+      "rigid": [
+        { "at": [201, 77], "r": 39, "soft": 8, "eye": true },
+        { "at": [256, 66], "r": 35, "soft": 8, "eye": true }
+      ],
+      "wave": { "head_x": 215, "tail_x": 38 }
+    },
+    "puff/puffup_1": {
+      "weights": "res://assets/cast/bend/puff/puffup_1.png",
+      "tail": { "root": [53, 104], "shapes": [{ "at": [34, 104], "r": 21, "soft": 26 }] },
+      "fins": [
+        { "slot": "near", "root": [154, 139], "shapes": [{ "at": [113, 150], "r": 36, "soft": 13 }] },
+        { "slot": "top", "root": [151, 29], "shapes": [{ "at": [129, 24], "r": 15, "soft": 13 }] },
+        { "slot": "far", "root": [263, 172], "shapes": [{ "at": [272, 164], "r": 9, "soft": 13 }] }
+      ],
+      "cheek": [
+        { "at": [182, 150], "r": 44, "soft": 34 }
+      ],
+      "rigid": [
+        { "at": [196, 81], "r": 38, "soft": 8, "eye": true },
+        { "at": [248, 71], "r": 36, "soft": 8, "eye": true }
+      ],
+      "wave": { "head_x": 206, "tail_x": 45 }
+    },
+    "puff/puffup_2": {
+      "weights": "res://assets/cast/bend/puff/puffup_2.png",
+      "tail": { "root": [49, 119], "shapes": [{ "at": [31, 119], "r": 19, "soft": 30 }] },
+      "fins": [
+        { "slot": "near", "root": [143, 149], "shapes": [{ "at": [105, 158], "r": 35, "soft": 15 }] },
+        { "slot": "top", "root": [140, 29], "shapes": [{ "at": [124, 24], "r": 15, "soft": 15 }] }
+      ],
+      "cheek": [
+        { "at": [197, 171], "r": 52, "soft": 41 }
+      ],
+      "rigid": [
+        { "at": [201, 87], "r": 38, "soft": 8, "eye": true },
+        { "at": [267, 81], "r": 36, "soft": 8, "eye": true }
+      ],
+      "wave": { "head_x": 226, "tail_x": 53 }
+    },
+    "puff/puffup_3": {
+      "weights": "res://assets/cast/bend/puff/puffup_3.png",
+      "tail": { "root": [41, 133], "shapes": [{ "at": [24, 133], "r": 19, "soft": 32 }] },
+      "fins": [
+        { "slot": "near", "root": [141, 162], "shapes": [{ "at": [104, 169], "r": 33, "soft": 16 }] }
+      ],
+      "cheek": [
+        { "at": [189, 183], "r": 56, "soft": 44 }
+      ],
+      "rigid": [
+        { "at": [192, 92], "r": 41, "soft": 8, "eye": true },
+        { "at": [259, 82], "r": 36, "soft": 8, "eye": true }
+      ],
+      "wave": { "head_x": 221, "tail_x": 56 }
+    },
+    "puff/puffup_4": {
+      "weights": "res://assets/cast/bend/puff/puffup_4.png",
+      "tail": { "root": [42, 163], "shapes": [{ "at": [24, 163], "r": 20, "soft": 34 }] },
+      "fins": [
+        { "slot": "near", "root": [151, 180], "shapes": [{ "at": [115, 187], "r": 32, "soft": 17 }] },
+        { "slot": "far", "root": [296, 180], "shapes": [{ "at": [314, 189], "r": 22, "soft": 17 }] }
+      ],
+      "cheek": [
+        { "at": [197, 208], "r": 60, "soft": 47 }
+      ],
+      "rigid": [
+        { "at": [196, 113], "r": 44, "soft": 8, "eye": true },
+        { "at": [266, 107], "r": 42, "soft": 8, "eye": true }
+      ],
+      "wave": { "head_x": 231, "tail_x": 59 }
+    },
+    "puff/puffup_5": {
+      "weights": "res://assets/cast/bend/puff/puffup_5.png",
+      "tail": { "root": [41, 206], "shapes": [{ "at": [22, 206], "r": 21, "soft": 38 }] },
+      "fins": [
+        { "slot": "near", "root": [139, 207], "shapes": [{ "at": [103, 211], "r": 32, "soft": 19 }] },
+        { "slot": "far", "root": [294, 217], "shapes": [{ "at": [316, 217], "r": 24, "soft": 19 }] }
+      ],
+      "cheek": [
+        { "at": [194, 237], "r": 64, "soft": 50 }
+      ],
+      "rigid": [
+        { "at": [183, 138], "r": 44, "soft": 8, "eye": true },
+        { "at": [255, 131], "r": 39, "soft": 8, "eye": true }
+      ],
+      "wave": { "head_x": 230, "tail_x": 62 }
+    },
+    "puff/boost_0": {
+      "weights": "res://assets/cast/bend/puff/boost_0.png",
+      "tail": { "root": [63, 79], "shapes": [{ "at": [40, 79], "r": 25, "soft": 18 }] },
+      "fins": [
+        { "slot": "near", "root": [129, 117], "shapes": [{ "at": [96, 123], "r": 28, "soft": 9 }] },
+        { "slot": "top", "root": [137, 28], "shapes": [{ "at": [116, 23], "r": 14, "soft": 9 }] }
+      ],
+      "cheek": [
+        { "at": [168, 112], "r": 31, "soft": 24 }
+      ],
+      "rigid": [
+        { "at": [170, 66], "r": 33, "soft": 8, "eye": true },
+        { "at": [221, 58], "r": 26, "soft": 8, "eye": true }
+      ],
+      "wave": { "head_x": 185, "tail_x": 34 }
+    },
+    "puff/boost_1": {
+      "weights": "res://assets/cast/bend/puff/boost_1.png",
+      "tail": { "root": [73, 91], "shapes": [{ "at": [48, 91], "r": 28, "soft": 20 }] },
+      "fins": [
+        { "slot": "near", "root": [155, 108], "shapes": [{ "at": [109, 118], "r": 33, "soft": 10 }] },
+        { "slot": "top", "root": [146, 23], "shapes": [{ "at": [124, 21], "r": 13, "soft": 10 }] }
+      ],
+      "cheek": [
+        { "at": [193, 115], "r": 34, "soft": 27 }
+      ],
+      "rigid": [
+        { "at": [204, 66], "r": 33, "soft": 8, "eye": true },
+        { "at": [262, 60], "r": 25, "soft": 8, "eye": true }
+      ],
+      "wave": { "head_x": 212, "tail_x": 39 }
+    },
+    "puff/boost_2": {
+      "weights": "res://assets/cast/bend/puff/boost_2.png",
+      "tail": { "root": [70, 97], "shapes": [{ "at": [44, 97], "r": 28, "soft": 22 }] },
+      "fins": [
+        { "slot": "near", "root": [153, 118], "shapes": [{ "at": [108, 132], "r": 36, "soft": 11 }] },
+        { "slot": "top", "root": [145, 26], "shapes": [{ "at": [122, 23], "r": 15, "soft": 11 }] }
+      ],
+      "cheek": [
+        { "at": [190, 128], "r": 37, "soft": 29 }
+      ],
+      "rigid": [
+        { "at": [202, 74], "r": 34, "soft": 8, "eye": true },
+        { "at": [264, 68], "r": 26, "soft": 8, "eye": true }
+      ],
+      "wave": { "head_x": 211, "tail_x": 41 }
+    },
+    "puff/boost_3": {
+      "weights": "res://assets/cast/bend/puff/boost_3.png",
+      "tail": { "root": [54, 91], "shapes": [{ "at": [34, 91], "r": 22, "soft": 26 }] },
+      "fins": [
+        { "slot": "near", "root": [163, 132], "shapes": [{ "at": [108, 145], "r": 40, "soft": 13 }] },
+        { "slot": "top", "root": [161, 24], "shapes": [{ "at": [139, 22], "r": 15, "soft": 13 }] },
+        { "slot": "far", "root": [304, 112], "shapes": [{ "at": [313, 110], "r": 11, "soft": 13 }] }
+      ],
+      "cheek": [
+        { "at": [190, 152], "r": 46, "soft": 36 }
+      ],
+      "rigid": [],
+      "wave": { "head_x": 216, "tail_x": 47 }
+    },
+    "puff/boost_4": {
+      "weights": "res://assets/cast/bend/puff/boost_4.png",
+      "tail": { "root": [47, 148], "shapes": [{ "at": [30, 148], "r": 19, "soft": 32 }] },
+      "fins": [
+        { "slot": "near", "root": [156, 169], "shapes": [{ "at": [113, 173], "r": 34, "soft": 16 }] },
+        { "slot": "far", "root": [308, 152], "shapes": [{ "at": [316, 148], "r": 12, "soft": 16 }] }
+      ],
+      "cheek": [
+        { "at": [200, 189], "r": 56, "soft": 44 }
+      ],
+      "rigid": [
+        { "at": [198, 102], "r": 40, "soft": 8, "eye": true },
+        { "at": [270, 98], "r": 34, "soft": 8, "eye": true }
+      ],
+      "wave": { "head_x": 232, "tail_x": 58 }
+    },
+    "puff/boost_5": {
+      "weights": "res://assets/cast/bend/puff/boost_5.png",
+      "tail": { "root": [41, 150], "shapes": [{ "at": [24, 150], "r": 20, "soft": 34 }] },
+      "fins": [
+        { "slot": "near", "root": [158, 170], "shapes": [{ "at": [117, 176], "r": 35, "soft": 17 }] }
+      ],
+      "cheek": [
+        { "at": [194, 196], "r": 59, "soft": 46 }
+      ],
+      "rigid": [
+        { "at": [194, 104], "r": 42, "soft": 8, "eye": true },
+        { "at": [266, 100], "r": 34, "soft": 8, "eye": true }
+      ],
+      "wave": { "head_x": 227, "tail_x": 58 }
+    },
+    "puff/boost_6": {
+      "weights": "res://assets/cast/bend/puff/boost_6.png",
+      "tail": { "root": [44, 195], "shapes": [{ "at": [25, 195], "r": 22, "soft": 38 }] },
+      "fins": [
+        { "slot": "near", "root": [142, 205], "shapes": [{ "at": [105, 211], "r": 33, "soft": 19 }] },
+        { "slot": "far", "root": [305, 204], "shapes": [{ "at": [326, 215], "r": 24, "soft": 19 }] }
+      ],
+      "cheek": [
+        { "at": [201, 235], "r": 66, "soft": 51 }
+      ],
+      "rigid": [
+        { "at": [186, 135], "r": 42, "soft": 8, "eye": true },
+        { "at": [264, 130], "r": 36, "soft": 8, "eye": true }
+      ],
+      "wave": { "head_x": 237, "tail_x": 65 }
     }
   }
 }

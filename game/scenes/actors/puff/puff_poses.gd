@@ -33,7 +33,7 @@ func build(
 	is_placeholder = table.is_empty()
 	var disc: Texture2D = _disc(fill, line) if is_placeholder else null
 	for name: String in wanted:
-		var entry: Dictionary = table.get(name, {})
+		var entry: Dictionary = table.get(name, BendWeights.pose_entry(CHARACTER, name))
 		if not is_placeholder and entry.is_empty():
 			continue
 		var bend: Bend = null

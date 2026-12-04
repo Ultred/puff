@@ -17,6 +17,7 @@ Keyboard (testing): Up arrow = swim, Space = puff. Setting **Swap sides** mirror
 - Size `a` runs 0 (tiny) to 1 (fully puffed); radius 14 → 58 px. The prototype's thresholds: small ≤ 22 px, big ≥ 38 px.
 - Speed multiplier: ×1.3 small → ×0.45 fully puffed.
 - Base run speed starts at 265 and rises 0.0075 per px travelled, up to 430.
+- Puff inflates at 1.8 per second and shrinks at 1.4 per second (the prototype's; a full shrink to small takes about 0.58 s). Do not speed the shrink up without re-checking FLOW: the 0.38 s / 0.33 s rhythm then costs about 3× the O₂ and runs dry in about 8 cycles.
 - The speed multiplier eases toward what is wanted: 10 per second going up, 4 per second coming down.
 - O₂ drains 2/s all the time, plus 24/s while the puff is growing and 5/s while it is held fully puffed (real inflated puffers use up to 5× the oxygen); none of it drains during Mega. At 0 O₂ Puff gasps for 2.2 s, then faints: game over. A gulp ends the gasp.
 - Big fish are heavier and rise slower. Swim: lift 1150 while held (minus 450 × size; 850 in Mega), sink 450 (plus 180 × size), speed damped ×0.2 per second, at most 360 up and 320 down. Puff stops 12 px + 0.7 radius under the surface and 6 px + 0.8 radius above the floor (y = 468); hitting the floor bounces at 0.3 of the speed, and a landing faster than 120 px/s thuds.
@@ -85,6 +86,7 @@ Taken by touch (within Puff's radius + 18 px).
 - **Clam pearl:** getting 50 px past an open clam's centre without it shutting on you earns an award of 4, one pearl and one escape. A Mega smash gives the award only.
 - **Buried pearl:** found when Puff is within 44 px of it along the run, no higher than 75 px above the sand plus its radius, and boosting (jet over 0.3) or in a let-go Mega: an award of 8 and one pearl.
 - Earnings target: an early run about 10–25, a good run 40–80+.
+- Pick weights (`data/generator.json`): pearl trails 2 (prototype 6), buried pearls 4 (8), bird bait 4 (7), so the bot, which collects nearly everything, earns about 25 by 30 s and 46 per run (sim, 2026-12-05, seeds 1-100; 32 and 56 before); a real player earns fewer.
 
 ## Score
 Ported from the prototype as it is (`data/score.json`).
@@ -153,3 +155,5 @@ Settings (sound, haptics, swap sides, screen shake, hints, warm-up), records (be
 6. **Soy Sauce Magnet:** pull radius, and does it pull buried pearls?
 7. **Chef's Specials before every run** could slow "Again"; show it only once the player can afford one?
 8. **Chef's Specials and the run start:** Specials are offered before a run; the chase plays after START. Does buying from the Chef right before he chases Puff need a joke to explain it (e.g. he sells from his boat)?
+9. **Mega's end size:** the design doc and the Mega section say Puff shrinks "to small over about 4 s", but the prototype's formulas (and the code) keep Puff fully puffed all through Mega (`S.a=1` each step) and only the overfill radius shrinks over ~4 s; after Mega he deflates normally (~0.5 s to big-to-small threshold). Keep the prototype's behaviour, or shrink Puff with the meter?
+10. **Net and jellyfish warning:** the prototype has none, and at top speed (about 1500 px/s) they are on screen about 0.5 s. An off-screen cue (an arrow or edge flash) would need a new UI element; the developer decides.

@@ -32,11 +32,17 @@ GAIN_LIMIT = (0.8, 1.25)  # the per-channel gain on a patch's feathered skin nev
 
 
 def load_poses() -> dict:
-    return json.loads((CAST / "poses.json").read_text(encoding="utf-8"))["puff"]
+    """The cut poses plus the puff-up strip's frames as poses "puffup_<n>" (game/assets/cast/puff_anim)."""
+    poses = json.loads((CAST / "poses.json").read_text(encoding="utf-8"))["puff"]
+    anims = json.loads((CAST / "puff_anim" / "anims.json").read_text(encoding="utf-8"))
+    for n, frame in enumerate(anims["puffup"]["frames"]):
+        poses[f"puffup_{n}"] = {**frame, "facing": "right", "scale": frame["model_radius"] / frame["radius"]}
+    return poses
 
 
 def pose_rgba(name: str) -> np.ndarray:
-    return np.asarray(Image.open(CAST / "puff" / f"{name}.png").convert("RGBA")).astype(np.float32)
+    texture = load_poses()[name]["texture"].replace("res://assets/cast/", "")
+    return np.asarray(Image.open(CAST / texture).convert("RGBA")).astype(np.float32)
 
 
 def ellipse(shape: tuple, cx: float, cy: float, rx: float, ry: float) -> np.ndarray:
@@ -309,7 +315,7 @@ def build() -> tuple:
     manifest, report, layers = {}, {}, {}
     for bname in BODIES:
         body = Body(bname, poses)
-        entry = {"body": f"res://assets/cast/puff/{bname}.png", "body_source_rect": body.meta["source_rect"], "pivot": body.meta["pivot"], "default": BODIES[bname]["default"],
+        entry = {"body": body.meta["texture"], "body_source_rect": body.meta["source_rect"], "pivot": body.meta["pivot"], "default": BODIES[bname]["default"],
                  "underpaint": save(body.blank, bname, "underpaint"), "eyes": {}, "mouth": {}}
         report[bname], layers[bname] = {}, {"default": BODIES[bname]["default"], "underpaint": body.blank, "body": body.img, "eyes": {}, "mouth": {}}
         for fname, face in faces.items():

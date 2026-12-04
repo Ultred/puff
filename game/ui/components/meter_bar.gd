@@ -2,7 +2,15 @@ class_name MeterBar
 extends TextureRect
 ## A meter on the kit's own bar art: the O2 bar (wood board, blue water, ticks) or the thin gold Mega bar.
 ## meter_fill.gdshader shows the fill by amount over the bar's fill span and tints the rest to the empty colour.
-## Value is 0..1. The alarm flashes the water red.
+## Value is 0..1 (the target): a drop snaps the fill and leaves a lighter ghost chunk that catches up after a moment,
+## a rise eases the fill up. The alarm pulses the water red softly; flash_hit() flashes it, flash_glow() brightens
+## the fill's edge, slosh_target sets how much the water's edge wobbles. Numbers: data/theme.json "o2_life".
+
+## The value dropped / rose by `amount` (a share of the bar), enough to be a hit / a gulp.
+signal dropped(amount: float)
+signal gained(amount: float)
+## The value reached the full mark (o2_life.mega.full_at) from below.
+signal filled
 
 const FILL_SHADER := preload("res://ui/components/meter_fill.gdshader")
 
@@ -11,17 +19,28 @@ const FILL_SHADER := preload("res://ui/components/meter_fill.gdshader")
 @export var empty_color: StringName = &"track"
 @export var key_water: bool = true
 
-var value: float = 1.0:
+var value: float:
+	get:
+		return _target
 	set(v):
-		value = clampf(v, 0.0, 1.0)
-		if _shader != null:
-			_shader.set_shader_parameter(&"amount", value)
+		_change(clampf(v, 0.0, 1.0))
 
 ## Source px per logic px when set before the bar enters the tree (to fit a height or width); else the scale token.
 var divisor: float = 0.0
+## How much the fill's edge wobbles (a share of the bar's width); eased toward the target.
+var slosh_target: float = 0.0
+## A steady soft glow on the fill (0 none), for the Mega bar.
+var glow_base: float = 0.0
 var _shader: ShaderMaterial
+var _target: float = 1.0
 var _alarm: bool = false
 var _clock: float = 0.0
+var _shown: float = 1.0
+var _ghost: float = 1.0
+var _hold: float = 0.0
+var _flash: float = 0.0
+var _glow: float = 0.0
+var _slosh: float = 0.0
 
 
 func _ready() -> void:
@@ -38,21 +57,85 @@ func _ready() -> void:
 	_shader.set_shader_parameter(&"key_water", key_water)
 	_shader.set_shader_parameter(&"empty_tint", UiTokens.color(empty_color))
 	_shader.set_shader_parameter(&"warn_tint", UiTokens.color(&"warn"))
+	_shader.set_shader_parameter(&"ghost_lighten", UiTokens.num("o2_life.ghost_lighten"))
+	_shader.set_shader_parameter(&"glow_width", UiTokens.num("o2_life.glow_width"))
+	_shader.set_shader_parameter(&"slosh_speed", UiTokens.num("o2_life.slosh_speed"))
 	material = _shader
-	value = value
-	set_process(false)
+	_shown = value
+	_ghost = value
+	_show()
 
 
 func set_alarm(on: bool) -> void:
-	if on == _alarm:
-		return
 	_alarm = on
 	_clock = 0.0
-	set_process(on)
-	_shader.set_shader_parameter(&"warn", 0.0)
+
+
+## A quick red flash on the water (a hit).
+func flash_hit() -> void:
+	_flash = UiTokens.num("o2_life.flash_amount")
+
+
+## A bright edge on the fill that fades (air gained).
+func flash_glow() -> void:
+	_glow = UiTokens.num("o2_life.glow_strength")
+
+
+## The fill's edge (as shown now, or where the value will put it) and start in this bar's own px, for effects placed
+## on it.
+func edge_x(at_value: bool = false) -> float:
+	var span: Vector2 = UiArt.fill_span(piece)
+	return size.x * lerpf(span.x, span.y, _target if at_value else _shown)
+
+
+func fill_start_x() -> float:
+	return size.x * UiArt.fill_span(piece).x
+
+
+func _change(v: float) -> void:
+	var change: float = v - _target
+	var was: float = _target
+	_target = v
+	if _shader == null:
+		return
+	var hit_min: float = UiTokens.num("o2_life.hit_min")
+	if change < 0.0:
+		_ghost = maxf(_ghost, _shown)
+		_shown = minf(_shown, v)
+		if -change >= hit_min:
+			_hold = UiTokens.num("o2_life.ghost_delay_s")
+			dropped.emit(-change)
+	elif change >= UiTokens.num("o2_life.gain_min"):
+		gained.emit(change)
+	var full: float = UiTokens.num("o2_life.mega.full_at")
+	if was < full and v >= full:
+		filled.emit()
 
 
 func _process(delta: float) -> void:
 	_clock += delta
-	var lit: bool = fmod(_clock * UiTokens.motion(&"flash_hz"), 1.0) < 0.5
-	_shader.set_shader_parameter(&"warn", 1.0 if lit else 0.0)
+	_shown += (value - _shown) * (1.0 - exp(-delta / UiTokens.num("o2_life.rise_ease_s")))
+	if _hold > 0.0:
+		_hold -= delta
+	else:
+		_ghost -= UiTokens.num("o2_life.ghost_rate") * delta
+	_ghost = maxf(_ghost, _shown)
+	_flash = move_toward(_flash, 0.0, delta * UiTokens.num("o2_life.flash_amount") / UiTokens.num("o2_life.flash_s"))
+	_glow = move_toward(_glow, 0.0, delta * UiTokens.num("o2_life.glow_strength") / UiTokens.num("o2_life.glow_s"))
+	_slosh += (slosh_target - _slosh) * (1.0 - exp(-delta / UiTokens.num("o2_life.slosh_ease_s")))
+	_show()
+
+
+func _show() -> void:
+	var low: Dictionary = {"hz": UiTokens.num("o2_life.low.pulse_hz"), "amp": UiTokens.num("o2_life.low.pulse_amp")}
+	var warn: float = float(low["amp"]) * (0.5 - 0.5 * cos(TAU * _clock * float(low["hz"]))) if _alarm else 0.0
+	var wave: float = 0.5 + 0.5 * sin(TAU * _clock * UiTokens.num("o2_life.mega.glow_hz"))
+	var steady: float = glow_base * (0.55 + 0.45 * wave) * smoothstep(0.0, 0.1, value)
+	_shader.set_shader_parameter(&"amount", _shown)
+	_shader.set_shader_parameter(&"ghost", _ghost)
+	_shader.set_shader_parameter(&"warn", warn)
+	_shader.set_shader_parameter(&"flash", _flash)
+	_shader.set_shader_parameter(&"glow", maxf(_glow, steady))
+	_shader.set_shader_parameter(&"lift", steady)
+	_shader.set_shader_parameter(&"slosh", _slosh)
+	_shader.set_shader_parameter(&"clock", _clock)
