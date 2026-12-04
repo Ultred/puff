@@ -1,6 +1,7 @@
 # Progress
 
 ## While you slept (2026-12-05)
+- Night check-in: a plain, calm sand strip from ChatGPT (art/approved/sand_strip.png) is going in as the seabed; it's softer and less inked than the hazards, so your sign-off. QA is checking the world and hazards build.
 - 2026-12-05 later: committed the calm painted world (darker grade, low single seabed band, pearl mounds, no mirrored seam) and the animated hazards (Chef's trap, tiled net with bulge, jellyfish pulse). Look at build/world/calm_*.png and build/hazard_anim/compare_*.png, trap_close_snap.gif.
 - Puff goes 3D (your call): the ChatGPT face/sprite work for Puff is stopped; its half-finished files are backed up outside the repo (not committed). Research running: docs/research/consistent-character.md.
 - Your calls: (1) the trap looks shut but the rule leaves a 56 px gap: make it really close, or draw the jaws slightly apart? (2) A thinner seabed (10–14%) needs gameplay data: field.floor_y 480 and halved seabed waves; OK? (3) Seagull smaller (~85–90 px wide) so it doesn't dwarf Puff?
