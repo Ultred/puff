@@ -2,6 +2,10 @@ class_name ThumbInput
 extends Node
 ## Turns touches (every finger by index) and the keyboard into the two held flags swim and puff.
 
+# Keyboard for testing on the PC: one mouse is one finger, so a key holds the other thumb.
+const SWIM_KEYS: Array[Key] = [KEY_UP, KEY_W]
+const PUFF_KEYS: Array[Key] = [KEY_SPACE]
+
 var swim: bool = false
 var puff: bool = false
 var swap_sides: bool = false:
@@ -41,9 +45,16 @@ func _release_all() -> void:
 
 func _refresh() -> void:
 	var sides: Array = _fingers.values()
-	swim = sides.has(ThumbZones.Side.SWIM) or Input.is_physical_key_pressed(KEY_UP)
-	puff = sides.has(ThumbZones.Side.PUFF) or Input.is_physical_key_pressed(KEY_SPACE)
+	swim = sides.has(ThumbZones.Side.SWIM) or _any_pressed(SWIM_KEYS)
+	puff = sides.has(ThumbZones.Side.PUFF) or _any_pressed(PUFF_KEYS)
 
 
 func _width() -> float:
 	return get_viewport().get_visible_rect().size.x
+
+
+func _any_pressed(keys: Array[Key]) -> bool:
+	for key: Key in keys:
+		if Input.is_physical_key_pressed(key):
+			return true
+	return false
