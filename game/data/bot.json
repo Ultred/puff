@@ -1,0 +1,38 @@
+{
+  "skill": {
+    "reaction_s": [0.2, 0.4],
+    "fumble_chance": 0.12,
+    "fumble_s": 0.45,
+    "aim_jitter_px": 8
+  },
+  "steer": {
+    "look_ahead_s": 0.22,
+    "cruise_y": 260,
+    "seek_px": 650,
+    "pearls_above_o2": 45,
+    "boost_above_o2": 100,
+    "mega_save_s": 0.9
+  },
+  "rhythm": {
+    "puff_s": 0.38,
+    "release_s": 0.33
+  },
+  "seek": {
+    "buried_pearl": { "rise_px": 35, "boost_px": 200 }
+  },
+  "answers": {
+    "shark": { "answer": "big", "approach_key": "swim_speed", "lead_s": 0.15, "radius_margin": 4 },
+    "moray": {
+      "answer": "big", "radius_key": "bonk_radius", "lead_s": 0.2, "radius_margin": 4,
+      "over_key": "length", "over_margin_px": 16, "move_px_per_s": 220
+    },
+    "seabird": { "answer": "big", "lead_s": 0.3, "radius_margin": 4 },
+    "tiger": { "answer": "boost", "urgency_s": 1.0 },
+    "clam": { "answer": "thread", "on_screen": true },
+    "net": { "answer": "slip", "margin_px": 10, "move_px_per_s": 220, "lead_s": 0.25 },
+    "jelly": { "answer": "slip", "margin_px": 10, "move_px_per_s": 220, "lead_s": 0.25 }
+  },
+  "sim": {
+    "max_run_s": 300
+  }
+}

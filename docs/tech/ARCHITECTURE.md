@@ -52,7 +52,7 @@ tools/             Python for the repo: rules_check.py (run by check.py), releas
 ## How to add things (no `if id == ...`)
 | Adding | Where | Steps |
 |---|---|---|
-| A hazard | `core/hazards/<name>.gd` extends `Hazard` | Numbers in `data/hazards.json`, one line in `HazardRegistry`, a view in `scenes/actors/`, a GUT test of its answer and warning. The generator, warnings and records pick it up from the registry. |
+| A hazard | `core/hazards/<name>.gd` extends `Hazard` | Numbers in `data/hazards.json`, one line in `HazardRegistry`, a view in `scenes/actors/`, a GUT test of its answer and warning, and its answer for the sim's bot in `data/bot.json` (an existing `BotAnswers` entry, or one new `BotAnswer`). The generator, warnings and records pick it up from the registry. |
 | A pickup or power-up | `core/pickups/` extends `Pickup` | Same pattern with `PickupRegistry` and `data/pickups.json`. |
 | An upgrade, skin or Chef's special | `data/upgrades.json`, `skins.json`, `specials.json` | Each effect is a named modifier (`o2_capacity`, `drain`, `mega_time`, `gulp_radius`, `pearl_rate`, ...) that core already reads; a new kind of effect is one handler in `progress/`. |
 | A number | the topic's JSON in `data/` and `docs/game/RULES.md` | Never a literal in code; `tests/data/` checks ranges. |
