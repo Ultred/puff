@@ -1,6 +1,9 @@
 # Progress
 
 ## While you slept (2026-12-05)
+- 2026-12-05 later: committed the calm painted world (darker grade, low single seabed band, pearl mounds, no mirrored seam) and the animated hazards (Chef's trap, tiled net with bulge, jellyfish pulse). Look at build/world/calm_*.png and build/hazard_anim/compare_*.png, trap_close_snap.gif.
+- Puff goes 3D (your call): the ChatGPT face/sprite work for Puff is stopped; its half-finished files are backed up outside the repo (not committed). Research running: docs/research/consistent-character.md.
+- Your calls: (1) the trap looks shut but the rule leaves a 56 px gap: make it really close, or draw the jaws slightly apart? (2) A thinner seabed (10–14%) needs gameplay data: field.floor_y 480 and halved seabed waves; OK? (3) Seagull smaller (~85–90 px wide) so it doesn't dwarf Puff?
 - Shipped: Godot AI plugin + 6 Godot skills + the character-design skill and our own `puff-character-art` skill; cleaner HUD (one row, text-only score/pearls, ChatGPT O2/Mega/alarm icons); status words as outlined text; Puff face overlays (eyes, mouths, blinks; previews art/faces/preview.gif, blink_*.gif); research docs/research/character-design.md.
 - New ChatGPT sheets to look at: art/approved/sprites/chef_trap.png (the Chef's trap you picked for the closing gap), jelly_swim.png, clam_chomp.png (kept as spare decoration), art/approved/hud-icons.png.
 - Running: the Chef's trap, jellyfish and net animations in the run; the calm, darker, muted world (Puff the brightest thing); research on calm backgrounds (docs/research/calm-backgrounds.md).
