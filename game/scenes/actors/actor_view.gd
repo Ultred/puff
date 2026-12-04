@@ -1,7 +1,7 @@
 class_name ActorView
 extends Node2D
-## Placeholder view of one core hazard or pickup until its ChatGPT cut-out lands: plain shapes from
-## data/placeholders.json, drawn around anchor() and shifted by the run's scroll.
+## The view of one core hazard or pickup: its cut art (ArtSprite children) and any warning drawn under it, from
+## data/views.json, placed at anchor() and shifted by the run's scroll. Motion is code only: bob, sway, squash, turn.
 
 const POINTS := 24
 
@@ -9,18 +9,35 @@ const POINTS := 24
 var item: RefCounted
 ## What the screen shows across, for markers pinned to its edges.
 var view_width: float = 0.0
+## Seconds this view has been shown, for its bob and sway.
+var clock: float = 0.0
 
 var _path: String
+var _fx: FxSpawner
+var _squash: Spring
+var _phase_offset: float
 
 
-func setup(core_item: RefCounted, look_path: String) -> void:
+## `effects` takes the view's one-shots (a pickup's sparkles, a splash); null leaves them out.
+func setup(core_item: RefCounted, look_path: String, effects: FxSpawner) -> void:
 	item = core_item
 	_path = look_path
+	_fx = effects
+	# Views of one kind bob out of step with each other.
+	_phase_offset = fposmod(float(get_instance_id()) * 0.618, TAU)
+	if has_look("z"):
+		z_index = int(look("z"))
+	_build()
 
 
 func show_at(scroll: float, width: float) -> void:
+	var dt: float = get_process_delta_time()
 	view_width = width
+	clock += dt
+	if _squash != null:
+		_squash.step(dt)
 	position = anchor() - Vector2(scroll, 0.0)
+	_animate(dt)
 	queue_redraw()
 
 
@@ -28,6 +45,25 @@ func show_at(scroll: float, width: float) -> void:
 func anchor() -> Vector2:
 	assert(false, "%s says where it sits" % get_script().resource_path)
 	return Vector2.ZERO
+
+
+## Adds its sprites once; each kind's view overrides it.
+func _build() -> void:
+	pass
+
+
+## Moves its sprites for this frame.
+func _animate(_dt: float) -> void:
+	pass
+
+
+## A sprite of the look under `key` in this kind's table (data/views.json).
+func add_art(key: String = "body", size: Vector2 = Vector2.ZERO) -> ArtSprite:
+	var sprite: ArtSprite = ArtSprite.make(Tuning.data.table(_path + key), size)
+	# Warnings (_draw) stay on top of the art.
+	sprite.show_behind_parent = true
+	add_child(sprite)
+	return sprite
 
 
 ## A world position in this view's own space.
@@ -44,6 +80,10 @@ func look(key: String) -> float:
 	return Tuning.data.num(_path + key)
 
 
+func has_look(key: String) -> bool:
+	return Tuning.data.has(_path + key)
+
+
 func tint(key: String, alpha: float = 1.0) -> Color:
 	var color: Color = UiTokens.color(StringName(Tuning.data.text(_path + key)))
 	color.a *= alpha
@@ -51,42 +91,58 @@ func tint(key: String, alpha: float = 1.0) -> Color:
 
 
 func ink() -> Color:
-	return UiTokens.color(StringName(Tuning.data.text("placeholders.ink")))
+	return UiTokens.color(StringName(Tuning.data.text("views.ink")))
 
 
 func outline() -> float:
-	return Tuning.data.num("placeholders.outline_px")
+	return Tuning.data.num("views.outline_px")
 
 
-func fill_ellipse(center: Vector2, rx: float, ry: float, color: Color, rim: bool = true) -> void:
-	draw_ellipse(center, rx, ry, color)
-	if rim:
-		draw_ellipse(center, rx, ry, ink(), false, outline(), true)
+## A gentle up-and-down (data bob_px, bob_hz), out of step with others of its kind.
+func bob() -> Vector2:
+	if not has_look("bob_px"):
+		return Vector2.ZERO
+	return Vector2(0.0, sin(clock * TAU * look("bob_hz") + _phase_offset) * look("bob_px"))
+
+
+## A gentle sway in radians (data sway_deg, sway_hz).
+func sway() -> float:
+	if not has_look("sway_deg"):
+		return 0.0
+	return deg_to_rad(look("sway_deg")) * sin(clock * TAU * look("sway_hz") + _phase_offset)
+
+
+## Kicks a squash (data views.squash): flat and wide, then springing back past round.
+func kick_squash() -> void:
+	if _squash == null:
+		_squash = Spring.new(Tuning.data.table("views.squash"), 1.0)
+	_squash.kick(-Tuning.data.num("views.squash.kick"))
+
+
+## The squash as a stretch for pose(): wider as it gets flatter.
+func squash() -> Vector2:
+	if _squash == null:
+		return Vector2.ONE
+	return Vector2(2.0 - _squash.value, _squash.value)
+
+
+## Hands a one-shot effect (data/fx.json "on") to the spawner at a world position.
+func burst(trigger: String, world: Vector2) -> void:
+	if _fx != null:
+		_fx.trigger(trigger, world)
 
 
 ## A pulsing "!" sign: the warning that something is coming from off screen.
 func draw_marker(at: Vector2) -> void:
-	var size: float = Tuning.data.num("placeholders.marker.size_px")
-	var pulse: float = 1.0 + 0.15 * sin(Time.get_ticks_msec() * 0.001 * Tuning.data.num("placeholders.marker.pulse_per_s"))
+	var size: float = Tuning.data.num("views.marker.size_px")
+	var pulse: float = 1.0 + 0.15 * sin(clock * Tuning.data.num("views.marker.pulse_per_s"))
 	var r: float = size * pulse
-	var mark: Color = UiTokens.color(StringName(Tuning.data.text("placeholders.marker.ink")))
-	draw_circle(at, r, UiTokens.color(StringName(Tuning.data.text("placeholders.marker.color"))))
+	var mark: Color = UiTokens.color(StringName(Tuning.data.text("views.marker.ink")))
+	draw_circle(at, r, UiTokens.color(StringName(Tuning.data.text("views.marker.color"))))
 	draw_arc(at, r, 0.0, TAU, POINTS, ink(), outline(), true)
 	draw_rect(Rect2(at + Vector2(-r * 0.12, -r * 0.6), Vector2(r * 0.24, r * 0.75)), mark)
 	draw_circle(at + Vector2(0.0, r * 0.45), r * 0.13, mark)
 
 
 func marker_edge() -> float:
-	return Tuning.data.num("placeholders.marker.edge_px")
-
-
-## Half an ellipse: the top half (a dome, a clam's upper shell) or the bottom half.
-func draw_dome(center: Vector2, rx: float, ry: float, color: Color, top: bool = true) -> void:
-	var points := PackedVector2Array()
-	var side: float = -1.0 if top else 1.0
-	for i: int in POINTS + 1:
-		var a: float = PI * i / POINTS
-		points.append(center + Vector2(cos(a) * rx, side * sin(a) * ry))
-	draw_colored_polygon(points, color)
-	points.append(points[0])
-	draw_polyline(points, ink(), outline(), true)
+	return Tuning.data.num("views.marker.edge_px")

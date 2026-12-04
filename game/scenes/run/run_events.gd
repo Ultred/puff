@@ -1,12 +1,14 @@
 class_name RunEvents
 extends Node
 ## Drains the run's events each frame: Puff's rig reacts to each, then its handler runs (buzzes and status words
-## from data/cues.json).
+## from data/cues.json), and every event, a named outcome too, goes out for the effects.
 
 ## The run ended; `cause` is the event that ended it (faint or caught).
 signal ended(cause: StringName)
 ## A status word to pop over Puff (a strings.status key).
 signal status_popped(key: String)
+## Any event, after the rig and its cue have had it (FxSpawner.on_event).
+signal happened(event: Dictionary)
 
 var _puff: PuffRig
 var _handlers: Dictionary = {}
@@ -32,6 +34,7 @@ func drain(events: Array[Dictionary]) -> void:
 		var handler: Callable = _handlers.get(event[Events.KEY_NAME], Callable())
 		if handler.is_valid():
 			handler.call(event)
+		happened.emit(event)
 
 
 func _cue(_event: Dictionary, cue: Dictionary) -> void:

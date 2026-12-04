@@ -1,23 +1,33 @@
 class_name SeabirdView
 extends HazardView
-## Placeholder seabird: its shadow on the water warns, then a bird dives with its beak down and flies off.
+## The seabird: its shadow grows into place on the water as the warning, then the gull dives beak first, splashing in
+## where the beak breaks the surface, and flies off.
 
 var bird: Seabird:
 	get:
 		return item as Seabird
 
+var _shadow: ArtSprite
+var _bird: ArtSprite
+var _beak_was: float = 0.0
 
-func _draw() -> void:
-	if hazard.phase == Hazard.Phase.WAIT:
-		return
-	if warning():
-		fill_ellipse(Vector2(0.0, look("shadow_ry") * 2.0), look("shadow_rx"), look("shadow_ry"), tint("shadow"), false)
-		return
+
+func _build() -> void:
+	_shadow = add_art("shadow")
+	_bird = add_art("bird")
+
+
+func _animate(_dt: float) -> void:
+	var waiting: bool = hazard.phase == Hazard.Phase.WAIT
+	_shadow.visible = not waiting
+	_bird.visible = not waiting and not warning()
+	var grown: float = clampf(phase_t / bird.num("warn_s"), 0.0, 1.0) if warning() else 1.0
+	var leaving: float = phase_t / look("shadow_fade_s") if hazard.phase == Hazard.Phase.DONE else 0.0
+	_shadow.modulate.a = grown * clampf(1.0 - leaving, 0.0, 1.0)
+	var size: float = lerpf(look("shadow_from"), 1.0, ease(grown, -2.0))
+	_shadow.pose(Vector2(size, size), 0.0, Vector2(0.0, look("shadow_dy")))
 	var beak: Vector2 = local(Vector2(hazard.x, bird.beak_y))
-	var body: Vector2 = beak - Vector2(0.0, bird.num("beak_up"))
-	var r: float = look("body_px")
-	draw_colored_polygon(PackedVector2Array([body + Vector2(-r * 0.4, r * 0.5), beak, body + Vector2(r * 0.4, r * 0.5)]),
-		tint("beak"))
-	fill_ellipse(body + Vector2(-r * 1.1, -r * 0.3), r * 1.1, r * 0.35, tint("color"))
-	fill_ellipse(body + Vector2(r * 1.1, -r * 0.3), r * 1.1, r * 0.35, tint("color"))
-	fill_ellipse(body, r * 0.7, r, tint("color"))
+	_bird.pose(Vector2.ONE, deg_to_rad(look("dive_turn_deg")), beak)
+	if _bird.visible and _beak_was < hazard.y and bird.beak_y >= hazard.y:
+		burst("%s.splash" % hazard.kind, Vector2(hazard.x, hazard.y))
+	_beak_was = bird.beak_y

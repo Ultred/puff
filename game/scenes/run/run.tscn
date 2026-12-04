@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scenes/run/run.gd" id="1"]
 [ext_resource type="Script" path="res://scenes/run/thumb_input.gd" id="2"]
@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://scenes/run/seabed_layer.gd" id="9"]
 [ext_resource type="Script" path="res://scenes/run/actor_layer.gd" id="10"]
 [ext_resource type="PackedScene" path="res://ui/components/warn_ring.tscn" id="11"]
+[ext_resource type="Script" path="res://scenes/fx/fx_spawner.gd" id="12"]
 
 [node name="Run" type="Node2D"]
 script = ExtResource("1")
@@ -44,13 +45,16 @@ script = ExtResource("10")
 
 [node name="Bubbles" type="Node2D" parent="."]
 script = ExtResource("5")
-fill_color = Color(0.78, 0.98, 1, 0.25)
-ring_color = Color(1, 1, 1, 0.85)
+
+[node name="FxBack" type="Node2D" parent="."]
 
 [node name="Puff" parent="." instance=ExtResource("4")]
 
 [node name="Hazards" type="Node2D" parent="."]
 script = ExtResource("10")
+
+[node name="Fx" type="Node2D" parent="."]
+script = ExtResource("12")
 
 [node name="WarnRing" parent="." instance=ExtResource("11")]
 

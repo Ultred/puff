@@ -18,6 +18,7 @@ var _charge_full: float
 @onready var _ring: WarnRing = $WarnRing
 @onready var _layers: Array[Node] = [$FarReef, $NearReef]
 @onready var _events: RunEvents = $RunEvents
+@onready var _fx: FxSpawner = $Fx
 @onready var _hud: Hud = $Hud
 @onready var _over: TapPrompt = $Prompts/Over
 @onready var _paused: TapPrompt = $Prompts/Paused
@@ -32,13 +33,15 @@ func _ready() -> void:
 	_charge_full = data.num("puff.mega.charge_full")
 	for layer: ReefLayer in _layers:
 		layer.floor_y = data.num("field.floor_y")
-	_hazards.setup(HazardViews.classes(), "placeholders.hazards")
-	_pickups.setup(PickupViews.classes(), "placeholders.pickups")
+	_fx.setup(_puff, $FxBack as Node2D)
+	_hazards.setup(HazardViews.classes(), "views.hazards", _fx)
+	_pickups.setup(PickupViews.classes(), "views.pickups", _fx)
 	get_viewport().size_changed.connect(_fit_view)
 	_fit_view()
 	_events.setup(_puff)
 	_events.ended.connect(_end)
 	_events.status_popped.connect(_pop_status)
+	_events.happened.connect(_fx.on_event)
 	_hud.pause_pressed.connect(_pause)
 	_hud.low_o2_changed.connect(_ring.set_active)
 	_over.tapped.connect(_start)
@@ -67,6 +70,7 @@ func _start() -> void:
 	_puff.start(_world.model)
 	_hazards.clear()
 	_pickups.clear()
+	_fx.clear()
 	_over.hide()
 
 
@@ -97,6 +101,7 @@ func _show(centre: Vector2, blend: float, delta: float) -> void:
 	_seabed.show_floor(_world.field.seabed, scroll)
 	_hazards.show_items(_world.field.hazards, scroll)
 	_pickups.show_items(_world.pickups.pickups, scroll)
+	_fx.show_at(scroll, delta)
 	for layer: ReefLayer in _layers:
 		layer.scroll_to(scroll)
 	_ring.place(_puff.position, model.size.radius)

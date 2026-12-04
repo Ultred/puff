@@ -5,12 +5,14 @@ extends Node2D
 var _views: Dictionary[RefCounted, ActorView] = {}
 var _classes: Dictionary[StringName, GDScript] = {}
 var _look_root: String
+var _fx: FxSpawner
 
 
-## `look_root` is the item kind's table in data/placeholders.json ("placeholders.hazards").
-func setup(classes: Dictionary[StringName, GDScript], look_root: String) -> void:
+## `look_root` is the item kind's table in data/views.json ("views.hazards"); `fx` takes the views' one-shot effects.
+func setup(classes: Dictionary[StringName, GDScript], look_root: String, fx: FxSpawner) -> void:
 	_classes = classes
 	_look_root = look_root
+	_fx = fx
 
 
 ## `items` are Hazard or Pickup objects (each has a `kind`); `scroll` is the world x at the screen's left edge.
@@ -39,7 +41,7 @@ func _make(item: RefCounted) -> ActorView:
 	var kind: StringName = item.get(&"kind")
 	assert(_classes.has(kind), "no view for %s" % kind)
 	var view: ActorView = _classes[kind].new()
-	view.setup(item, "%s.%s." % [_look_root, kind])
 	add_child(view)
+	view.setup(item, "%s.%s." % [_look_root, kind], _fx)
 	_views[item] = view
 	return view

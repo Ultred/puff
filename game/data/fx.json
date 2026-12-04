@@ -1,0 +1,37 @@
+{
+  "about": "Effects cut from the approved VFX sheet (art: 'vfx.<id>' in assets/assets.json). 'on' maps a trigger to one effect or a list: a run event name, '<event>.<hazard kind>' before the plain event, or a view's own ('taken.<pickup kind>', '<hazard kind>.splash'). An effect's width is size_px plus size_r of Puff's radius; on Puff it sits at at_r (shares of his radius, + is ahead and down) and follows him if 'follow', else it stays where it happened (at_px from there) and scrolls with the sea. It lives life_s, fades over its last fade_s, grows from 'from' to 'grow', rises rise_px and spins spin_deg_s; 'behind' draws it behind Puff. 'held' effects show while the rig's motion value of that name is up, faded by it.",
+  "on": {
+    "bonk": "bonk",
+    "gulp": "gulp",
+    "boost": "jet",
+    "mega_boost": "jet",
+    "mega_start": "mega",
+    "thud": "sand",
+    "faint": "dizzy",
+    "hazard_hit.jelly": "zap",
+    "seabird.splash": "splash",
+    "taken.pearl": "sparkles",
+    "taken.clam_pearl": "sparkles_big",
+    "taken.buried_pearl": ["dig", "sparkles_big"],
+    "taken.o2_tank": "sparkles",
+    "taken.shield": "sparkles",
+    "taken.mega": "sparkles_big"
+  },
+  "effects": {
+    "bonk": { "art": "vfx.bonk", "size_px": 40, "size_r": 1.2, "at_r": [1.1, -0.2], "life_s": 0.45, "fade_s": 0.2, "from": 0.6, "grow": 1.15 },
+    "gulp": { "art": "vfx.gulp_burst", "size_px": 20, "size_r": 0.6, "at_r": [1.0, 0], "follow": true, "life_s": 0.3, "fade_s": 0.15, "from": 0.5, "grow": 1.1, "alpha": 0.9 },
+    "jet": { "art": "vfx.air_jet", "size_px": 40, "size_r": 1.6, "at_r": [-1.0, 0], "follow": true, "behind": true, "life_s": 0.35, "fade_s": 0.2, "from": 0.7, "grow": 1.1 },
+    "mega": { "art": "vfx.mega_ring", "size_px": 40, "size_r": 2.0, "follow": true, "life_s": 0.7, "fade_s": 0.35, "from": 0.5, "grow": 1.4 },
+    "sand": { "art": "vfx.sand_puff", "size_px": 40, "size_r": 1.4, "at_r": [0, 0.8], "life_s": 0.5, "fade_s": 0.3, "from": 0.7, "grow": 1.15 },
+    "dizzy": { "art": "vfx.dizzy", "size_px": 36, "size_r": 0.9, "at_r": [0, -1.3], "follow": true, "life_s": 2.5, "fade_s": 0.6, "from": 0.5, "grow": 1.0 },
+    "zap": { "art": "vfx.jelly_zap", "size_px": 40, "size_r": 1.4, "follow": true, "behind": true, "life_s": 0.5, "fade_s": 0.25, "from": 0.8, "grow": 1.1, "alpha": 0.9 },
+    "splash": { "art": "vfx.splash", "size_px": 90, "at_px": [0, -20], "life_s": 0.5, "fade_s": 0.25, "from": 0.6, "grow": 1.1 },
+    "sparkles": { "art": "vfx.sparkles", "size_px": 40, "life_s": 0.4, "fade_s": 0.25, "from": 0.6, "grow": 1.2, "rise_px": 8 },
+    "sparkles_big": { "art": "vfx.sparkles", "size_px": 70, "life_s": 0.5, "fade_s": 0.3, "from": 0.6, "grow": 1.2, "rise_px": 12 },
+    "dig": { "art": "vfx.sand_puff", "size_px": 90, "at_px": [0, -15], "life_s": 0.5, "fade_s": 0.3, "from": 0.7, "grow": 1.15 }
+  },
+  "held": {
+    "shield": { "art": "vfx.shield_shimmer", "motion": "shield", "size_r": 3.1, "alpha": 0.4, "pulse": 0.03, "pulse_hz": 1.5 },
+    "fever": { "art": "vfx.fever_aura", "motion": "fever", "size_r": 3.0, "at_r": [-0.9, 0], "behind": true, "alpha": 0.85, "pulse": 0.06, "pulse_hz": 3 }
+  }
+}

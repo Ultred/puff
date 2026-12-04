@@ -1,0 +1,51 @@
+extends GutTest
+## Hazards, pickups and effects show cut art: every kind has a view and a look, every look and effect names a piece
+## that was cut, and every effect trigger is one something actually fires (a typo would drop the effect silently).
+
+const TuningScript := preload("res://autoload/tuning.gd")
+
+
+func test_every_kind_has_a_view_and_cut_art() -> void:
+	var data: TuningData = TuningScript.load_all()
+	_check_kinds(data, HazardRegistry.classes().keys(), HazardViews.classes(), "views.hazards")
+	_check_kinds(data, PickupRegistry.classes().keys(), PickupViews.classes(), "views.pickups")
+	_assert_cut(String(data.text("views.bubble.art")))
+
+
+func test_every_effect_is_cut_art_fired_by_something_real() -> void:
+	var data: TuningData = TuningScript.load_all()
+	var events: Array = Events.new().get_script().get_script_constant_map().values()
+	var hazards: Array = HazardRegistry.classes().keys()
+	var effects: Dictionary = data.table("fx.effects")
+	var on: Dictionary = data.table("fx.on")
+	for trigger: String in on:
+		var head: String = trigger.get_slice(".", 0)
+		var tail: String = trigger.get_slice(".", 1)
+		var real: bool = events.has(StringName(trigger)) or (events.has(StringName(head)) and hazards.has(StringName(tail)))
+		real = real or (head == "taken" and PickupRegistry.classes().has(StringName(tail)))
+		real = real or (hazards.has(StringName(head)) and tail == "splash")
+		assert_true(real, "fx.json fires %s, which nothing sends" % trigger)
+		var ids: Variant = on[trigger]
+		for id: String in (ids if ids is Array else [ids]):
+			assert_has(effects, id, "fx.json %s names no effect %s" % [trigger, id])
+	for id: String in effects:
+		_assert_cut(String(effects[id]["art"]))
+	var motion := PuffMotion.new(data)
+	var held: Dictionary = data.table("fx.held")
+	for name: String in held:
+		_assert_cut(String(held[name]["art"]))
+		assert_true(String(held[name]["motion"]) in motion, "the rig has no motion value %s" % held[name]["motion"])
+
+
+func _check_kinds(data: TuningData, kinds: Array, views: Dictionary, root: String) -> void:
+	for kind: StringName in kinds:
+		assert_has(views, kind, "%s has no view" % kind)
+		var looks: Dictionary = data.table("%s.%s" % [root, kind])
+		for key: String in looks:
+			if looks[key] is Dictionary and (looks[key] as Dictionary).has("art"):
+				_assert_cut(String(looks[key]["art"]))
+
+
+func _assert_cut(art: String) -> void:
+	var entry: Dictionary = ArtSprite.entry(art)
+	assert_true(ResourceLoader.exists(String(entry["texture"])), "%s's texture is missing" % art)

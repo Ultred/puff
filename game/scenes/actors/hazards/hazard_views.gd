@@ -1,6 +1,6 @@
 class_name HazardViews
 extends RefCounted
-## Every hazard kind's placeholder view, keyed like HazardRegistry; one line per kind.
+## Every hazard kind's view, keyed like HazardRegistry; one line per kind.
 
 
 static func classes() -> Dictionary[StringName, GDScript]:

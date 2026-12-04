@@ -1,15 +1,23 @@
 class_name BubbleLayer
 extends Node2D
-## Placeholder bubbles: a filled ring at each bubble of the stream, shifted by the run's scroll.
-
-@export var fill_color: Color = Color.WHITE
-@export var ring_color: Color = Color.WHITE
-@export var ring_width: float = 1.5
-@export var ring_points: int = 16
+## The bubble stream: each bubble drawn as the one big bubble cropped from the cut bubbles art (data/views.json
+## "bubble"), sized to its radius and shifted by the run's scroll.
 
 var _stream: BubbleStream
 var _scroll: float = 0.0
 var _blend: float = 1.0
+var _texture: Texture2D
+var _crop: Rect2
+var _fill: float
+
+
+func _ready() -> void:
+	var look: Dictionary = Tuning.data.table("views.bubble")
+	_texture = ArtSprite.texture_of(String(look["art"]))
+	var crop: Array = look["crop_px"]
+	_crop = Rect2(crop[0], crop[1], crop[2], crop[3])
+	_fill = float(look["radius_share"])
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 
 ## `blend` is how far between the last two steps the picture is (0 .. 1), as for Puff.
@@ -26,6 +34,5 @@ func _draw() -> void:
 	var shift := Vector2(-_scroll, 0.0)
 	for i: int in _stream.positions.size():
 		var at: Vector2 = _stream.previous[i].lerp(_stream.positions[i], _blend) + shift
-		var r: float = _stream.radii[i]
-		draw_circle(at, r, fill_color)
-		draw_arc(at, r, 0.0, TAU, ring_points, ring_color, ring_width)
+		var half: float = _stream.radii[i] / _fill
+		draw_texture_rect_region(_texture, Rect2(at - Vector2(half, half), Vector2(half, half) * 2.0), _crop)
