@@ -18,6 +18,7 @@
       { "pose": "half", "enter": 0.4, "leave": 0.28 },
       { "pose": "full", "enter": 0.78, "leave": 0.65 }
     ],
+    "similar": [{ "keep": "full", "for": "mega" }],
     "stage_debounce_s": 0.1,
     "stage_hold_s": 0.3,
     "reaction_wait_s": 0.3,
@@ -45,9 +46,6 @@
   },
   "base": {
     "breath_hz": 0.35,
-    "breath_scale": 0.02,
-    "bob_px": 1.2,
-    "bob_ratio": 1.6,
     "throb_hz": 2.0,
     "throb_scale": 0.02,
     "throb_from_a": 0.9,
@@ -96,6 +94,10 @@
   "fever_glow": {
     "amount": 0.22,
     "hz": 3
+  },
+  "mega_glow": {
+    "amount": 0.3,
+    "hz": 2
   },
   "mega": {
     "fade_share": 0.2

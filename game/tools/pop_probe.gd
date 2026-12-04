@@ -5,7 +5,8 @@ extends RefCounted
 ## (centre, radius, heading), the swap frame included. A picture may appear or go only on a swap; a fast scale
 ## change or turn only on a frame a reaction kicked a spring. Scale is measured net of the shown radius, which may
 ## only ease at the rig's own growth cap (Mega grows fast and that is its own check). Too many swaps a second, or
-## two too close, flag.
+## two too close, flag. A bent pose is also checked per vertex through BendMirror: its own bending (net of the node's
+## transform, which the checks above cover) may move no sampled vertex more than data/bend.json "check.vertex_px".
 
 const STEP := 1.0 / 60.0
 const RIG := preload("res://scenes/actors/puff/puff_rig.tscn")
@@ -14,7 +15,7 @@ const BALL := "ball"
 
 var flags: Array[String] = []
 ## Worst change seen per measure, for the report.
-var worst: Dictionary = {"move_px": 0.0, "alpha": 0.0, "scale": 0.0, "turn_deg": 0.0}
+var worst: Dictionary = {"move_px": 0.0, "alpha": 0.0, "scale": 0.0, "turn_deg": 0.0, "vertex_px": 0.0}
 var frames: int = 0
 ## Events and poses the run went through, so a pass can be checked for coverage.
 var seen: Dictionary = {}
@@ -24,6 +25,7 @@ var rig: PuffRig
 
 var _data: TuningData = TuningScript.load_all()
 var _cfg: Dictionary
+var _bend_check: Dictionary = _data.table("bend.check")
 var _model: PuffModel
 var _last: Dictionary = {}
 var _gulps: Array[float] = [10.0, 10.1, 10.2, 10.3]
@@ -155,12 +157,17 @@ func _frame(swim: bool, puff: bool, t: float) -> void:
 func _sample() -> Dictionary:
 	var out: Dictionary = {}
 	var to_rig: Transform2D = rig.global_transform.affine_inverse()
-	for node: Node in rig.find_children("*", "Sprite2D", true, false):
-		var sprite := node as Sprite2D
+	for node: Node in rig.find_children("*", "Node2D", true, false):
+		if not (node is Sprite2D or node is MeshInstance2D):
+			continue
+		var sprite := node as Node2D
 		var xf: Transform2D = to_rig * sprite.global_transform
-		out[String(rig.get_path_to(sprite))] = {
-			"at": xf.origin, "scale": xf.get_scale().abs(), "alpha": _alpha(sprite), "part": sprite.texture,
+		var part: Dictionary = {
+			"at": xf.origin, "scale": xf.get_scale().abs(), "alpha": _alpha(sprite), "part": sprite.get(&"texture"),
 		}
+		if node is Bend and float(part["alpha"]) > 0.02:
+			part["verts"] = BendMirror.points(node as Bend, int(_bend_check["every"]))
+		out[String(rig.get_path_to(sprite))] = part
 	# The ball of whichever pose shows: where it is, how big and where its nose points.
 	var i: int = rig.poses.index(rig.pose)
 	var shown: Transform2D = to_rig * rig.poses.sprites[i].global_transform
@@ -171,8 +178,8 @@ func _sample() -> Dictionary:
 	return out
 
 
-func _alpha(sprite: Sprite2D) -> float:
-	if not sprite.is_visible_in_tree() or sprite.texture == null:
+func _alpha(sprite: Node2D) -> float:
+	if not sprite.is_visible_in_tree() or sprite.get(&"texture") == null:
 		return 0.0
 	var alpha: float = sprite.self_modulate.a
 	var node: Node = sprite
@@ -208,6 +215,8 @@ func _compare(now: Dictionary, t: float) -> void:
 		_note(path, t, "move_px", move, move_limit, false)
 		_note(path, t, "alpha", alpha, float(_cfg["alpha"]), rig.swapped())
 		_note(path, t, "scale", scale, float(_cfg["scale"]), kicked)
+		if a.has("verts") and b.has("verts"):
+			_compare_verts(path, a["verts"], b["verts"], t, move_limit / float(_cfg["move_px"]))
 		if a["part"] != b["part"]:
 			flags.append("t=%.2f %s: a sprite's picture changed (a pose keeps its own sprite)" % [t, path])
 
@@ -222,6 +231,16 @@ func _compare_ball(a: Dictionary, b: Dictionary, t: float, move_limit: float, ki
 	_note(where, t, "move_px", (b["at"] as Vector2).distance_to(a["at"]), move_limit, false)
 	_note(where, t, "scale", grow, float(_cfg["scale"]), kicked)
 	_note(where, t, "turn_deg", turn, float(_cfg["turn_deg"]), kicked)
+
+
+# The bend's own motion in game px: the vertices in the pose's pixels, fitted to the shown radius.
+func _compare_verts(path: String, a: PackedVector2Array, b: PackedVector2Array, t: float, big: float) -> void:
+	var bend: Bend = rig.get_node(path) as Bend
+	var fit: float = rig.motion.r / bend.radius
+	var most: float = 0.0
+	for k: int in mini(a.size(), b.size()):
+		most = maxf(most, a[k].distance_to(b[k]) * fit)
+	_note(path + " (bend)", t, "vertex_px", most, float(_bend_check["vertex_px"]) * big, false)
 
 
 func _check_swaps() -> void:

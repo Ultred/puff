@@ -10,6 +10,8 @@ var a: float = 0.0
 var swim: float = 0.0
 ## How fast Puff is sinking, 0 .. 1 of the top sink speed.
 var sink: float = 0.0
+## How fast Puff is rising, 0 .. 1 of the top rise speed.
+var rise: float = 0.0
 var flow: float = 0.0
 var fever: float = 0.0
 var mega: float = 0.0
@@ -63,7 +65,7 @@ func reset(model: PuffModel) -> void:
 	pitch.settle(0.0)
 	r = model.size.radius
 	_update_size()
-	for value: String in ["swim", "sink", "flow", "fever", "mega", "jet", "flicker", "flash", "shield", "faint"]:
+	for value: String in ["swim", "sink", "rise", "flow", "fever", "mega", "jet", "flicker", "flash", "shield", "faint"]:
 		set(value, 0.0)
 	base = 1.0
 	_hit_stop = 0.0
@@ -89,10 +91,7 @@ func read(model: PuffModel, swim_held: bool, delta: float) -> float:
 
 ## A reaction from data/puff_rig.json "reactions", scaled by the event's own strength when it names one.
 func react(reaction: Dictionary, event: Dictionary) -> void:
-	var strength: float = 1.0
-	if reaction.has("scale_by"):
-		var value: float = float(event.get(StringName(reaction["scale_by"]), 0.0))
-		strength = clampf(value / float(reaction["scale_ref"]), 0.3, 1.5)
+	var strength: float = strength_of(reaction, event)
 	for key: String in ["squash", "wobble"]:
 		if reaction.has(key):
 			(get(key) as Spring).kick(float(reaction[key]) * strength)
@@ -101,6 +100,14 @@ func react(reaction: Dictionary, event: Dictionary) -> void:
 	_hit_stop = maxf(_hit_stop, float(reaction.get("hit_stop_s", 0.0)))
 	if reaction.get("faint", false):
 		_fainting = true
+
+
+## How hard an event hits: its "scale_by" value over "scale_ref", clamped; 1 when the reaction names none.
+static func strength_of(reaction: Dictionary, event: Dictionary) -> float:
+	if not reaction.has("scale_by"):
+		return 1.0
+	var value: float = float(event.get(StringName(reaction["scale_by"]), 0.0))
+	return clampf(value / float(reaction["scale_ref"]), 0.3, 1.5)
 
 
 func is_fainting() -> bool:
@@ -126,6 +133,8 @@ func _ease_inputs(model: PuffModel, swim_held: bool, dt: float) -> void:
 	swim = _ease(swim, 1.0 if swim_held else 0.0, "swim_on" if swim_held else "swim_off", dt)
 	var falling: float = clampf(model.swim.vy / _max_sink, 0.0, 1.0) if not model.is_over else 0.0
 	sink = _ease(sink, falling, "swim_off", dt)
+	var rising: float = clampf(-model.swim.vy / _max_rise, 0.0, 1.0) if not model.is_over else 0.0
+	rise = _ease(rise, rising, "swim_on", dt)
 	flow = _ease(flow, float(model.flow.level), "flow", dt)
 	fever = _ease(fever, 1.0 if model.flow.is_fever() else 0.0, "fever", dt)
 	mega = _ease(mega, smoothstep(0.0, float(_cfg["mega"]["fade_share"]), model.mega.share()), "mega", dt)

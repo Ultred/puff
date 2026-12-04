@@ -68,6 +68,7 @@
     },
     "kicks": {
       "boost": { "tail": 340 },
+      "mega_start": { "tail": 260, "cheek": 1.2 },
       "mega_boost": { "tail": 340 },
       "gulp": { "cheek": 1.4 },
       "chain": { "tail": 200 },
@@ -78,18 +79,18 @@
   "poses": {
     "puff/small": {
       "weights": "res://assets/cast/bend/puff/small.png",
-      "tail": { "root": [132, 226], "shapes": [{ "at": [95, 215], "r": 40, "soft": 30 }] },
+      "tail": { "root": [88, 144], "shapes": [{ "at": [51, 133], "r": 40, "soft": 30 }] },
       "fins": [
-        { "slot": "top", "root": [215, 148], "shapes": [{ "at": [195, 115], "r": 24, "soft": 16 }] },
-        { "slot": "near", "root": [238, 270], "shapes": [{ "at": [188, 286], "r": 38, "soft": 14 }] },
-        { "slot": "far", "root": [386, 272], "shapes": [{ "at": [418, 298], "r": 26, "soft": 12 }] }
+        { "slot": "top", "root": [171, 66], "shapes": [{ "at": [151, 33], "r": 24, "soft": 16 }] },
+        { "slot": "near", "root": [194, 188], "shapes": [{ "at": [144, 204], "r": 38, "soft": 14 }] },
+        { "slot": "far", "root": [342, 190], "shapes": [{ "at": [374, 216], "r": 26, "soft": 12 }] }
       ],
-      "cheek": [{ "at": [305, 255], "r": 55, "soft": 45 }],
+      "cheek": [{ "at": [261, 173], "r": 55, "soft": 45 }],
       "rigid": [
-        { "at": [300, 173], "r": 50, "soft": 8, "eye": true },
-        { "at": [392, 155], "r": 44, "soft": 8, "eye": true }
+        { "at": [256, 91], "r": 50, "soft": 8, "eye": true },
+        { "at": [348, 73], "r": 44, "soft": 8, "eye": true }
       ],
-      "wave": { "head_x": 330, "tail_x": 100 }
+      "wave": { "head_x": 286, "tail_x": 56 }
     },
     "puff/half": {
       "weights": "res://assets/cast/bend/puff/half.png",
@@ -112,18 +113,18 @@
     },
     "puff/full": {
       "weights": "res://assets/cast/bend/puff/full.png",
-      "tail": { "root": [96, 402], "shapes": [{ "at": [45, 405], "r": 40, "soft": 28 }] },
+      "tail": { "root": [96, 396], "shapes": [{ "at": [45, 399], "r": 40, "soft": 28 }] },
       "fins": [
-        { "slot": "near", "root": [226, 370], "shapes": [{ "at": [165, 370], "r": 55, "soft": 16 }] },
-        { "slot": "far", "root": [530, 362], "shapes": [{ "at": [568, 366], "r": 40, "soft": 14 }] }
+        { "slot": "near", "root": [226, 364], "shapes": [{ "at": [165, 364], "r": 55, "soft": 16 }] },
+        { "slot": "far", "root": [530, 356], "shapes": [{ "at": [568, 360], "r": 40, "soft": 14 }] }
       ],
       "cheek": [
-        { "at": [400, 360], "r": 40, "soft": 30 },
-        { "at": [350, 480], "r": 110, "soft": 60 }
+        { "at": [400, 354], "r": 40, "soft": 30 },
+        { "at": [350, 474], "r": 110, "soft": 60 }
       ],
       "rigid": [
-        { "at": [310, 262], "r": 78, "soft": 8, "eye": true },
-        { "at": [452, 246], "r": 66, "soft": 8, "eye": true }
+        { "at": [310, 256], "r": 78, "soft": 8, "eye": true },
+        { "at": [452, 240], "r": 66, "soft": 8, "eye": true }
       ],
       "wave": { "head_x": 520, "tail_x": 120 }
     },
@@ -146,17 +147,17 @@
     },
     "puff/fever": {
       "weights": "res://assets/cast/bend/puff/fever.png",
-      "tail": { "root": [176, 200], "shapes": [{ "at": [140, 196], "r": 34, "soft": 26 }] },
+      "tail": { "root": [175, 200], "shapes": [{ "at": [139, 196], "r": 34, "soft": 26 }] },
       "fins": [
-        { "slot": "top", "root": [226, 162], "shapes": [{ "at": [205, 140], "r": 24, "soft": 14 }] },
-        { "slot": "near", "root": [258, 215], "shapes": [{ "at": [215, 226], "r": 38, "soft": 14 }] }
+        { "slot": "top", "root": [225, 162], "shapes": [{ "at": [204, 140], "r": 24, "soft": 14 }] },
+        { "slot": "near", "root": [257, 215], "shapes": [{ "at": [214, 226], "r": 38, "soft": 14 }] }
       ],
-      "cheek": [{ "at": [335, 250], "r": 50, "soft": 35 }],
+      "cheek": [{ "at": [334, 250], "r": 50, "soft": 35 }],
       "rigid": [
-        { "at": [306, 150], "r": 44, "soft": 8, "eye": true },
-        { "at": [372, 140], "r": 40, "soft": 8, "eye": true }
+        { "at": [305, 150], "r": 44, "soft": 8, "eye": true },
+        { "at": [371, 140], "r": 40, "soft": 8, "eye": true }
       ],
-      "wave": { "head_x": 380, "tail_x": 60 }
+      "wave": { "head_x": 379, "tail_x": 59 }
     }
   }
 }

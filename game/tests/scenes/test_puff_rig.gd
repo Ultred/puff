@@ -49,14 +49,39 @@ func test_thumbs_alone_never_swap() -> void:
 		assert_eq(rig.swaps, 0, "swim taps swapped the picture at size %.2f (now %s)" % [a, rig.pose])
 
 
+# data/puff_rig.json "similar": a full Puff going Mega keeps its drawing; the glow, flash and squash show the change.
+func test_similar_drawings_never_swap() -> void:
+	var data: TuningData = TuningScript.load_all()
+	var rig: PuffRig = RIG.instantiate()
+	add_child_autofree(rig)
+	var model := PuffModel.new(data, true)
+	model.size.radius = data.num("puff.size.radius_max")
+	rig.start(model)
+	assert_eq(rig.pose, "full", "a full-size Puff should start on the full drawing")
+	model.start_mega()
+	for _i: int in roundi(2.0 / STEP):
+		model.step(false, true, STEP)
+		for event: Dictionary in model.drain_events():
+			rig.react(event)
+		rig.show_puff(model, false, STEP)
+	assert_true(model.mega.share() > 0.0, "Mega ended before the check")
+	assert_eq(rig.swaps, 0, "a full Puff swapped to %s on Mega" % rig.pose)
+
+
 func test_the_cut_has_every_size_stage() -> void:
-	var cfg: Dictionary = TuningScript.load_all().table("puff_rig")
+	var data: TuningData = TuningScript.load_all()
+	var cfg: Dictionary = data.table("puff_rig")
 	var holder := Node2D.new()
 	add_child_autofree(holder)
 	var poses := PuffPoses.new()
-	poses.build(holder, PosePicker.wanted(cfg), Color.WHITE, Color.BLACK)
+	poses.build(holder, PosePicker.wanted(cfg), Color.WHITE, Color.BLACK, data, BendDrive.new(data.table("bend.drive")))
 	assert_eq(poses.is_placeholder, not FileAccess.file_exists(PuffPoses.PATH), "placeholders only until the cut lands")
 	for stage: Dictionary in cfg["poses"]["stages"]:
 		assert_true(poses.has(String(stage["pose"])), "poses.json has no %s pose for Puff" % stage["pose"])
-	for sprite: Sprite2D in poses.sprites:
-		assert_not_null(sprite.texture, "pose %s has no picture" % sprite.name)
+	for sprite: Node2D in poses.sprites:
+		assert_not_null(sprite.get(&"texture"), "pose %s has no picture" % sprite.name)
+	# Every pose with a weight map is bent, so the idle life shows on it.
+	for key: String in (data.table("bend.poses") as Dictionary).keys():
+		var pose: String = key.get_slice("/", 1)
+		if not poses.is_placeholder and poses.has(pose):
+			assert_not_null(poses.bend_of(pose), "pose %s has a weight map but shows as a flat sprite" % pose)

@@ -4,13 +4,15 @@ extends RefCounted
 ## separate enter/leave levels, a debounce and a minimum hold, so a size bobbing at a seam never flips it. Overlays
 ## (faint, Mega, FEVER) switch on and off once, each with its own enter/leave levels; a reaction's pose holds for
 ## its time once shown and only a higher priority replaces it. The highest-priority wish wins, else the stage.
-## Swimming and sinking are no poses: the rig shows them by tilt and flutter on whatever pose is up.
+## Swimming and sinking are no poses: the rig shows them by tilt and flutter on whatever pose is up. Two drawings
+## listed as "similar" never swap from the kept one to the other: the rig shows that state by tint and motion.
 
 var _stages: Array
 var _overlays: Array
 var _debounce_s: float
 var _stage_hold_s: float
 var _wait_s: float
+var _similar: Dictionary = {}
 var _stage: int = 0
 var _stage_held_s: float = 0.0
 var _want: int = -1
@@ -29,6 +31,8 @@ func _init(cfg: Dictionary) -> void:
 	_debounce_s = float(rules["stage_debounce_s"])
 	_stage_hold_s = float(rules["stage_hold_s"])
 	_wait_s = float(rules["reaction_wait_s"])
+	for pair: Dictionary in rules.get("similar", []):
+		_similar["%s>%s" % [pair["keep"], pair["for"]]] = true
 
 
 ## Every pose name the data can ask for, stages first.
@@ -88,7 +92,8 @@ func pick(m: PuffMotion, poses: PuffPoses, shown: String, dt: float) -> String:
 			best_priority = int(overlay["priority"])
 	if _reaction_active() and poses.has(_reaction_pose) and _reaction_priority > best_priority:
 		best = _reaction_pose
-	return best if not best.is_empty() else _stage_pose(poses)
+	var out: String = best if not best.is_empty() else _stage_pose(poses)
+	return shown if _similar.has("%s>%s" % [shown, out]) else out
 
 
 ## How important showing `pose` is right now (a stage is -1), so a more important pose may cut a hold short.

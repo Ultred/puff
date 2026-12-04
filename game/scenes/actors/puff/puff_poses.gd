@@ -1,6 +1,7 @@
 class_name PuffPoses
 extends RefCounted
-## Puff's whole-body poses, cut from the approved sheets: assets/cast/poses.json, one sprite per pose.
+## Puff's whole-body poses, cut from the approved sheets: assets/cast/poses.json, one node per pose: a Bend when the
+## pose has a weight map (data/bend.json "poses"), all on the rig's one BendDrive, else a plain Sprite2D.
 ## Each pose is scaled so its ball matches the shown radius, so growth is continuous whichever pose shows.
 ## An entry: {texture, pivot [x, y] (the ball centre, source px), radius (the ball's, source px), facing, angle
 ## (the drawing's heading, degrees clockwise)}. Each sprite is turned back by its angle, so all poses share one heading.
@@ -12,9 +13,10 @@ const RADIUS_KEYS: Array[String] = ["radius", "ball_radius", "ball_r"]
 const PIVOT_KEYS: Array[String] = ["pivot", "ball_centre", "ball_center"]
 const PLACEHOLDER_PX := 128
 
-## Pose names in the order their sprites were made (index matches sprites).
+## Pose names in the order their nodes were made (index matches sprites).
 var names: Array[String] = []
-var sprites: Array[Sprite2D] = []
+## One node per pose, a Bend or a Sprite2D; either way its origin is the ball centre.
+var sprites: Array[Node2D] = []
 var is_placeholder: bool = false
 
 var _radius: PackedFloat32Array
@@ -22,8 +24,11 @@ var _mirror: PackedFloat32Array
 var _angle: PackedFloat32Array
 
 
-## `wanted` lists every pose the rig may ask for; poses.json may hold fewer, and a missing one is skipped.
-func build(parent: Node2D, wanted: Array[String], fill: Color, line: Color) -> void:
+## `wanted` lists every pose the rig may ask for; poses.json may hold fewer, and a missing one is skipped. Given
+## `data` and `drive`, a pose with a weight map is built as a Bend on that drive.
+func build(
+	parent: Node2D, wanted: Array[String], fill: Color, line: Color, data: TuningData = null, drive: BendDrive = null
+) -> void:
 	var table: Dictionary = _read()
 	is_placeholder = table.is_empty()
 	var disc: Texture2D = _disc(fill, line) if is_placeholder else null
@@ -31,19 +36,17 @@ func build(parent: Node2D, wanted: Array[String], fill: Color, line: Color) -> v
 		var entry: Dictionary = table.get(name, {})
 		if not is_placeholder and entry.is_empty():
 			continue
-		var sprite := Sprite2D.new()
+		var bend: Bend = null
+		if not is_placeholder and data != null and drive != null:
+			bend = Bend.for_pose(data, CHARACTER, name, drive)
+		var sprite: Node2D = bend if bend != null else _sprite(disc, entry)
 		sprite.name = name.to_pascal_case()
-		sprite.centered = false
 		parent.add_child(sprite)
 		if is_placeholder:
-			sprite.texture = disc
-			sprite.offset = -Vector2.ONE * PLACEHOLDER_PX * 0.5
 			_radius.append(PLACEHOLDER_PX * 0.5 - 2.0)
 			_mirror.append(1.0)
 			_angle.append(0.0)
 		else:
-			sprite.texture = load(_texture_path(String(entry["texture"])))
-			sprite.offset = -_vec(_first(entry, PIVOT_KEYS))
 			_radius.append(float(_first(entry, RADIUS_KEYS)))
 			_mirror.append(-1.0 if String(entry.get("facing", "right")) == "left" else 1.0)
 			_angle.append(deg_to_rad(float(entry.get("angle", 0.0))))
@@ -76,6 +79,25 @@ func fit(r: float) -> void:
 	for i: int in sprites.size():
 		var s: float = r / _radius[i]
 		sprites[i].scale = Vector2(s * _mirror[i], s)
+
+
+## The pose's Bend, or null when it is a plain sprite or missing.
+func bend_of(name: String) -> Bend:
+	var i: int = index(name)
+	return sprites[i] as Bend if i >= 0 else null
+
+
+# A plain sprite with its offset on the pivot (a Bend's origin is the pivot already); the disc until the cut lands.
+func _sprite(disc: Texture2D, entry: Dictionary) -> Sprite2D:
+	var sprite := Sprite2D.new()
+	sprite.centered = false
+	if disc != null:
+		sprite.texture = disc
+		sprite.offset = -Vector2.ONE * PLACEHOLDER_PX * 0.5
+	else:
+		sprite.texture = load(_texture_path(String(entry["texture"])))
+		sprite.offset = -_vec(_first(entry, PIVOT_KEYS))
+	return sprite
 
 
 func _read() -> Dictionary:
