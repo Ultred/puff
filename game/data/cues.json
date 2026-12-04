@@ -1,7 +1,16 @@
 {
   "events": {
-    "boost": { "haptic_ms": 25 },
+    "boost": { "haptic_ms": 25, "status": "boost" },
     "mega_start": { "haptic_ms": 70 },
-    "mega_boost": { "haptic_ms": 40 }
-  }
+    "mega_boost": { "haptic_ms": 40 },
+    "fever_start": { "status": "fever" },
+    "shield_saved": { "haptic_ms": 50, "status": "shield" },
+    "hazard_hit": { "haptic_ms": 60 },
+    "bonk": { "haptic_ms": 40, "status": "bonk" }
+  },
+  "outcomes": {
+    "bonk": { "event": "bonk" }
+  },
+  "beaten_fast": { "status": "fast" },
+  "status_above_radius": 1.6
 }

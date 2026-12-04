@@ -40,9 +40,14 @@ func add(points: float) -> void:
 func award(points: float, puff: PuffModel) -> int:
 	var given: int = flowed(points, puff.flow.level)
 	bonus += given
-	if puff.boost.multiplier > _award_flow_above or puff.mega.is_active():
+	if is_fast(puff) or puff.mega.is_active():
 		puff.flow.add()
 	return given
+
+
+## Going fast enough that beating something steps FLOW up (the "FAST!" moment).
+func is_fast(puff: PuffModel) -> bool:
+	return puff.boost.multiplier > _award_flow_above
 
 
 ## The last bubble of a set was gulped: points raised by FLOW, and always a FLOW step. Returns the points given.

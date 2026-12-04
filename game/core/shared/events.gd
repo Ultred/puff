@@ -18,6 +18,16 @@ const HURT := &"hurt"
 const SHIELD_SAVED := &"shield_saved"
 const CAUGHT := &"caught"
 const FAINT := &"faint"
+## A hazard's warning started (marker, shadow, reach zone, creak); `first`: its kind's first warning this run.
+const HAZARD_WARNED := &"hazard_warned"
+## A hazard struck (lunge, dive, snap shut, growl): sound and shake only.
+const HAZARD_STRUCK := &"hazard_struck"
+## A hazard reached Puff: the run calls PuffModel.hit(), and if `lose_linked`, loses the pickups placed with it.
+const HAZARD_HIT := &"hazard_hit"
+## Puff beat a hazard: `points` (Score.add), `award` (Score.award), `stats`, kind extras (`push_vy`, `lose_linked`).
+const HAZARD_BEATEN := &"hazard_beaten"
+## Puff knocked a hazard away (a hazard_beaten outcome turned into its own event by data/cues.json "outcomes").
+const BONK := &"bonk"
 
 const KEY_NAME := &"name"
 

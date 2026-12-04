@@ -32,7 +32,6 @@ func step(dt: float, puff: PuffModel, field: HazardField) -> void:
 	if _state == State.WARN and _t > warn_s:
 		_state = State.LUNGE
 		_t = 0.0
-		field.mark_seen(kind)
 		_strike(field)
 	_extend(dt)
 	head = Vector2(x - num("head_dx") * extension, y - num("length") * extension)

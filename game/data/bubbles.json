@@ -1,16 +1,4 @@
 {
-  "first_x": 1080,
-  "first_y": 250,
-  "spawn_ahead_px": 1360,
-  "drop_behind_px": 300,
-  "set_size": 6,
-  "spacing_px": 30,
-  "wave_px": 26,
-  "wave_step": 0.9,
   "radius_min": 8,
-  "radius_max": 11,
-  "y_min": 118,
-  "y_max": 410,
-  "set_gap_min": 1100,
-  "set_gap_max": 1700
+  "radius_max": 11
 }

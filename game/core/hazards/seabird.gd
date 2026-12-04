@@ -25,7 +25,6 @@ func step(dt: float, puff: PuffModel, field: HazardField) -> void:
 		return
 	_t += dt
 	if _state == State.SHADOW and _t > _warn_s(field):
-		field.mark_seen(kind)
 		_state = State.DIVE
 		_t = 0.0
 		phase = Phase.ACTIVE

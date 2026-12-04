@@ -50,21 +50,25 @@ Few types, each with a clear warning; introduce, develop, twist; never more than
 
 | Obstacle | Answer | Numbers |
 |---|---|---|
-| Shark | Puff (bonk it) | Bounces off a big Puff |
+| Shark | Puff (bonk it) | Bounces off a big Puff; a smaller Puff that survives the hit (warm-up, Shield) also knocks it away |
 | Moray eel | Puff (half a puff is enough) or boost past, or swim above | Red reach zone warns 0.75 s (1.1 s the first time), then lunges 200 px |
 | Seabird | Puff (it drops you) or stay deep | Triggers near the surface; shadow warns 0.8 s (1.25 s the first time) |
 | Tiger shark | Boost away (puffing won't scare it) | Chases at 1.62× speed; gives up after 9.5 s |
 | Giant clam | Stay small and aim for the pearl, or boost through | Closes over 1.6 s with a pearl target line; minimum gap 56 px (96 early) |
 | Fishing net | Shrink or dodge | Small slips through |
-| Jellyfish | Dodge | Stings at any size |
+| Jellyfish | Dodge, or squeeze past small | Stings a Puff that isn't small; a small Puff slips past its tentacles (as in the prototype) |
 | Buried pearl | Boost low over glittering sand | A bonus, not a threat |
 
 **Opening** (every run, the tutorial): bubbles, pearls, net, bubbles, jellyfish, bubbles, shark, pearls, moray, bubbles, buried pearl, bird bait, bubbles, clam, Mega, bubbles, Shield, tiger shark. Then random, with combos such as moray + net, tiger + clam, bird + jellyfish.
 
-**Fairness invariants (tested):** every hazard warns before it can hit; every combo the generator makes has an answer; at most 3 hazards active at once.
+**Encounter cap:** at most 3 encounters at once (a pick's hazards count as one; warning, active, or due to start soon). A random pick that would make a 4th becomes a bubble set instead; the seabird and the tiger shark wait for room before they warn.
+
+**Fairness invariants (tested):** every hazard warns before it can hit; every combo the generator makes has an answer; the encounter cap holds.
 
 ## Bubbles
-- Sets of 6 bubbles 30 px apart on a gentle wave, radius 8–11 px, at a random height of 118–410 px (the first set at mid-height, 1080 px in). Gaps between sets are 1100–1700 px until the obstacle generator (P3) places them. The prototype's gap was 0.8× that; the shorter gap is not used.
+- Sets of bubbles, radius 8–11 px, in a **formation** (below); the first set is a straight line at mid-height, 1080 px in (the opening's first pick). Bubble sets are placed only by the generator, as its "bubbles" picks (gap scale 0.8 of the pick gap).
+- **Formations** (the developer, 2026-12-04: sets must not always be the same shape; the prototype's one 6-bubble wave read as a check mark): bubble sets and pearl trails share one library of named shapes in `data/formations.json`: line, slope up/down, arc up/down, wave (random height and length), zigzag, V, inverted V, column, staircase up/down, double row, cloud, diamond, heart, ring, spiral. Each has a weight and ranges for count (mostly 5–9 points), spacing (about 26–38 px) and size, and some are mirrored or flipped at random. A shape is picked by weight with the run's seed, never the same one twice in a row, and every point stays inside the swim band, 90–405 px (clear of the surface and the floor); a shape too tall for the band is squeezed to fit.
+- Gulping every bubble of a set is a **full set**: +5 × (1 + 0.5 × FLOW level) score and one FLOW step. A bubble left behind spoils the set.
 
 ## Power-ups
 | Power-up | Effect |
@@ -73,9 +77,23 @@ Few types, each with a clear warning; introduce, develop, twist; never more than
 | Bubble Shield | Saves you from one hit |
 | Mega | Triggers Mega Puff (scripted in the opening) |
 
+Taken by touch (within Puff's radius + 18 px).
+
 ## Pearls
-- Pearl trails (+2 score each), pearls in clams, buried pearls. Pearls are the currency.
+- Pearl trails (+2 score each, not raised by FLOW; taken within Puff's radius + 10 px), pearls in clams, buried pearls. Pearls are the currency.
+- Pearl trails are laid out in the same formations as bubble sets (see Bubbles); the generator names one or lets the seed pick.
+- **Clam pearl:** getting 50 px past an open clam's centre without it shutting on you earns an award of 4, one pearl and one escape. A Mega smash gives the award only.
+- **Buried pearl:** found when Puff is within 44 px of it along the run, no higher than 75 px above the sand plus its radius, and boosting (jet over 0.3) or in a let-go Mega: an award of 8 and one pearl.
 - Earnings target: an early run about 10–25, a good run 40–80+.
+
+## Score
+Ported from the prototype as it is (`data/score.json`).
+- **Score = metres + bonus**, rounded down; a metre is 40 px.
+- **Speed bonus:** while the speed multiplier is over 1.3, bonus += seconds × (multiplier − 1) × 4.
+- **Awards** (beating a hazard, a clam or buried pearl): the points × (1 + 0.5 × FLOW level), rounded. Earned while the multiplier is over 1.6 or in Mega, an award also steps FLOW up.
+- **Flat points**, not raised by FLOW: a trail pearl +2, smashing a net or jellyfish in Mega +2.
+- **Full set:** see Bubbles.
+- **Run stats** (game-over card and records): bonks, dodges, escapes, pearls, metres and Megas (every Mega start, from a power-up, a full charge or the opening).
 
 ## Crab Shack (permanent)
 | Skin | Price |
@@ -127,12 +145,11 @@ The sushi escape plays once; every run opens with its own short, funny chase, th
 Settings (sound, haptics, swap sides, screen shake, hints, warm-up), records (best score and distance, runs, pearls found, bonks, escapes, Megas, skins), pearl wallet, skins, upgrade levels, whether the intro was seen. Versioned.
 
 ## Gaps (open, the developer decides)
-1. **The score formula** isn't in the design doc. Plan: port it from the prototype as it is.
-2. **Skins:** the prototype unlocks skins by score; the design doc now sells them for pearls. Plan: pearls, per the design doc.
-3. **Blitz race rules:** how long a race lasts, what "ahead" means (distance at the end, or never passed), what losing costs, and the bonus size.
-4. **Great Reef Race:** at what distance, and is it a separate mode or a milestone inside a normal run?
-5. **Revive ad vs warm-up and shields:** where does a revived Puff restart, with how much O₂, and does Bubble Shield stack with Rice Ball Shield?
-6. **Lucky Fortune and Lucky Shell:** Lucky Shell adds pearl spawns, Lucky Fortune doubles pearls collected; do both apply (they multiply)?
-7. **Soy Sauce Magnet:** pull radius, and does it pull buried pearls?
-8. **Chef's Specials before every run** could slow "Again"; show it only once the player can afford one?
-9. **Chef's Specials and the run start:** Specials are offered before a run; the chase plays after START. Does buying from the Chef right before he chases Puff need a joke to explain it (e.g. he sells from his boat)?
+1. **Skins:** the prototype unlocks skins by score; the design doc now sells them for pearls. Plan: pearls, per the design doc.
+2. **Blitz race rules:** how long a race lasts, what "ahead" means (distance at the end, or never passed), what losing costs, and the bonus size.
+3. **Great Reef Race:** at what distance, and is it a separate mode or a milestone inside a normal run?
+4. **Revive ad vs warm-up and shields:** where does a revived Puff restart, with how much O₂, and does Bubble Shield stack with Rice Ball Shield?
+5. **Lucky Fortune and Lucky Shell:** Lucky Shell adds pearl spawns, Lucky Fortune doubles pearls collected; do both apply (they multiply)?
+6. **Soy Sauce Magnet:** pull radius, and does it pull buried pearls?
+7. **Chef's Specials before every run** could slow "Again"; show it only once the player can afford one?
+8. **Chef's Specials and the run start:** Specials are offered before a run; the chase plays after START. Does buying from the Chef right before he chases Puff need a joke to explain it (e.g. he sells from his boat)?

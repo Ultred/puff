@@ -1,38 +1,50 @@
 extends Node2D
-## The run: steps Puff and the bubbles on a fixed clock from the held thumbs, drains events, then draws.
+## The run: steps the RunState on a fixed clock from the held thumbs, drains its events into cues, then draws.
 
-var _model: PuffModel
-var _stream: BubbleStream
+var _world: RunState
 var _clock: RunClock
-var _floor_y: float
 var _puff_x: float
 var _last_centre: Vector2
 var _tile_width: float
 var _surface_y: float
+var _charge_full: float
+var _status_above: float
 
 @onready var _input: ThumbInput = $ThumbInput
-@onready var _puff: PuffPlaceholder = $Puff
+@onready var _puff: PuffRig = $Puff
 @onready var _bubbles: BubbleLayer = $Bubbles
+@onready var _seabed: SeabedLayer = $Seabed
+@onready var _hazards: ActorLayer = $Hazards
+@onready var _pickups: ActorLayer = $Pickups
+@onready var _ring: WarnRing = $WarnRing
 @onready var _layers: Array[Node] = [$FarReef, $NearReef]
 @onready var _events: RunEvents = $RunEvents
-@onready var _hud: PlaceholderHud = $Hud/Stats
-@onready var _over: RestartPrompt = $Hud/Over
+@onready var _hud: Hud = $Hud
+@onready var _over: TapPrompt = $Prompts/Over
+@onready var _paused: TapPrompt = $Prompts/Paused
 
 
 func _ready() -> void:
 	var data: TuningData = Tuning.data
 	_clock = RunClock.new(data)
-	_floor_y = data.num("field.floor_y")
 	_puff_x = data.num("field.puff_x")
 	_tile_width = data.num("field.width")
-	for layer: ReefLayer in _layers:
-		layer.floor_y = _floor_y
 	_surface_y = data.num("field.surface_y")
+	_charge_full = data.num("puff.mega.charge_full")
+	_status_above = data.num("cues.status_above_radius")
+	for layer: ReefLayer in _layers:
+		layer.floor_y = data.num("field.floor_y")
+	_hazards.setup(HazardViews.classes(), "placeholders.hazards")
+	_pickups.setup(PickupViews.classes(), "placeholders.pickups")
 	get_viewport().size_changed.connect(_fit_view)
 	_fit_view()
 	_events.setup(_puff)
-	_events.ended.connect(_over.show_end)
-	_over.restart.connect(_start)
+	_events.ended.connect(_end)
+	_events.status_popped.connect(_pop_status)
+	_hud.pause_pressed.connect(_pause)
+	_hud.low_o2_changed.connect(_ring.set_active)
+	_over.tapped.connect(_start)
+	_paused.tapped.connect(_resume)
 	_start()
 
 
@@ -40,9 +52,6 @@ func _ready() -> void:
 func _fit_view() -> void:
 	var visible_size: Vector2 = get_viewport().get_visible_rect().size
 	($Water as ColorRect).size = visible_size
-	var sea_floor := $SeaFloor as ColorRect
-	sea_floor.position.y = _floor_y
-	sea_floor.size = Vector2(visible_size.x, maxf(0.0, visible_size.y - _floor_y))
 	($Surface as Line2D).points = PackedVector2Array(
 		[Vector2(0, _surface_y), Vector2(visible_size.x, _surface_y)]
 	)
@@ -54,40 +63,77 @@ func _fit_view() -> void:
 func _start() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
-	_model = PuffModel.new(Tuning.data)
-	_stream = BubbleStream.new(Tuning.data, rng)
-	_stream.advance(_model.distance)
+	_world = RunState.new(Tuning.data, rng.randi())
 	_clock.reset()
-	_last_centre = _model.centre()
-	_puff.clear_cues()
+	_last_centre = _world.model.centre()
+	_puff.start(_world.model)
+	_hazards.clear()
+	_pickups.clear()
 	_over.hide()
 
 
 # The clock runs from _process (not _physics_process) so the step count and the draw blend come from one place.
 func _process(delta: float) -> void:
 	for _i: int in _clock.advance(delta):
-		if _model.is_over:
+		if _world.is_over():
 			break
-		_step()
-	_events.drain(_model.drain_events())
-	var blend: float = 1.0 if _model.is_over else _clock.blend()
-	_show(_last_centre.lerp(_model.centre(), blend), blend)
+		_last_centre = _world.model.centre()
+		_world.step(_input.swim, _input.puff, _clock.step_s)
+	_events.drain(_world.drain_events())
+	var blend: float = 1.0 if _world.is_over() else _clock.blend()
+	_show(_last_centre.lerp(_world.model.centre(), blend), blend, delta)
 
 
-func _step() -> void:
-	_last_centre = _model.centre()
-	_stream.mark_step()
-	_model.floor_y = _floor_y
-	_model.step(_input.swim, _input.puff, _clock.step_s)
-	_stream.advance(_model.distance)
-	_stream.remove(_model.gulp_bubbles(_stream.positions, _stream.radii, _clock.step_s))
+func _unhandled_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key != null and key.pressed and not key.echo and key.keycode == KEY_ESCAPE:
+		_pause()
 
 
-func _show(centre: Vector2, blend: float) -> void:
+func _show(centre: Vector2, blend: float, delta: float) -> void:
+	var model: PuffModel = _world.model
 	var scroll: float = centre.x - _puff_x
 	_puff.position = Vector2(_puff_x, centre.y)
-	_puff.show_puff(_model)
-	_bubbles.show_stream(_stream, scroll, blend)
+	_puff.show_puff(model, _input.swim, delta)
+	_bubbles.show_stream(_world.stream, scroll, blend)
+	_seabed.show_floor(_world.field.seabed, scroll)
+	_hazards.show_items(_world.field.hazards, scroll)
+	_pickups.show_items(_world.pickups.pickups, scroll)
 	for layer: ReefLayer in _layers:
 		layer.scroll_to(scroll)
-	_hud.show_puff(_model)
+	_ring.place(_puff.position, model.size.radius)
+	var mega: float = model.mega.share() if model.mega.is_active() else model.mega.charge / _charge_full
+	_hud.show_state({
+		"o2": model.oxygen.level / model.oxygen.capacity,
+		"mega": mega,
+		"flow": model.flow.level,
+		"fever": model.flow.is_fever(),
+		"score": _world.score.value(model.distance),
+		"distance": _world.score.metres(model.distance),
+		"pearls": _world.stats.count(RunStats.PEARLS),
+	})
+
+
+func _pop_status(key: String) -> void:
+	_hud.pop_status(key, _puff.position - Vector2(0.0, _world.model.size.radius * _status_above))
+
+
+func _end(cause: StringName) -> void:
+	var stats: RunStats = _world.stats
+	var summary: String = Tuning.data.text("strings.over.summary") % [
+		UiFormat.whole(_world.score.value(_world.model.distance)), UiFormat.whole(stats.distance_m),
+		stats.count(RunStats.PEARLS), stats.count(RunStats.BONKS), stats.count(RunStats.DODGES),
+		stats.count(RunStats.ESCAPES), stats.count(RunStats.MEGAS),
+	]
+	_over.open(Tuning.data.text("strings.over." + cause) + "\n" + summary)
+
+
+func _pause() -> void:
+	if _world.is_over() or get_tree().paused:
+		return
+	get_tree().paused = true
+	_paused.open(Tuning.data.text("strings.pause.line"))
+
+
+func _resume() -> void:
+	get_tree().paused = false

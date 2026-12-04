@@ -8,6 +8,8 @@ var position: Vector2
 var taken: bool = false
 ## Lost for good (a clam that shut on Puff, a pearl smashed with it); it can't be taken any more.
 var lost: bool = false
+## The generator pick it came with (a clam's pearl shares its clam's group); 0 when placed on its own.
+var link: int = 0
 
 var _points: float = 0.0
 var _award: float = 0.0

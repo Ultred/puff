@@ -21,7 +21,7 @@ func _init(tuning: TuningData) -> void:
 	seabed = Seabed.new(tuning)
 	width = tuning.num("field.width")
 	surface_y = tuning.num("field.surface_y")
-	drop_behind_px = tuning.num("hazards.drop_behind_px")
+	drop_behind_px = tuning.num("field.drop_behind_px")
 	max_threats = tuning.whole("generator.max_threats")
 	planned_ahead_px = tuning.num("generator.ahead_px")
 	# Watchers (the seabird) aren't placed: they live the whole run and pounce on what Puff does.
@@ -44,7 +44,7 @@ func step(dt: float, puff: PuffModel) -> void:
 			hazards.remove_at(i)
 
 
-## Hands over what happened since the last call (Hazard.WARNED, STRUCK, HIT, BEATEN).
+## Hands over what happened since the last call (Events.HAZARD_WARNED, STRUCK, HIT, BEATEN).
 func drain_events() -> Array[Dictionary]:
 	var out: Array[Dictionary] = _events.duplicate()
 	_events.clear()
@@ -57,7 +57,7 @@ func emit(name: StringName, hazard: Hazard, data: Dictionary = {}) -> void:
 	Events.add(_events, name, data)
 
 
-## True until this kind has struck once this run, so its first warning is longer.
+## True until a hazard of this kind has warned once this run, so its first warning is longer.
 func is_new(kind: StringName) -> bool:
 	return not _seen.has(kind)
 

@@ -24,14 +24,14 @@ func test_it_warns_before_it_can_hit() -> void:
 func test_a_small_puff_aimed_at_the_pearl_slips_through() -> void:
 	var events: Array[Dictionary] = _clam_run(0.0, MIDDLE, 56.0)
 	assert_eq(Kit.hits(events), 0)
-	assert_eq(Kit.count(events, Hazard.BEATEN, &"through"), 1)
+	assert_eq(Kit.count(events, Events.HAZARD_BEATEN, &"through"), 1)
 
 
 func test_a_big_puff_is_caught_and_the_pearl_is_lost() -> void:
 	var events: Array[Dictionary] = _clam_run(1.0, MIDDLE, 56.0)
 	assert_eq(Kit.hits(events), 1)
 	for event: Dictionary in events:
-		if event[Events.KEY_NAME] == Hazard.HIT:
+		if event[Events.KEY_NAME] == Events.HAZARD_HIT:
 			assert_true(event["lose_linked"])
 			assert_true(event[&"too_big"])
 
@@ -48,7 +48,7 @@ func test_mega_smashes_it() -> void:
 	Kit.place(field, &"clam", puff, 1100.0, {"cy": MIDDLE})
 	var events: Array[Dictionary] = Kit.glide(puff, field, 5.0, 600.0)
 	assert_eq(Kit.hits(events), 0)
-	assert_eq(Kit.count(events, Hazard.BEATEN, &"smash"), 1)
+	assert_eq(Kit.count(events, Events.HAZARD_BEATEN, &"smash"), 1)
 
 
 func test_an_early_clam_leaves_more_room_than_a_later_one() -> void:

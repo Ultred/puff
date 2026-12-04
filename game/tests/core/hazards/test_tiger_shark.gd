@@ -22,14 +22,14 @@ func test_puffing_does_not_scare_it() -> void:
 	var made: Array = _set_up()
 	var events: Array[Dictionary] = Kit.play(made[1], made[0], 12.0, 250.0, Kit.Mode.HOLD)
 	assert_eq(Kit.hits(events), 1)
-	assert_eq(Kit.count(events, Hazard.BEATEN), 0)
+	assert_eq(Kit.count(events, Events.HAZARD_BEATEN), 0)
 
 
 func test_boosting_gets_away() -> void:
 	var made: Array = _set_up()
 	var events: Array[Dictionary] = Kit.play(made[1], made[0], 12.0, 250.0, Kit.Mode.RHYTHM)
 	assert_eq(Kit.hits(events), 0)
-	assert_eq(Kit.count(events, Hazard.BEATEN, &"escape"), 1)
+	assert_eq(Kit.count(events, Events.HAZARD_BEATEN, &"escape"), 1)
 
 
 func test_it_gives_up_after_nine_and_a_half_seconds() -> void:
@@ -41,9 +41,9 @@ func test_it_gives_up_after_nine_and_a_half_seconds() -> void:
 	Kit.glide(puff, field, 0.5, pace)
 	assert_ne(tiger.phase, Hazard.Phase.WAIT, "the tiger came out")
 	var before: Array[Dictionary] = Kit.glide(puff, field, Kit.num("hazards.kinds.tiger.give_up_s") - 0.6, pace)
-	assert_eq(Kit.count(before, Hazard.BEATEN, &"escape"), 0, "still chasing just before 9.5 s")
+	assert_eq(Kit.count(before, Events.HAZARD_BEATEN, &"escape"), 0, "still chasing just before 9.5 s")
 	var after: Array[Dictionary] = Kit.glide(puff, field, 0.3, pace)
-	assert_eq(Kit.count(after, Hazard.BEATEN, &"escape"), 1)
+	assert_eq(Kit.count(after, Events.HAZARD_BEATEN, &"escape"), 1)
 	assert_eq(Kit.hits(before) + Kit.hits(after), 0)
 
 
@@ -53,4 +53,17 @@ func test_mega_bonks_it() -> void:
 	puff.start_mega()
 	var events: Array[Dictionary] = Kit.play(puff, made[0], 6.0, 250.0, Kit.Mode.HOLD)
 	assert_eq(Kit.hits(events), 0)
-	assert_eq(Kit.count(events, Hazard.BEATEN, &"bonk"), 1)
+	assert_eq(Kit.count(events, Events.HAZARD_BEATEN, &"bonk"), 1)
+
+
+func test_it_waits_for_room_under_the_encounter_cap() -> void:
+	var field: HazardField = Kit.field()
+	var puff: PuffModel = Kit.puff(250.0)
+	Kit.crowd(field, puff, 700.0)
+	var tiger: Hazard = Kit.place(field, &"tiger", puff, 600.0)
+	Kit.glide(puff, field, 1.0, 100.0)
+	assert_eq(field.threats(), Kit.tuning().whole("generator.max_threats"))
+	assert_eq(tiger.phase, Hazard.Phase.WAIT, "three encounters are already out")
+	var events: Array[Dictionary] = Kit.glide(puff, field, 3.0, 300.0)
+	assert_eq(Kit.count(events, Events.HAZARD_WARNED), 1, "once they pass, the tiger comes")
+	assert_ne(tiger.phase, Hazard.Phase.WAIT)

@@ -26,7 +26,7 @@ func test_both_warn_before_they_can_hit() -> void:
 func test_a_small_puff_slips_through_a_full_net_and_a_big_one_is_caught() -> void:
 	var small: Array[Dictionary] = _cross(&"net", {"variant": "full"}, 0.0, 250.0)
 	assert_eq(Kit.hits(small), 0)
-	assert_eq(Kit.count(small, Hazard.BEATEN, &"slip"), 1)
+	assert_eq(Kit.count(small, Events.HAZARD_BEATEN, &"slip"), 1)
 	assert_eq(Kit.hits(_cross(&"net", {"variant": "full"}, 0.5, 250.0)), 1)
 
 
@@ -44,4 +44,4 @@ func test_mega_smashes_through() -> void:
 	for kind: StringName in [&"net", &"jelly"]:
 		var events: Array[Dictionary] = _cross(kind, {"variant": "full", "y": 250.0}, 1.0, 250.0, true)
 		assert_eq(Kit.hits(events), 0)
-		assert_eq(Kit.count(events, Hazard.BEATEN, &"smash"), 1)
+		assert_eq(Kit.count(events, Events.HAZARD_BEATEN, &"smash"), 1)

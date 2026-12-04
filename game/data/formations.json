@@ -1,6 +1,5 @@
 {
   "band": { "top_px": 90, "bottom_px": 405 },
-  "first": "line",
   "shapes": {
     "line": { "shape": "path", "weight": 6, "count": [5, 7], "spacing_px": [28, 36], "scale": [1, 1] },
     "slope_up": { "shape": "path", "weight": 6, "count": [5, 7], "spacing_px": [28, 36], "scale": [0.8, 1.2], "rise_px": 90 },

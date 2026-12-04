@@ -40,7 +40,7 @@ func test_a_big_puff_is_dropped_and_pushed_down() -> void:
 	var puff: PuffModel = Kit.puff(SURFACE_Y)
 	var events: Array[Dictionary] = Kit.play(puff, field, 7.0, SURFACE_Y, Kit.Mode.HOLD)
 	assert_eq(Kit.hits(events), 0)
-	assert_gte(Kit.count(events, Hazard.BEATEN, &"dropped"), 1)
+	assert_gte(Kit.count(events, Events.HAZARD_BEATEN, &"dropped"), 1)
 	for event: Dictionary in events:
 		if event.get(Hazard.KEY_OUTCOME) == &"dropped":
 			assert_eq(float(event["push_vy"]), Kit.num("hazards.kinds.seabird.outcomes.dropped.push_vy"))
@@ -57,4 +57,15 @@ func test_staying_deep_never_calls_it() -> void:
 	var field: HazardField = Kit.field()
 	var puff: PuffModel = Kit.puff(300.0)
 	var events: Array[Dictionary] = Kit.play(puff, field, 12.0, 300.0, Kit.Mode.SMALL)
-	assert_eq(Kit.count(events, Hazard.WARNED), 0)
+	assert_eq(Kit.count(events, Events.HAZARD_WARNED), 0)
+
+
+func test_it_waits_for_room_under_the_encounter_cap() -> void:
+	var field: HazardField = Kit.field()
+	var puff: PuffModel = Kit.puff(SURFACE_Y)
+	var bird: Hazard = _bird(field)
+	Kit.crowd(field, puff, 700.0)
+	Kit.glide(puff, field, 4.0, 100.0)
+	assert_eq(bird.phase, Hazard.Phase.WAIT, "Puff sat at the top, but three encounters are already out")
+	var events: Array[Dictionary] = Kit.glide(puff, field, 3.0, 300.0)
+	assert_eq(Kit.count(events, Events.HAZARD_WARNED), 1, "once they pass, the bird comes")

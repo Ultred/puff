@@ -88,7 +88,7 @@ static func count(events: Array[Dictionary], name: StringName, outcome: StringNa
 
 
 static func hits(events: Array[Dictionary]) -> int:
-	return count(events, Hazard.HIT)
+	return count(events, Events.HAZARD_HIT)
 
 
 ## Seconds from a hazard's warning to the first step it could hit, while gliding at `speed`; -1 if it never could.
@@ -103,3 +103,9 @@ static func warning_lead(for_puff: PuffModel, on: HazardField, hazard: Hazard, s
 	if seen["armed"] < 0.0 or seen["warned"] < 0.0:
 		return -1.0
 	return seen["armed"] - seen["warned"]
+
+
+## Fills the encounter cap with jellyfish `ahead` px in front of Puff, each its own pick, so all are warning at once.
+static func crowd(on: HazardField, for_puff: PuffModel, ahead: float) -> void:
+	for i: int in tuning().whole("generator.max_threats"):
+		place(on, &"jelly", for_puff, ahead + i * 20.0, {"y": 120.0 + i * 60.0}, 100 + i)

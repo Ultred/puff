@@ -4,15 +4,6 @@ extends RefCounted
 
 enum Phase { WAIT, WARN, ACTIVE, DONE, GONE }
 
-## Its warning started (marker, shadow, reach zone, creak); `first` is true the first time this kind warns in a run.
-const WARNED := &"hazard_warned"
-## It struck (lunge, dive, snap shut, growl): sound and shake only.
-const STRUCK := &"hazard_struck"
-## It reached Puff: the run calls PuffModel.hit(), and if `lose_linked`, loses the pickups placed with it.
-const HIT := &"hazard_hit"
-## Puff beat it: `points` (Score.add), `award` (Score.award), `stats`, and kind extras (`push_vy`, `lose_linked`).
-const BEATEN := &"hazard_beaten"
-
 const KEY_HAZARD := &"hazard"
 const KEY_OUTCOME := &"outcome"
 const KEY_LINK := &"link"
@@ -29,6 +20,7 @@ var group: int = 0
 var threat: bool = true
 
 var _tuning: TuningData
+var _first_warning: bool = false
 var _path: String
 
 
@@ -84,28 +76,31 @@ func _warn(field: HazardField) -> void:
 	if phase != Phase.WAIT:
 		return
 	phase = Phase.WARN
-	field.emit(WARNED, self, {KEY_FIRST: field.is_new(kind)})
+	_first_warning = field.is_new(kind)
+	field.mark_seen(kind)
+	field.emit(Events.HAZARD_WARNED, self, {KEY_FIRST: _first_warning})
 
 
-## The warning time for this kind: longer the first time it strikes in a run.
+## The warning time for this kind: longer for the first of its kind to warn in a run.
 func _warn_s(field: HazardField) -> float:
-	return num("first_warn_s") if field.is_new(kind) else num("warn_s")
+	var first: bool = field.is_new(kind) if phase == Phase.WAIT else _first_warning
+	return num("first_warn_s") if first else num("warn_s")
 
 
 func _strike(field: HazardField) -> void:
-	field.emit(STRUCK, self)
+	field.emit(Events.HAZARD_STRUCK, self)
 
 
 func _hit(field: HazardField, extra: Dictionary = {}) -> void:
 	var data: Dictionary = _outcome(&"hit")
 	data.merge(extra, true)
-	field.emit(HIT, self, data)
+	field.emit(Events.HAZARD_HIT, self, data)
 
 
 func _beat(field: HazardField, outcome: StringName) -> void:
 	var data: Dictionary = _outcome(outcome)
 	data[KEY_OUTCOME] = outcome
-	field.emit(BEATEN, self, data)
+	field.emit(Events.HAZARD_BEATEN, self, data)
 
 
 func _outcome(outcome: StringName) -> Dictionary:

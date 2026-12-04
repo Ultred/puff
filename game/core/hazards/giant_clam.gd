@@ -27,7 +27,6 @@ func step(dt: float, puff: PuffModel, field: HazardField) -> void:
 		closing = true
 		_t = 0.0
 		_warn(field)
-		field.mark_seen(kind)
 	if closing:
 		_t += dt
 		gap = maxf(min_gap, num("open_gap") * (1.0 - _t / num("close_s")))

@@ -1,5 +1,4 @@
 {
-  "drop_behind_px": 300,
   "kinds": {
     "shark": {
       "threat": true,
@@ -72,7 +71,6 @@
     },
     "tiger": {
       "threat": true,
-      "solo": true,
       "lead_px": 830,
       "tail_px": 0,
       "trigger_px": 100,

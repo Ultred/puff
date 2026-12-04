@@ -68,7 +68,16 @@ func test_puff_takes_the_pearls_it_swims_through_and_passed_ones_are_dropped() -
 	field.spawn({"kind": "pearl", "x": puff.centre().x, "y": puff.centre().y})
 	field.spawn({"kind": "pearl", "x": puff.centre().x, "y": puff.centre().y + 200.0})
 	assert_eq(field.step(puff, score, stats).size(), 1)
-	puff.distance += Kit.num("pickups.drop_behind_px") + puff.centre().x + 10.0
+	puff.distance += Kit.num("field.drop_behind_px") + puff.centre().x + 10.0
 	field.step(puff, score, stats)
 	assert_eq(field.pickups.size(), 0)
 	assert_eq(stats.count(RunStats.PEARLS), 1)
+
+
+func test_a_linked_loss_takes_only_the_pickups_of_that_pick() -> void:
+	var field: PickupField = _field(1)
+	var pearl: Pickup = field.spawn({"kind": "clam_pearl", "x": 900.0, "y": 250.0, "link": 7})[0]
+	var other: Pickup = field.spawn({"kind": "clam_pearl", "x": 1500.0, "y": 250.0, "link": 8})[0]
+	field.lose_linked(7)
+	assert_true(pearl.lost)
+	assert_false(other.lost)

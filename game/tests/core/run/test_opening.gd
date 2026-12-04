@@ -31,6 +31,9 @@ func test_the_opening_bubbles_and_pearls_use_its_shapes() -> void:
 	assert_eq(first_bubbles["kind"], "bubble")
 	assert_eq(first_bubbles["formation"], "line")
 	assert_eq(first_bubbles["x"], Kit.num("generator.first_x"))
-	assert_eq(first_bubbles["y"], Kit.num("bubbles.first_y"), "the first set waits at mid-height")
+	var first_y: float = Kit.tuning().table("generator.patterns.bubbles")["place"][0]["args"]["y"]["early"]
+	assert_eq(first_bubbles["y"], first_y)
+	var middle: float = (Kit.num("field.surface_y") + Kit.num("field.floor_y")) * 0.5
+	assert_almost_eq(first_bubbles["y"], middle, 20.0, "the first set waits at mid-height")
 	assert_eq(first_pearls["kind"], "pearl")
 	assert_eq(first_pearls["formation"], "line")

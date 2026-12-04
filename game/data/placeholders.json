@@ -1,0 +1,24 @@
+{
+  "about": "Temporary shapes for hazards and pickups until their ChatGPT cut-outs land; colours are ui/theme token names. Delete each entry with its view.",
+  "marker": { "edge_px": 26, "size_px": 18, "color": "warn", "ink": "sticker", "pulse_per_s": 6 },
+  "outline_px": 2,
+  "ink": "ink",
+  "hazards": {
+    "shark": { "color": "track", "body_rx": 34, "body_ry": 15, "fin_px": 16 },
+    "moray": { "color": "kelp", "zone": "warn", "zone_alpha": 0.32, "zone_pad_px": 22, "body_px": 14, "head_px": 11, "hole_rx": 18, "hole_ry": 6 },
+    "seabird": { "color": "cream", "beak": "yellow", "shadow": "shadow", "shadow_rx": 34, "shadow_ry": 7, "body_px": 20 },
+    "tiger": { "color": "plank", "stripe": "dark_wood", "body_rx": 44, "body_ry": 19, "stripes": 4 },
+    "clam": { "color": "pearl_shade", "line": "gold", "shell_rx": 50, "shell_px": 34, "dash_px": 10, "line_px": 150 },
+    "net": { "color": "rope", "half_width_px": 16, "mesh_px": 14 },
+    "jelly": { "color": "water_shine", "bell_px": 22, "tentacles": 4 }
+  },
+  "pickups": {
+    "pearl": { "color": "pearl", "rim": "pearl_shade", "radius_px": 7 },
+    "clam_pearl": { "color": "pearl", "rim": "gold", "radius_px": 10 },
+    "buried_pearl": { "color": "gold", "glints": 3, "glint_px": 6, "spread_px": 16 },
+    "o2_tank": { "color": "water_deep", "rim": "sticker", "half_w_px": 9, "half_h_px": 15 },
+    "shield": { "color": "water_shine", "radius_px": 15, "ring_px": 3 },
+    "mega": { "color": "yellow", "radius_px": 16, "points": 5 }
+  },
+  "lost_alpha": 0.3
+}

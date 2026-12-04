@@ -29,7 +29,7 @@ func test_the_first_warning_is_longer_than_the_next() -> void:
 func test_half_a_puff_bonks_it() -> void:
 	var events: Array[Dictionary] = _glide_past(0.4, 380.0)
 	assert_eq(Kit.hits(events), 0)
-	assert_eq(Kit.count(events, Hazard.BEATEN, &"bonk"), 1)
+	assert_eq(Kit.count(events, Events.HAZARD_BEATEN, &"bonk"), 1)
 
 
 func test_a_small_puff_in_its_reach_is_bitten() -> void:
@@ -40,10 +40,10 @@ func test_a_small_puff_in_its_reach_is_bitten() -> void:
 func test_swimming_above_its_reach_dodges_it() -> void:
 	var events: Array[Dictionary] = _glide_past(0.0, 200.0)
 	assert_eq(Kit.hits(events), 0)
-	assert_eq(Kit.count(events, Hazard.BEATEN, &"dodged"), 1)
+	assert_eq(Kit.count(events, Events.HAZARD_BEATEN, &"dodged"), 1)
 
 
 func test_boosting_past_outruns_it() -> void:
 	var events: Array[Dictionary] = _glide_past(0.0, 380.0, 950.0)
 	assert_eq(Kit.hits(events), 0)
-	assert_eq(Kit.count(events, Hazard.BEATEN, &"outran"), 1)
+	assert_eq(Kit.count(events, Events.HAZARD_BEATEN, &"outran"), 1)
