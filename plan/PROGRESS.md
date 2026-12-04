@@ -1,6 +1,7 @@
 # Progress
 
 ## While you slept (2026-12-04, night)
+- 2026-12-05: limit reset; the five interrupted agents were resumed where they stopped (art/fx wiring, bend + idle + faces in the rig, depth test, sprite cuts + mark removal, face overlays with blinks/mouths). A researcher is vetting the 20 open-source game-AI tools the developer pasted (docs/research/open-source-tools.md); anything that installs code or an MCP waits for the developer's yes.
 - Usage limit reached mid-session. Agents still running at that point (their work is uncommitted until checked): re-cut Puff poses without painted marks + sprite frames/previews (art/sprites/), face overlays with blinks and mouth layers (art/faces/), idle bend + sprite/face playback in the rig (game/scenes/fx/bend/, game/scenes/actors/puff/), real hazard/pickup/VFX art in the run, the depth test scene (game/tools/depth_test.tscn).
 - Next session: run `python check.py`, commit each finished piece separately, QA it, then relaunch the game and open the previews (art/sprites/preview_*.gif, art/faces/preview.gif, build/depth/).
 - Waiting on you: small-Puff sizing by area (drawn ~25% smaller than his hitbox?), whether "identical at rest" is fine while Puff bends, jellyfish small-squeeze rule, Chef's Specials vs the Chef chase.
