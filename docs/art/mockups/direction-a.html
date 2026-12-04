@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Puff direction A: Painted Planks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mockup-kit.css">
+<style>
+:root{--page-bg:#F3E3C6;--page-ink:#3A2320;--page-disp:'Titan One',system-ui;--page-body:'Fredoka',system-ui}
+.D{font-family:'Titan One',system-ui}
+.B{font-family:'Fredoka',system-ui;font-weight:700}
+.M{font-family:'Fredoka',system-ui;font-weight:600}
+.o{paint-order:stroke;stroke:#3A2320;stroke-linejoin:round}
+</style></head><body>
+<div class="page">
+  <section class="top">
+    <div>
+      <a class="back" href="index.html">← All three directions</a>
+      <h1>A · Painted Planks</h1>
+      <p class="sub">The dock outside the sushi bar, built from chunky hand-painted wood.</p>
+      <p>Puff's world is the seaside: the sushi bar's deck, the jetty, the bait shack, the reef under them. Every panel is a thick plank with painted letters, nail heads, rope and the odd splinter, and the cast is drawn chunky with soft dark outlines, painted shading and goofy faces. Buttons are things you could pick up: a life ring to play, hanging tags for menus, a wooden float for pause. The jokes live in the props (the specials board, the bill, the crab's hand-lettered price tags), not in the HUD.</p>
+      <p>In a run the wood shrinks to three slim boards on the sky strip above the waterline, so the reef stays clear and both thumbs stay free.</p>
+      <label class="toggle"><input id="zt" type="checkbox" checked> Show thumb zones on the HUD</label>
+    </div>
+    <div class="spec">
+      <div><h2>Palette</h2><div class="sw">
+        <div><i style="background:#3A2320"></i><b>#3A2320</b>outline ink</div>
+        <div><i style="background:#B8763E"></i><b>#B8763E</b>plank</div>
+        <div><i style="background:#7A4A24"></i><b>#7A4A24</b>dark wood</div>
+        <div><i style="background:#FFF4DC"></i><b>#FFF4DC</b>paint cream</div>
+        <div><i style="background:#D9482B"></i><b>#D9482B</b>sign red</div>
+        <div><i style="background:#FFC93C"></i><b>#FFC93C</b>Puff yellow</div>
+        <div><i style="background:#3A9BD9"></i><b>#3A9BD9</b>O₂ water</div>
+        <div><i style="background:#F2B630"></i><b>#F2B630</b>Mega gold</div>
+        <div><i style="background:#6E9B3A"></i><b>#6E9B3A</b>kelp</div>
+        <div><i style="background:#1F4F86"></i><b>#1F4F86</b>deep water</div>
+      </div></div>
+      <div><h2>Type</h2><div class="type"><span class="d">Titan One</span><span class="b">Fredoka 500–700 for labels and numbers. Both SIL Open Font Licence.</span></div></div>
+      <div><h2>Rules</h2><ul class="rules">
+        <li><b>Shape:</b> planks with rounded, slightly wonky corners; 3–4px soft-brown outlines; nail heads; rope ties; the paint is chipped at the edges.</li>
+        <li><b>Motion:</b> signs swing in on their ropes (overshoot, settle in 300 ms); buttons press down 4px like wood on wood; nothing floats or glows.</li>
+        <li><b>HUD:</b> only on the sky strip (top 44px). O₂ + Mega top-left above Puff; FLOW centre; score, distance, pearls top-right; pause a 44px float inside the right safe area. Status words pop as little signs over Puff, then drop away.</li>
+        <li><b>Low O₂:</b> the O₂ tube flashes red and Puff gets a faint red ring; no full-screen tint.</li>
+      </ul></div>
+    </div>
+  </section>
+  <div class="shots">
+    <figure class="shot" data-id="home"><figcaption>Home <span>· the life ring plays; tags open the rest</span></figcaption><div class="phone" id="home"></div></figure>
+    <figure class="shot" data-id="hud"><figcaption>In a run <span>· HUD on the sky strip, thumbs free</span></figcaption><div class="phone" id="hud"></div></figure>
+    <figure class="shot" data-id="over"><figcaption>Game over <span>· the bill, Blitz gloats</span></figcaption><div class="phone" id="over"></div></figure>
+    <figure class="shot" data-id="shack"><figcaption>Crab Shack <span>· upgrades on price tags</span></figcaption><div class="phone" id="shack"></div></figure>
+  </div>
+</div>
+<script src="mockup-kit.js"></script>
+<script>
+const W = 844, H = 390, INK = K.INK;
+const T = (x, y, s, cls, a = '') => `<text x="${x}" y="${y}" class="${cls}" ${a}>${s}</text>`;
+const nail = (x, y) => `<circle cx="${x}" cy="${y}" r="3" fill="#5A3A22" stroke="${INK}" stroke-width="1.5"/><circle cx="${x - 1}" cy="${y - 1}" r="1" fill="#E8C9A0"/>`;
+function plank(x, y, w, h, o = {}) {
+  const fill = o.fill || '#B8763E', id = o.id || '';
+  let s = `<g ${o.rot ? `transform="rotate(${o.rot} ${x + w / 2} ${y + h / 2})"` : ''} filter="url(#drop${id})">`;
+  s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.rx ?? 8}" fill="${fill}" stroke="${INK}" stroke-width="${o.sw || 3.5}"/>`;
+  if (o.grain !== false) for (let i = 1; i < 4; i++) {
+    const yy = y + (h * i) / 4 + (i % 2 ? 2 : -2);
+    s += `<path d="M${x + 10},${yy} q${w * .3},${i % 2 ? -4 : 4} ${w * .55},0 t${w * .3},0" fill="none" stroke="#5A3A22" stroke-width="1.4" opacity=".28"/>`;
+  }
+  s += `<path d="M${x + 6},${y + 4} h${w - 12}" stroke="#fff" stroke-width="2.5" opacity=".25" stroke-linecap="round"/>`;
+  if (o.nails !== false) s += nail(x + 10, y + 10) + nail(x + w - 10, y + 10) + (h > 50 ? nail(x + 10, y + h - 10) + nail(x + w - 10, y + h - 10) : '');
+  return s + '</g>';
+}
+const rope = (x1, y1, x2, y2) => `<path d="M${x1},${y1} L${x2},${y2}" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M${x1},${y1} L${x2},${y2}" stroke="#D8B676" stroke-width="3.5" stroke-dasharray="4 3" stroke-linecap="round"/>`;
+function speech(x, y, w, h, tx, ty, lines, size = 17) {
+  let s = `<g filter="url(#drop)"><path d="M${x + 16},${y} h${w - 32} q16,0 16,16 v${h - 32} q0,16 -16,16 H${(tx > x + w / 2 ? x + w * .62 : x + w * .38) + 12} L${tx},${ty} L${(tx > x + w / 2 ? x + w * .62 : x + w * .38) - 8},${y + h} H${x + 16} q-16,0 -16,-16 v${-(h - 32)} q0,-16 16,-16Z" fill="#FFFDF5" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/></g>`;
+  lines.forEach((l, i) => s += T(x + w / 2, y + 28 + i * (size + 4), l, 'B', `font-size="${size}" fill="${INK}" text-anchor="middle"`));
+  return s;
+}
+function reef(id = '', dim = 0) {
+  let s = `<linearGradient id="sea${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#56B4E2"/><stop offset=".55" stop-color="#2E7DB6"/><stop offset="1" stop-color="#1F4F86"/></linearGradient>
+  <linearGradient id="sky${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE7B0"/><stop offset="1" stop-color="#FFD28C"/></linearGradient>`;
+  s = `<defs>${s}</defs><rect width="${W}" height="${H}" fill="url(#sea${id})"/><rect width="${W}" height="46" fill="url(#sky${id})"/>`;
+  for (const [x, w] of [[120, 70], [330, 50], [540, 90], [720, 60]]) s += `<path d="M${x},46 l${w},0 l${w * 1.6},${H} l${-w * 1.2},0Z" fill="#fff" opacity=".07"/>`;
+  s += `<path d="M0,44 q22,-7 44,0 t44,0 t44,0 t44,0 t44,0 t44,0 t44,0 t44,0 t44,0 t44,0 t44,0 t44,0 t44,0 t44,0 t44,0 t44,0 t44,0 t44,0 t44,0 t44,0 v6 H0Z" fill="#BFE9FA" stroke="${INK}" stroke-width="3"/>`;
+  s += `<g opacity=".55">` + K.rock(470, 336, 200, 70, '#3E6E9E', { ink: '#2A4C74' }) + K.rock(40, 336, 160, 56, '#3E6E9E', { ink: '#2A4C74' }) + K.rock(700, 336, 180, 80, '#3E6E9E', { ink: '#2A4C74' }) + `</g>`;
+  s += `<path d="M0,346 q60,-18 140,-8 t160,4 t170,-10 t180,6 t200,-4 V${H} H0Z" fill="#E9C98A" stroke="${INK}" stroke-width="3.5"/>`;
+  for (let i = 0; i < 40; i++) s += `<circle cx="${(i * 97) % W}" cy="${360 + (i * 37) % 28}" r="${1.5 + (i % 3)}" fill="#C9A060" opacity=".8"/>`;
+  s += K.rock(300, 358, 120, 46, '#8A7A92') + K.coral(330, 352, .8, '#F26B5B') + K.kelp(60, 370, 120, '#6E9B3A') + K.kelp(86, 372, 84, '#7FAE45', { w: 10 });
+  s += K.coral(470, 356, .9, '#F59A3C') + K.kelp(780, 372, 140, '#6E9B3A') + K.coral(560, 360, .6, '#E46AA0');
+  if (dim) s += `<rect width="${W}" height="${H}" fill="#14223A" opacity="${dim}"/>`;
+  return s;
+}
+
+// HOME
+(function () {
+  let s = `<defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC98A"/><stop offset="1" stop-color="#FFE6B8"/></linearGradient></defs>`;
+  s += `<rect width="${W}" height="${H}" fill="url(#dusk)"/>`;
+  s += `<circle cx="300" cy="190" r="54" fill="#FFF2C4" opacity=".9"/>`;
+  s += `<rect y="196" width="${W}" height="100" fill="#3A8CC4"/><path d="M0,196 q30,-6 60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 v4 H0Z" fill="#9AD8F2" stroke="${INK}" stroke-width="3"/>`;
+  for (const [x, y] of [[80, 230], [210, 250], [360, 226], [140, 270], [300, 278]]) s += `<path d="M${x},${y} q10,-6 20,0 q10,6 20,0" fill="none" stroke="#CDEFFC" stroke-width="3" stroke-linecap="round"/>`;
+  // dock
+  s += `<path d="M0,292 L${W},292 L${W},${H} L0,${H}Z" fill="#9A6236" stroke="${INK}" stroke-width="3.5"/>`;
+  for (let i = 0; i < 10; i++) s += `<path d="M${i * 92 - 10},292 l${-30 + i * 2},98" stroke="${INK}" stroke-width="3" opacity=".55"/>`;
+  for (let i = 0; i < 12; i++) s += nail(20 + i * 74, 302);
+  // sushi stand on the right
+  s += `<path d="M520,60 L844,60 L844,300 L520,300Z" fill="#7A4A24" stroke="${INK}" stroke-width="3.5"/>`;
+  for (let i = 0; i < 7; i++) s += `<path d="M${540 + i * 46},60 v240" stroke="${INK}" stroke-width="2.5" opacity=".45"/>`;
+  s += `<path d="M500,40 L844,40 L844,74 L500,74Z" fill="#D9482B" stroke="${INK}" stroke-width="3.5"/>`;
+  for (let i = 0; i < 8; i++) s += `<path d="M${500 + i * 44},74 q22,22 44,0" fill="${i % 2 ? '#FFF4DC' : '#D9482B'}" stroke="${INK}" stroke-width="3"/>`;
+  s += K.chef(772, 176, .86, { knife: true });
+  s += plank(520, 224, 324, 34, { fill: '#C98A4E', nails: false, rx: 4 });
+  // fishbowl with Puff on the counter
+  s += `<ellipse cx="640" cy="216" rx="54" ry="10" fill="#000" opacity=".18"/>`;
+  s += `<path d="M600,150 q-26,34 -4,62 q44,14 88,0 q22,-28 -4,-62Z" fill="#BFE9FA" opacity=".55" stroke="${INK}" stroke-width="3.5"/>`;
+  s += K.puff(640, 186, 22, { a: .15, eye: 'grin' });
+  s += `<path d="M600,150 h80" stroke="${INK}" stroke-width="3.5"/><path d="M606,160 q-10,20 -2,40" stroke="#fff" stroke-width="4" fill="none" opacity=".7" stroke-linecap="round"/>`;
+  // specials board hanging
+  s += rope(560, 74, 570, 92) + rope(690, 74, 680, 92);
+  s += plank(536, 90, 180, 62, { fill: '#2F3A33', rx: 6, grain: false });
+  s += T(626, 113, "TODAY'S SPECIAL", 'B', `font-size="13" fill="#F4F1E8" text-anchor="middle" letter-spacing="1"`);
+  s += T(626, 140, 'PUFFERFISH', 'D', `font-size="22" fill="#FFC93C" text-anchor="middle"`);
+  s += `<path d="M560,146 q66,-8 132,0" stroke="#F4F1E8" stroke-width="2" fill="none" opacity=".6"/>`;
+  // title sign
+  s += rope(110, 0, 120, 26) + rope(330, 0, 320, 26);
+  s += `<g transform="rotate(-3 220 82)">` + plank(60, 22, 320, 118, { fill: '#C27F45', rx: 14 });
+  s += T(220, 104, 'PUFF', 'D o', `font-size="78" fill="#FFC93C" stroke-width="10" text-anchor="middle" letter-spacing="3"`);
+  s += plank(130, 110, 180, 32, { fill: '#D9482B', nails: false, rx: 16 });
+  s += T(220, 133, 'REEF RUSH', 'D', `font-size="18" fill="#FFF4DC" text-anchor="middle" letter-spacing="2"`) + `</g>`;
+  // stats
+  const stats = [['BEST', '2,481'], ['FARTHEST', '1,204 m'], ['PEARLS', '412']];
+  stats.forEach(([k, v], i) => {
+    const x = 56 + i * 112;
+    s += plank(x, 158, 104, 46, { fill: '#E2B27A', nails: false, rx: 10 });
+    s += T(x + 52, 176, k, 'B', `font-size="11" fill="#7A4A24" text-anchor="middle" letter-spacing="1"`);
+    s += T(x + 52, 197, v, 'D', `font-size="19" fill="${INK}" text-anchor="middle"`);
+  });
+  // menu tags on a rope
+  s += `<path d="M30,318 q190,26 380,0" fill="none" stroke="${INK}" stroke-width="6"/><path d="M30,318 q190,26 380,0" fill="none" stroke="#D8B676" stroke-width="3.5" stroke-dasharray="4 3"/>`;
+  const tags = [['How to play', -4], ['Settings', 3], ['Records', -2], ['Crab Shack', 4]];
+  tags.forEach(([t, r], i) => {
+    const x = 40 + i * 94, y = 324 + (i === 1 || i === 2 ? 6 : 2);
+    s += `<g transform="rotate(${r} ${x + 42} ${y})"><path d="M${x + 42},${y - 8} v10" stroke="${INK}" stroke-width="3"/>`;
+    s += plank(x, y, 90, 48, { fill: i === 3 ? '#D9482B' : '#E2B27A', nails: false, rx: 10 });
+    s += `<circle cx="${x + 45}" cy="${y + 8}" r="3.5" fill="#5A3A22" stroke="${INK}" stroke-width="1.5"/>`;
+    s += T(x + 45, y + 35, t, 'B', `font-size="14" fill="${i === 3 ? '#FFF4DC' : INK}" text-anchor="middle"`) + '</g>';
+  });
+    // life ring = Play
+  const cx = 452, cy = 250, R = 74;
+  s += `<g filter="url(#drop)"><circle cx="${cx}" cy="${cy}" r="${R}" fill="#FFF4DC" stroke="${INK}" stroke-width="4"/>`;
+  for (let i = 0; i < 4; i++) {
+    const a0 = (i * Math.PI) / 2 + .35, a1 = a0 + .78;
+    const p = (r, a) => `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+    s += `<path d="M${p(R - 2, a0)} A${R - 2} ${R - 2} 0 0 1 ${p(R - 2, a1)} L${p(40, a1)} A40 40 0 0 0 ${p(40, a0)}Z" fill="#D9482B"/>`;
+  }
+  s += `<circle cx="${cx}" cy="${cy}" r="40" fill="#2E7DB6" stroke="${INK}" stroke-width="4"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${INK}" stroke-width="4"/></g>`;
+  s += `<path d="M${cx - 60},${cy - 46} q-10,20 -4,40" stroke="#fff" stroke-width="5" fill="none" opacity=".55" stroke-linecap="round"/>`;
+  s += T(cx, cy + 12, 'PLAY', 'D o', `font-size="32" fill="#FFF4DC" stroke-width="7" text-anchor="middle"`);
+  document.getElementById('home').innerHTML = K.frame(W, H, s, '');
+})();
+
+// HUD
+(function () {
+  let s = reef('h');
+  // pearls trail and bubbles
+  for (let i = 0; i < 6; i++) s += K.pearl(340 + i * 34, 150 + Math.sin(i * .9) * 18, 7);
+  for (const [x, y, r] of [[300, 250, 9], [318, 272, 6], [520, 260, 11], [540, 236, 7], [700, 120, 10]]) s += K.bubble(x, y, r);
+  s += K.jelly(640, 214, .9);
+  // moray warning from a rock on the right
+  s += `<path d="M720,300 L600,280 L600,320Z" fill="#FF5A4A" opacity=".22"/><path d="M720,300 L600,280 L600,320Z" fill="none" stroke="#FF5A4A" stroke-width="2.5" stroke-dasharray="6 5"/>`;
+  s += K.rock(700, 340, 140, 70, '#8A7A92');
+  // boost jet behind Puff
+  for (let i = 0; i < 6; i++) s += K.bubble(176 - i * 16, 204 + (i % 2 ? 6 : -6), 6 - i * .6, { op: .85 - i * .1 });
+  s += K.puff(214, 200, 30, { a: .25, eye: 'hyper', rot: -4 });
+  // status sign over Puff
+  s += `<g transform="rotate(-6 214 148)">` + plank(176, 132, 78, 28, { fill: '#D9482B', nails: false, rx: 8 }) + T(215, 152, 'BOOST!', 'D', `font-size="15" fill="#FFF4DC" text-anchor="middle"`) + `</g>`;
+  s += `<path d="M215,160 l0,6" stroke="${INK}" stroke-width="3"/>`;
+  // HUD: O2 + Mega board
+  s += plank(44, 4, 246, 38, { fill: '#C27F45', nails: false, rx: 10 });
+  s += K.bubble(62, 23, 10, { ink: INK, fill: '#BFE9FA' }) + T(62, 27, 'O₂', 'B', `font-size="10" fill="${INK}" text-anchor="middle"`);
+  s += `<rect x="80" y="11" width="200" height="15" rx="7.5" fill="#2A3B4A" stroke="${INK}" stroke-width="3"/>`;
+  s += `<rect x="82" y="13" width="${196 * .64}" height="11" rx="5.5" fill="#3A9BD9"/><rect x="84" y="14" width="${196 * .64 - 6}" height="3" rx="1.5" fill="#BFE9FA" opacity=".8"/>`;
+  for (let i = 1; i < 10; i++) s += `<path d="M${80 + i * 20},12 v4" stroke="${INK}" stroke-width="1.6" opacity=".6"/>`;
+  s += `<rect x="80" y="29" width="200" height="8" rx="4" fill="#4A3020" stroke="${INK}" stroke-width="2.5"/><rect x="81.5" y="30.5" width="${197 * .42}" height="5" rx="2.5" fill="#F2B630"/>`;
+  // FLOW
+  s += plank(318, 4, 208, 38, { fill: '#C27F45', nails: false, rx: 10 });
+  s += T(356, 29, 'FLOW', 'D', `font-size="16" fill="#FFF4DC" text-anchor="middle"`);
+  for (let i = 0; i < 5; i++) {
+    const on = i < 3;
+    s += `<circle cx="${400 + i * 25}" cy="23" r="10" fill="${on ? '#F59A3C' : '#7A4A24'}" stroke="${INK}" stroke-width="3"/>`;
+    if (on) s += `<circle cx="${397 + i * 25}" cy="20" r="3" fill="#FFE2A8"/>`;
+  }
+  // score
+  s += plank(574, 4, 172, 38, { fill: '#C27F45', nails: false, rx: 10 });
+  s += T(590, 32, '2,481', 'D o', `font-size="24" fill="#FFF4DC" stroke-width="5"`);
+  s += T(684, 21, '1,204 m', 'B', `font-size="13" fill="#FFF4DC"`);
+  s += K.pearl(690, 32, 6) + T(700, 37, '37', 'B', `font-size="14" fill="#FFF4DC"`);
+  // pause float
+  s += `<g filter="url(#drop)"><rect x="756" y="2" width="44" height="42" rx="21" fill="#FFF4DC" stroke="${INK}" stroke-width="3.5"/><rect x="756" y="16" width="44" height="12" fill="#D9482B" stroke="${INK}" stroke-width="3"/></g>`;
+  s += `<rect x="770" y="13" width="5" height="18" rx="2" fill="${INK}"/><rect x="781" y="13" width="5" height="18" rx="2" fill="${INK}"/>`;
+  // Blitz race marker
+  s += `<g transform="translate(746 64)">` + plank(0, 0, 54, 26, { fill: '#2F64B4', nails: false, rx: 8 }) + T(27, 18, 'BLITZ', 'B', `font-size="11" fill="#fff" text-anchor="middle"`) + `</g>`;
+  s += T(800, 104, '84 m ahead', 'B', `font-size="11" fill="#fff" text-anchor="end"`);
+  s += K.thumbs(W, H);
+  document.getElementById('hud').innerHTML = K.frame(W, H, s, '');
+})();
+
+// GAME OVER
+(function () {
+  let s = reef('g', .45);
+  s += `<g opacity=".95">` + K.puff(118, 214, 34, { a: 0, eye: 'x', rot: 180 - 12 }) + `</g>`;
+  for (const [x, y] of [[90, 160], [140, 150], [118, 140]]) s += `<path d="M${x},${y} l3,-8 l3,8 l8,3 l-8,3 l-3,8 l-3,-8 l-8,-3Z" fill="#FFE27A" stroke="${INK}" stroke-width="2"/>`;
+  s += rope(300, 0, 310, 36) + rope(540, 0, 530, 36);
+  s += plank(228, 30, 384, 266, { fill: '#C27F45', rx: 16 });
+  s += plank(268, 44, 304, 40, { fill: '#D9482B', nails: false, rx: 12 });
+  s += T(420, 72, 'RUN OVER', 'D', `font-size="26" fill="#FFF4DC" text-anchor="middle" letter-spacing="2"`);
+  s += T(420, 140, '2,481', 'D o', `font-size="56" fill="#FFC93C" stroke-width="9" text-anchor="middle"`);
+  s += T(420, 166, '1,204 m · out of air', 'B', `font-size="15" fill="#FFF4DC" text-anchor="middle"`);
+  s += `<g transform="rotate(12 556 112)">` + plank(512, 96, 104, 34, { fill: '#FFC93C', nails: false, rx: 8 }) + T(564, 119, 'NEW BEST!', 'D', `font-size="15" fill="${INK}" text-anchor="middle"`) + `</g>`;
+  const st = [['Bonks', '6'], ['Dodges', '14'], ['Escapes', '2'], ['Pearls', '+37']];
+  st.forEach(([k, v], i) => {
+    const x = 252 + i * 86;
+    s += `<rect x="${x}" y="184" width="78" height="54" rx="10" fill="#E2B27A" stroke="${INK}" stroke-width="3"/>`;
+    s += T(x + 39, 212, v, 'D', `font-size="22" fill="${INK}" text-anchor="middle"`);
+    s += T(x + 39, 230, k, 'B', `font-size="12" fill="#7A4A24" text-anchor="middle"`);
+  });
+  s += T(420, 270, 'Lucky Shell is 63 pearls away', 'M', `font-size="14" fill="#FFF4DC" text-anchor="middle" opacity=".9"`);
+  // buttons: Again on the right thumb side, Home smaller on the left
+  s += plank(270, 312, 120, 54, { fill: '#E2B27A', rx: 14, nails: false });
+  s += T(330, 346, 'Home', 'D', `font-size="20" fill="${INK}" text-anchor="middle"`);
+  s += plank(430, 306, 190, 64, { fill: '#D9482B', rx: 16, nails: false });
+  s += T(525, 348, 'AGAIN!', 'D o', `font-size="30" fill="#FFF4DC" stroke-width="6" text-anchor="middle"`);
+  // Blitz gloating
+  s += K.blitz(748, 236, .62, { wink: true });
+  s += speech(634, 92, 196, 82, 720, 212, ['Popped already,', 'Balloon? Hah!'], 17);
+  document.getElementById('over').innerHTML = K.frame(W, H, s, '');
+})();
+
+// CRAB SHACK
+(function () {
+  let s = `<rect width="${W}" height="${H}" fill="#8E5A30"/>`;
+  for (let i = 0; i < 16; i++) s += `<rect x="${i * 54}" y="0" width="54" height="${H}" fill="${i % 2 ? '#94603A' : '#87542C'}" stroke="${INK}" stroke-width="2.5" opacity=".95"/>` + nail(i * 54 + 27, 12);
+  // porthole with sea
+  s += `<circle cx="84" cy="104" r="36" fill="#3A8CC4" stroke="${INK}" stroke-width="4"/><circle cx="84" cy="104" r="36" fill="none" stroke="#C9A045" stroke-width="8"/><circle cx="84" cy="104" r="41" fill="none" stroke="${INK}" stroke-width="3"/>`;
+  s += K.kelp(76, 136, 50, '#6E9B3A', { w: 7 }) + `<path d="M66,86 q12,-7 24,0" stroke="#BFE9FA" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  // counter + crab
+  s += K.crab(148, 268, .95, { talk: true });
+  s += plank(24, 282, 262, 108, { fill: '#B8763E', rx: 6 });
+  s += T(155, 334, 'NO REFUNDS', 'D', `font-size="18" fill="#FFF4DC" text-anchor="middle" opacity=".9"`);
+  s += T(155, 356, '(no exceptions)', 'B', `font-size="12" fill="#FFF4DC" text-anchor="middle" opacity=".8"`);
+  s += speech(136, 86, 156, 56, 176, 176, ["Don't pop it."], 18);
+  // back + wallet
+  s += plank(44, 8, 92, 38, { fill: '#E2B27A', nails: false, rx: 10 }) + T(90, 33, '◂ Back', 'B', `font-size="16" fill="${INK}" text-anchor="middle"`);
+  s += plank(676, 8, 124, 38, { fill: '#2F3A33', nails: false, rx: 10 }) + K.pearl(698, 27, 9) + T(784, 34, '412', 'D', `font-size="20" fill="#FFF4DC" text-anchor="end"`);
+  // title + tabs
+  s += plank(300, 6, 300, 44, { fill: '#D9482B', rx: 12 });
+  s += T(450, 38, 'CRAB SHACK', 'D o', `font-size="26" fill="#FFF4DC" stroke-width="6" text-anchor="middle" letter-spacing="2"`);
+  s += plank(330, 58, 112, 32, { fill: '#FFF4DC', nails: false, rx: 10 }) + T(386, 80, 'Upgrades', 'B', `font-size="15" fill="${INK}" text-anchor="middle"`);
+  s += plank(450, 58, 112, 32, { fill: '#B8763E', nails: false, rx: 10 }) + T(506, 80, 'Skins', 'B', `font-size="15" fill="#FFF4DC" text-anchor="middle"`);
+  // upgrade rows
+  const ups = [
+    ['Bigger Lungs', '+8% O₂ capacity', 2, '500', 'ok'],
+    ['Long Breath', 'O₂ drains 6% slower', 1, '250', 'ok'],
+    ['Mega Tank', 'Mega lasts 10% longer', 0, '150', 'ok'],
+    ['Big Gulp', '+12% bubble pull', 5, '', 'max'],
+    ['Lucky Shell', '+10% pearls', 3, '1,100', 'poor'],
+  ];
+  ups.forEach(([n, e, lv, p, st], i) => {
+    const y = 100 + i * 57, x = 304;
+    s += plank(x, y, 496, 50, { fill: i % 2 ? '#C98A4E' : '#C27F45', nails: false, rx: 10 });
+    s += `<circle cx="${x + 28}" cy="${y + 25}" r="17" fill="#FFF4DC" stroke="${INK}" stroke-width="3"/>`;
+    const ic = [
+      K.bubble(x + 23, y + 25, 8, { ink: INK }) + K.bubble(x + 33, y + 22, 6, { ink: INK }),
+      `<circle cx="${x + 28}" cy="${y + 25}" r="10" fill="#BFE9FA" stroke="${INK}" stroke-width="2.5"/><path d="M${x + 28},${y + 19} v6 l5,3" stroke="${INK}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+      `<rect x="${x + 18}" y="${y + 19}" width="20" height="12" rx="6" fill="#F2B630" stroke="${INK}" stroke-width="2.5"/>`,
+      `<path d="M${x + 18},${y + 25} q10,-14 20,0 q-10,10 -20,0Z" fill="#FFC93C" stroke="${INK}" stroke-width="2.5"/>`,
+      `<path d="M${x + 16},${y + 30} q12,-24 24,0Z" fill="#F7B3C8" stroke="${INK}" stroke-width="2.5"/><path d="M${x + 28},${y + 14} v16 M${x + 22},${y + 18} l4,12 M${x + 34},${y + 18} l-4,12" stroke="${INK}" stroke-width="1.6"/>`,
+    ][i];
+    s += ic;
+    s += T(x + 54, y + 23, n, 'D', `font-size="17" fill="#FFF4DC"`);
+    s += T(x + 54, y + 41, e, 'M', `font-size="13" fill="#FFF4DC" opacity=".92"`);
+    for (let k = 0; k < 5; k++) s += `<rect x="${x + 236 + k * 22}" y="${y + 17}" width="16" height="16" rx="4" fill="${k < lv ? '#FFC93C' : '#6A4024'}" stroke="${INK}" stroke-width="2.5"/>`;
+    if (st === 'max') {
+      s += `<g transform="rotate(-4 ${x + 432} ${y + 25})"><rect x="${x + 378}" y="${y + 9}" width="108" height="32" rx="8" fill="#6E9B3A" stroke="${INK}" stroke-width="3"/>` + T(x + 432, y + 31, 'MAXED', 'D', `font-size="16" fill="#FFF4DC" text-anchor="middle"`) + `</g>`;
+    } else {
+      const poor = st === 'poor';
+      s += `<path d="M${x + 378},${y + 9} h96 q12,0 12,12 v8 q0,12 -12,12 h-96 l-12,-16Z" fill="${poor ? '#B8A08A' : '#FFF4DC'}" stroke="${INK}" stroke-width="3"/><circle cx="${x + 378}" cy="${y + 25}" r="3" fill="${INK}"/>`;
+      s += K.pearl(x + 396, y + 25, 7) + T(x + 476, y + 32, p, 'D', `font-size="18" fill="${poor ? '#8E2A1E' : INK}" text-anchor="end"`);
+    }
+  });
+  document.getElementById('shack').innerHTML = K.frame(W, H, s, '');
+})();
+K.solo(); K.zonesToggle();
+</script>
+</body></html>

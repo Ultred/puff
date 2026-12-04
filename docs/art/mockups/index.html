@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Puff UI directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EFE6D4;--ink:#3A2320;--card:#FBF6EA;--line:#D8C9AA}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Fredoka',system-ui}
+main{max-width:1800px;margin:0 auto;padding:28px 20px 56px}
+h1{font-size:34px;line-height:1.1;margin:0 0 6px}
+.lead{margin:0 0 18px;max-width:90ch}
+.cols{display:grid;grid-template-columns:110px repeat(3,minmax(0,1fr));gap:14px 16px;align-items:start}
+.head{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px}
+.head h2{margin:0 0 2px;font-size:20px}
+.head h2 a{color:inherit}
+.head p{margin:0;font-size:14px}
+.head .pick{display:inline-block;margin-left:6px;padding:0 8px;border-radius:99px;background:var(--ink);color:var(--card);font-size:12px;vertical-align:3px}
+.row{font-weight:700;padding-top:8px}
+.row span{display:block;font-weight:500;font-size:13px;opacity:.75}
+.cell{position:relative;aspect-ratio:844/390;border-radius:14px;overflow:hidden;background:#141217;box-shadow:0 10px 24px -14px rgba(0,0,0,.5)}
+.cell iframe{position:absolute;left:0;top:0;width:844px;height:390px;border:0;transform-origin:0 0}
+.bar{display:flex;gap:18px;align-items:center;margin:0 0 18px;flex-wrap:wrap}
+.bar label{font-weight:600}
+.notes{margin-top:28px;max-width:100ch}
+@media (max-width:900px){.cols{grid-template-columns:1fr}.row{padding-top:16px}}
+</style></head><body>
+<main>
+  <h1>Puff: three UI and art directions</h1>
+  <p class="lead">One art family (chunky cartoon cast, soft dark outlines, painted shading, goofy faces, everything looks handmade), dressed in three materials. The HUD layout is the same research-backed skeleton in all three: everything on the sky strip above the waterline, nothing where the thumbs rest. Pick one; details and rules are on each direction's page. Draft: waiting for the developer's pick.</p>
+  <div class="bar"><label><input id="z" type="checkbox" checked> Show thumb zones on the HUD row</label></div>
+  <div class="cols">
+    <div></div>
+    <div class="head"><h2><a href="direction-a.html">A · Painted Planks</a></h2><p>The dock outside the sushi bar: hand-painted wooden signs, rope, a life ring to play.</p></div>
+    <div class="head"><h2><a href="direction-b.html">B · Shoebox Reef</a></h2><p>A kid's school diorama: construction paper, tape and stickers; game over is Puff's report card.</p></div>
+    <div class="head"><h2><a href="direction-c.html">C · Tank Shop</a><span class="pick">Recommended</span></h2><p>The tank corner of the sushi bar: chalkboards, price tags, corks, gold-leaf glass, Blitz on the TV.</p></div>
+  </div>
+  <div class="cols" id="grid"></div>
+  <p class="notes">The four screens are Home, the in-run HUD over a reef (thumb zones shown faintly: left half swims, right half puffs, ellipses where thumbs rest, dotted box is the safe area), Game over, and Crab Shack (A and C show Upgrades, B shows Skins). All art is SVG drawn in code for these mockups; no images.</p>
+</main>
+<script>
+const screens = [['home', 'Home', ''], ['hud', 'In a run', 'thumbs free'], ['over', 'Game over', ''], ['shack', 'Crab Shack', '']];
+const grid = document.getElementById('grid');
+let html = '';
+for (const [id, name, sub] of screens) {
+  html += `<div class="row">${name}${sub ? `<span>${sub}</span>` : ''}</div>`;
+  for (const d of ['a', 'b', 'c']) html += `<div class="cell"><iframe title="Direction ${d.toUpperCase()}, ${name}" data-src="direction-${d}.html?solo=${id}" src="direction-${d}.html?solo=${id}" scrolling="no"></iframe></div>`;
+}
+grid.innerHTML = html;
+const fit = () => document.querySelectorAll('.cell').forEach((c) => { c.firstChild.style.transform = `scale(${c.clientWidth / 844})`; });
+addEventListener('resize', fit); fit();
+document.getElementById('z').addEventListener('change', (e) => {
+  document.querySelectorAll('iframe[data-src*="solo=hud"]').forEach((f) => { f.src = f.dataset.src + (e.target.checked ? '' : '&zones=0'); });
+});
+</script>
+</body></html>

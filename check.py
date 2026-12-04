@@ -62,7 +62,7 @@ def main() -> int:
         failed = out.returncode != 0
         if name == "tests":
             failed = failed or "All tests passed" not in text
-        if name == "import":
+        if name in ("import", "tests"):
             failed = failed or "SCRIPT ERROR" in text or "Parse Error" in text
         if failed:
             print(text[-4000:])

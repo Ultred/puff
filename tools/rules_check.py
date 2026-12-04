@@ -12,7 +12,7 @@ CORE_BANNED = [
     (r"\bInput\.", "core reads input"),
     (r"\b(load|preload)\(", "core loads files"),
     (r"\bFileAccess\b", "core reads files"),
-    (r"(?<![\w.])rand[fi]\(|\brandf_range\(|\brandi_range\(", "core uses global random"),
+    (r"(?<![\w.])(rand[fi]|randf_range|randi_range|randomize)\(", "core uses global random"),
     (r"\bTime\.", "core reads the clock"),
 ]
 

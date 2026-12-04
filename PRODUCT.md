@@ -17,7 +17,7 @@
 
 **Progress.** Pearls buy skins and five permanent upgrades at Grumpy Crab's Crab Shack, and one-run boosts at Chef Tatsu's Specials. Beating Blitz in the Great Reef Race unlocks the Golden skin.
 
-**Look.** A full overhaul of the prototype's UI: only its mechanics carry over. The new direction (screens, HUD, menus, type, palette, art style) is set in P1.5 and lives in `docs/art/DIRECTION.md`. Comic speech bubbles for the story. Never gambling or slot visuals.
+**Look.** A full overhaul of the prototype's UI: only its mechanics carry over. The new direction (screens, HUD, menus, type, palette, art style) is set in P1.5 and lives in `docs/art/DIRECTION.md`. The story and the run start are real animation with a light comic touch (pop-up sound words, short speech bubbles). Never gambling or slot visuals.
 
 **Money (decide at store prep).** Planned: rewarded ads (revive once per run, double pearls), one-time Remove Ads, optional cosmetic premium skins. Never loot boxes, gacha or slots (they push the rating to 17+).
 

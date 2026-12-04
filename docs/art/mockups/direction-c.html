@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Puff direction C: Tank Shop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Grandstander:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mockup-kit.css">
+<style>
+:root{--page-bg:#E7E0CF;--page-ink:#2E2220;--page-disp:'Shrikhand',system-ui;--page-body:'Grandstander',system-ui}
+.D{font-family:'Shrikhand',system-ui}
+.B{font-family:'Grandstander',system-ui;font-weight:900}
+.M{font-family:'Grandstander',system-ui;font-weight:700}
+.C{font-family:'Grandstander',system-ui;font-weight:700}
+.o{paint-order:stroke;stroke:#2E2220;stroke-linejoin:round}
+</style></head><body>
+<div class="page">
+  <section class="top">
+    <div>
+      <a class="back" href="index.html">← All three directions</a>
+      <h1>C · Tank Shop</h1>
+      <p class="sub">The restaurant's fish-tank corner and the props round it: chalkboards, price tags, corks, gold-leaf glass.</p>
+      <p>Puff starts life in a tank next to a specials board, so the UI is made of what's around a tank: chalkboard menus for stats and shops, manila price tags on string for buttons, an enamel badge to play, corks and test tubes for the meters, gold sign-painter's lettering on the glass. The cast is the same chunky, painted, goofy family as A and B. Blitz shows up on the little TV from the story intro to gloat.</p>
+      <p>It's the most diegetic of the three: every UI piece is a real object from Puff's first home, so the joke (he's on the menu) is in the furniture.</p>
+      <label class="toggle"><input id="zt" type="checkbox" checked> Show thumb zones on the HUD</label>
+    </div>
+    <div class="spec">
+      <div><h2>Palette</h2><div class="sw">
+        <div><i style="background:#2E2220"></i><b>#2E2220</b>outline ink</div>
+        <div><i style="background:#2F3A33"></i><b>#2F3A33</b>chalkboard</div>
+        <div><i style="background:#F4F1E8"></i><b>#F4F1E8</b>chalk</div>
+        <div><i style="background:#F2D9A6"></i><b>#F2D9A6</b>manila tag</div>
+        <div><i style="background:#B98A5A"></i><b>#B98A5A</b>cork</div>
+        <div><i style="background:#C9452F"></i><b>#C9452F</b>enamel red</div>
+        <div><i style="background:#FBF3E0"></i><b>#FBF3E0</b>enamel cream</div>
+        <div><i style="background:#C99A3B"></i><b>#C99A3B</b>gold leaf</div>
+        <div><i style="background:#8FCFB8"></i><b>#8FCFB8</b>tank glass</div>
+        <div><i style="background:#1B4E73"></i><b>#1B4E73</b>deep water</div>
+      </div></div>
+      <div><h2>Type</h2><div class="type"><span class="d">Shrikhand</span><span class="b">Grandstander 500–900 for labels, numbers and chalk. Both SIL Open Font Licence.</span></div></div>
+      <div><h2>Rules</h2><ul class="rules">
+        <li><b>Shape:</b> real props: tags with a punched hole and string, chalkboards in wooden frames, corks, glass tubes; painted shading on everything, 3px soft outlines; chalk is the only thin line.</li>
+        <li><b>Motion:</b> tags swing once when tapped and settle; chalk writes itself on (stroke reveal, 250 ms); the tubes slosh when a bubble lands. Nothing dangles while you play.</li>
+        <li><b>HUD:</b> sky strip only. O₂ and Mega as two corked tubes top-left above Puff; FLOW as a mini chalkboard centre; score on an enamel plate top-right; pause is a cork. Status words chalk on above Puff.</li>
+        <li><b>Low O₂ (shown):</b> the O₂ tube goes red and shakes, and a red dashed ring sits round Puff, so the warning is where your eyes already are.</li>
+      </ul></div>
+    </div>
+  </section>
+  <div class="shots">
+    <figure class="shot" data-id="home"><figcaption>Home <span>· the tank corner of the sushi bar</span></figcaption><div class="phone" id="home"></div></figure>
+    <figure class="shot" data-id="hud"><figcaption>In a run <span>· puffed big, gulping, low on air</span></figcaption><div class="phone" id="hud"></div></figure>
+    <figure class="shot" data-id="over"><figcaption>Game over <span>· chalked up, Blitz on TV</span></figcaption><div class="phone" id="over"></div></figure>
+    <figure class="shot" data-id="shack"><figcaption>Crab Shack <span>· the chalkboard menu, can't afford one</span></figcaption><div class="phone" id="shack"></div></figure>
+  </div>
+</div>
+<script src="mockup-kit.js"></script>
+<script>
+const W = 844, H = 390, INK = '#2E2220', CH = '#F4F1E8';
+K.INK = INK;
+const T = (x, y, s, cls, a = '') => `<text x="${x}" y="${y}" class="${cls}" ${a}>${s}</text>`;
+function board(x, y, w, h, o = {}) {
+  let s = `<g filter="url(#drop)"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.rx ?? 8}" fill="#8A5A34" stroke="${INK}" stroke-width="3.2"/></g>`;
+  const f = o.frame ?? 8;
+  s += `<rect x="${x + f}" y="${y + f}" width="${w - 2 * f}" height="${h - 2 * f}" rx="4" fill="#2F3A33" stroke="${INK}" stroke-width="2.5"/>`;
+  s += `<rect x="${x + f}" y="${y + f}" width="${w - 2 * f}" height="${h - 2 * f}" rx="4" fill="#fff" opacity=".04" filter="url(#wobBig)"/>`;
+  return s;
+}
+// manila price tag, hole on the left
+function tag(x, y, w, h, o = {}) {
+  const fill = o.fill || '#F2D9A6', r = o.rot || 0;
+  let s = `<g transform="rotate(${r} ${x} ${y + h / 2})"><g filter="url(#drop)"><path d="M${x},${y + h / 2} L${x + 16},${y} H${x + w - 8} q8,0 8,8 V${y + h - 8} q0,8 -8,8 H${x + 16}Z" fill="${fill}" stroke="${INK}" stroke-width="3"/></g>`;
+  s += `<circle cx="${x + 14}" cy="${y + h / 2}" r="4.5" fill="#FBF3E0" stroke="${INK}" stroke-width="2.2"/>`;
+  if (o.string !== false) s += `<path d="M${x + 14},${y + h / 2} q-16,-${h / 2 + 4} -${o.sx || 26},-${h / 2 + 12}" fill="none" stroke="#7A5A3A" stroke-width="2"/>`;
+  return s + (o.text ? T(x + w / 2 + 8, y + h / 2 + (o.size || 15) * .36, o.text, o.cls || 'B', `font-size="${o.size || 15}" fill="${o.ink || INK}" text-anchor="middle"`) : '') + '</g>';
+}
+function enamel(cx, cy, r, text, size) {
+  let s = `<g filter="url(#drop)"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#FBF3E0" stroke="${INK}" stroke-width="4"/></g>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="${r - 9}" fill="#C9452F" stroke="${INK}" stroke-width="3"/>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="${r - 15}" fill="none" stroke="#FBF3E0" stroke-width="2" opacity=".8"/>`;
+  s += `<path d="M${cx - r * .55},${cy - r * .5} q${r * .25},${-r * .3} ${r * .6},${-r * .36}" stroke="#fff" stroke-width="5" fill="none" opacity=".45" stroke-linecap="round"/>`;
+  return s + T(cx, cy + size * .36, text, 'D o', `font-size="${size}" fill="#FBF3E0" stroke-width="6" text-anchor="middle"`);
+}
+function tube(x, y, w, h, pct, fill, o = {}) {
+  let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="#DDF2EA" stroke="${INK}" stroke-width="3"/>`;
+  s += `<rect x="${x + 3}" y="${y + 3}" width="${(w - 6) * pct}" height="${h - 6}" rx="${(h - 6) / 2}" fill="${fill}"/>`;
+  s += `<rect x="${x + 6}" y="${y + 3}" width="${w - 16}" height="${Math.max(2, h * .18)}" rx="1" fill="#fff" opacity=".7"/>`;
+  if (o.ticks) for (let i = 1; i < 10; i++) s += `<path d="M${x + (w * i) / 10},${y + h - 4} v-4" stroke="${INK}" stroke-width="1.4" opacity=".5"/>`;
+  s += `<rect x="${x + w - 4}" y="${y - 2}" width="${o.cork || 14}" height="${h + 4}" rx="3" fill="#B98A5A" stroke="${INK}" stroke-width="2.6"/>`;
+  return s;
+}
+function talk(x, y, w, h, tx, ty, lines, size = 16, cls = 'B') {
+  const bx = tx > x + w / 2 ? x + w * .65 : x + w * .35;
+  let s = `<g filter="url(#drop)"><path d="M${x + 16},${y} h${w - 32} q16,0 16,16 v${h - 32} q0,16 -16,16 H${bx + 12} L${tx},${ty} L${bx - 10},${y + h} H${x + 16} q-16,0 -16,-16 v${-(h - 32)} q0,-16 16,-16Z" fill="#FBF3E0" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/></g>`;
+  lines.forEach((l, i) => s += T(x + w / 2, y + 26 + i * (size + 4), l, cls, `font-size="${size}" fill="${INK}" text-anchor="middle"`));
+  return s;
+}
+function reef(dim = 0) {
+  let s = `<defs><linearGradient id="seaC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4AA6CF"/><stop offset=".6" stop-color="#2A73A3"/><stop offset="1" stop-color="#1B4E73"/></linearGradient></defs>`;
+  s += `<rect width="${W}" height="${H}" fill="url(#seaC)"/><rect width="${W}" height="46" fill="#F6E7C4"/>`;
+  for (const [x, w] of [[90, 60], [300, 80], [560, 60], [740, 50]]) s += `<path d="M${x},46 l${w},0 l${w * 1.4},${H} l${-w * 1.1},0Z" fill="#fff" opacity=".07"/>`;
+  s += `<path d="M0,44 q22,-7 44,0 t44,0 t44,0 t44,0 t44,0 t44,0 t44,0 t44,0 t44,0 t44,0 t44,0 t44,0 t44,0 t44,0 t44,0 t44,0 t44,0 t44,0 t44,0 t44,0 v6 H0Z" fill="#BFE9FA" stroke="${INK}" stroke-width="3"/>`;
+  s += `<g opacity=".5">` + K.rock(420, 336, 220, 74, '#3D6D96', { ink: '#244B6E' }) + K.rock(20, 336, 180, 60, '#3D6D96', { ink: '#244B6E' }) + `</g>`;
+  s += `<path d="M0,348 q70,-14 150,-6 t170,2 t170,-8 t190,6 t200,-4 V${H} H0Z" fill="#E8C690" stroke="${INK}" stroke-width="3.2"/>`;
+  const cols = ['#E89AA8', '#7DB3E0', '#F2D06B', '#A7D58E', '#FBF3E0'];
+  for (let i = 0; i < 70; i++) s += `<circle cx="${(i * 53) % W}" cy="${358 + (i * 31) % 30}" r="${3 + (i % 3)}" fill="${cols[i % 5]}" stroke="${INK}" stroke-width="1.4"/>`;
+  // a plastic castle ornament on the seabed: the tank-shop joke
+  s += `<g transform="translate(560 352)"><path d="M-34,0 V-46 h10 v-8 h8 v8 h10 v-8 h8 v8 h10 v-8 h8 v8 h10 V0Z" fill="#B9A7D8" stroke="${INK}" stroke-width="3"/><path d="M-8,0 v-18 a8 8 0 0 1 16,0 V0Z" fill="#4A3A6A" stroke="${INK}" stroke-width="2.6"/><rect x="-24" y="-36" width="8" height="10" rx="2" fill="#4A3A6A"/><rect x="16" y="-36" width="8" height="10" rx="2" fill="#4A3A6A"/></g>`;
+  s += K.kelp(50, 372, 120, '#6E9B3A') + K.kelp(78, 374, 84, '#7FAE45', { w: 10 }) + K.coral(300, 354, .8, '#E9675A') + K.kelp(790, 374, 140, '#6E9B3A') + K.coral(690, 356, .8, '#F0A04B');
+  if (dim) s += `<rect width="${W}" height="${H}" fill="#1A1416" opacity="${dim}"/>`;
+  return s;
+}
+
+// HOME: the tank corner
+(function () {
+  let s = `<rect width="${W}" height="${H}" fill="#E9D8B4"/>`;
+  for (let i = 0; i < 20; i++) s += `<path d="M${i * 44},0 V${H}" stroke="#D9C39A" stroke-width="2"/>`;
+  s += `<rect y="300" width="${W}" height="90" fill="#8A5A34" stroke="${INK}" stroke-width="3.2"/><path d="M0,312 H${W}" stroke="#A8744A" stroke-width="4"/>`;
+  // tank
+  s += `<g filter="url(#drop)"><rect x="40" y="40" width="430" height="262" rx="10" fill="#4AA6CF" stroke="${INK}" stroke-width="4"/></g>`;
+  s += `<rect x="44" y="76" width="422" height="222" fill="#2A73A3" opacity=".55"/>`;
+  s += `<path d="M44,76 q20,-6 40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t22,0" fill="none" stroke="#BFE9FA" stroke-width="3"/>`;
+  const cols = ['#E89AA8', '#7DB3E0', '#F2D06B', '#A7D58E', '#FBF3E0'];
+  for (let i = 0; i < 46; i++) s += `<circle cx="${52 + (i * 37) % 410}" cy="${284 + (i * 13) % 14}" r="${4 + (i % 3)}" fill="${cols[i % 5]}" stroke="${INK}" stroke-width="1.4"/>`;
+  s += K.kelp(420, 290, 110, '#6E9B3A') + K.kelp(440, 292, 70, '#7FAE45', { w: 9 });
+  s += K.puff(330, 200, 40, { a: .55, eye: 'grin', rot: -6 });
+  for (const [x, y, r] of [[384, 150, 7], [396, 126, 5], [392, 104, 4]]) s += K.bubble(x, y, r, { ink: '#1D4C6E' });
+  // gold leaf lettering on the glass
+  s += T(160, 168, 'Puff', 'D', `font-size="76" fill="#C99A3B" stroke="#6E4A14" stroke-width="3" paint-order="stroke" text-anchor="middle"`);
+  s += T(160, 202, 'REEF RUSH', 'B', `font-size="18" fill="#F2D06B" text-anchor="middle" letter-spacing="4"`);
+  s += `<path d="M60,60 l40,0 M60,70 l18,0" stroke="#fff" stroke-width="5" opacity=".5" stroke-linecap="round"/>`;
+  s += `<rect x="36" y="36" width="438" height="16" rx="6" fill="#2E2A2A" stroke="${INK}" stroke-width="3"/>`;
+  // chef with a net over the tank
+  s += `<path d="M560,30 L410,96" stroke="#7A4A24" stroke-width="8" stroke-linecap="round"/><path d="M410,96 l-34,-6 q-20,30 10,44 q26,6 34,-26Z" fill="#FBF3E0" opacity=".85" stroke="${INK}" stroke-width="3"/><path d="M382,100 l26,30 M394,92 l-8,40 M378,116 l34,0" stroke="${INK}" stroke-width="1.4" opacity=".5"/>`;
+  // specials chalkboard with stats
+  s += board(500, 22, 300, 168);
+  s += T(650, 56, "Today's Special", 'C', `font-size="15" fill="${CH}" text-anchor="middle"`);
+  s += T(650, 88, 'PUFFERFISH', 'B', `font-size="26" fill="${CH}" text-anchor="middle"`);
+  s += `<path d="M560,80 L742,82" stroke="#E9675A" stroke-width="5" stroke-linecap="round" opacity=".9"/>`;
+  s += T(708, 110, '(sold out)', 'C', `font-size="14" fill="#F2D06B" text-anchor="middle" transform="rotate(-6 708 106)"`);
+  s += `<path d="M520,124 H780" stroke="${CH}" stroke-width="1.5" opacity=".35" stroke-dasharray="3 5"/>`;
+  [['Best', '2,481'], ['Farthest', '1,204 m'], ['Pearls', '412']].forEach(([k, v], i) => {
+    const x = 524 + i * 92;
+    s += T(x + 40, 148, k, 'C', `font-size="13" fill="${CH}" text-anchor="middle" opacity=".85"`);
+    s += T(x + 40, 172, v, 'B', `font-size="19" fill="${CH}" text-anchor="middle"`);
+  });
+  s += K.chef(800, 330, .62) ;
+  // play badge on the counter, right thumb
+  s += enamel(634, 262, 66, 'Play!', 34);
+  // menu tags hanging from the tank's lip
+  const tg = [['How to play', -3], ['Settings', 2], ['Records', -2], ['Crab Shack', 3]];
+  tg.forEach(([t, r], i) => s += tag(44 + i * 110, 318, 106, 40, { rot: r, text: t, size: 13, fill: i === 3 ? '#C9452F' : '#F2D9A6', ink: i === 3 ? '#FBF3E0' : INK, string: false }));
+  s += K.crab(500, 330, .26);
+  document.getElementById('home').innerHTML = K.frame(W, H, s, '');
+})();
+
+// HUD: low O2, puffed, gulping
+(function () {
+  let s = reef();
+  s += `<circle cx="250" cy="196" r="120" fill="#BFE9FA" opacity=".08" stroke="#BFE9FA" stroke-opacity=".35" stroke-dasharray="4 8"/>`;
+  for (const [x, y, r] of [[330, 140, 10], [352, 236, 8], [300, 290, 9]]) s += K.bubble(x, y, r, { ink: '#1D4C6E' });
+  s += `<path d="M322,146 q-30,20 -40,40 M344,232 q-30,-12 -46,-22" stroke="#BFE9FA" stroke-width="2" fill="none" stroke-dasharray="3 5" opacity=".7"/>`;
+  s += K.shark(420, 196, .7);
+  for (const [x, y] of [[352, 168], [360, 222]]) s += `<path d="M${x},${y} l4,-10 l4,10 l10,4 l-10,4 l-4,10 l-4,-10 l-10,-4Z" fill="#FFE27A" stroke="${INK}" stroke-width="2"/>`;
+  s += K.puff(250, 196, 52, { a: .95, eye: 'grin' });
+  s += `<circle cx="250" cy="196" r="78" fill="none" stroke="#FF5A4A" stroke-width="3" stroke-dasharray="8 8" opacity=".85"/>`;
+  s += T(250, 112, 'BONK!', 'D o', `font-size="22" fill="#FBF3E0" stroke-width="5" text-anchor="middle" transform="rotate(-8 250 106)"`);
+  for (let i = 0; i < 6; i++) s += K.pearl(560 + i * 30, 240 - Math.sin(i * .8) * 16, 7);
+  s += K.jelly(690, 140, .8);
+  // O2 + Mega tubes
+  s += `<rect x="40" y="4" width="262" height="40" rx="10" fill="#F2D9A6" stroke="${INK}" stroke-width="3" filter="url(#drop)"/>`;
+  s += T(56, 29, 'O₂', 'B', `font-size="16" fill="#C9452F"`);
+  s += tube(82, 9, 196, 16, .22, '#E9564A', { ticks: true, cork: 16 });
+  s += tube(82, 29, 196, 10, .78, '#F2B630', { cork: 16 });
+  // FLOW chalkboard
+  s += board(338, 2, 168, 42, { frame: 5, rx: 6 });
+  s += T(356, 30, 'FLOW', 'C', `font-size="15" fill="${CH}"`);
+  for (let i = 0; i < 5; i++) {
+    const x = 408 + i * 18;
+    s += i < 2 ? `<path d="M${x},14 l4,18" stroke="${CH}" stroke-width="3.2" stroke-linecap="round"/>` : `<path d="M${x},14 l4,18" stroke="${CH}" stroke-width="2" stroke-linecap="round" opacity=".22"/>`;
+  }
+  // score enamel plate
+  s += `<g filter="url(#drop)"><rect x="540" y="2" width="200" height="42" rx="12" fill="#FBF3E0" stroke="${INK}" stroke-width="3"/></g><rect x="546" y="8" width="96" height="30" rx="8" fill="#C9452F" stroke="${INK}" stroke-width="2.5"/>`;
+  s += T(594, 32, '2,481', 'B', `font-size="22" fill="#FBF3E0" text-anchor="middle"`);
+  s += T(652, 21, '1,204 m', 'B', `font-size="13" fill="${INK}"`);
+  s += K.pearl(658, 33, 5.5) + T(668, 38, '37', 'B', `font-size="13" fill="${INK}"`);
+  // cork pause
+  s += `<g filter="url(#drop)"><path d="M758,6 h40 l-4,36 h-32Z" fill="#B98A5A" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></g>`;
+  for (const [x, y] of [[766, 14], [786, 32], [772, 36], [790, 14]]) s += `<circle cx="${x}" cy="${y}" r="1.6" fill="#7A5A3A"/>`;
+  s += `<rect x="770" y="15" width="5" height="17" rx="2" fill="${INK}"/><rect x="781" y="15" width="5" height="17" rx="2" fill="${INK}"/>`;
+  s += tag(706, 62, 96, 28, { text: 'Blitz 84 m', size: 12, fill: '#7DB3E0', string: false });
+  s += K.thumbs(W, H);
+  document.getElementById('hud').innerHTML = K.frame(W, H, s, '');
+})();
+
+// GAME OVER: chalked up, Blitz on the TV
+(function () {
+  let s = reef(.5);
+  s += K.puff(96, 236, 32, { a: 0, eye: 'x', rot: 170 });
+  s += board(196, 20, 380, 270);
+  s += T(386, 66, 'Out of air!', 'D', `font-size="30" fill="${CH}" text-anchor="middle"`);
+  s += T(386, 126, '2,481', 'B', `font-size="54" fill="#F2D06B" text-anchor="middle"`);
+  s += T(386, 152, '1,204 m', 'C', `font-size="17" fill="${CH}" text-anchor="middle"`);
+  [['Bonks', '6'], ['Dodges', '14'], ['Escapes', '2'], ['Pearls', '+37']].forEach(([k, v], i) => {
+    const x = 226 + i * 82;
+    s += `<rect x="${x}" y="172" width="72" height="56" rx="8" fill="none" stroke="${CH}" stroke-width="2" opacity=".45" stroke-dasharray="5 4"/>`;
+    s += T(x + 36, 202, v, 'B', `font-size="22" fill="${CH}" text-anchor="middle"`) + T(x + 36, 220, k, 'C', `font-size="12" fill="${CH}" text-anchor="middle" opacity=".85"`);
+  });
+  s += T(386, 260, 'Lucky Shell: 63 pearls to go', 'C', `font-size="14" fill="${CH}" text-anchor="middle" opacity=".8"`);
+  s += enamel(556, 52, 40, 'BEST', 16);
+  // buttons
+  s += tag(222, 304, 130, 56, { rot: -2, text: 'Home', size: 20, cls: 'D', string: false });
+  s += `<g filter="url(#drop)"><rect x="404" y="300" width="192" height="66" rx="16" fill="#C9452F" stroke="${INK}" stroke-width="4"/></g><rect x="412" y="308" width="176" height="50" rx="11" fill="none" stroke="#FBF3E0" stroke-width="2" opacity=".7"/>`;
+  s += T(500, 344, 'Again!', 'D o', `font-size="30" fill="#FBF3E0" stroke-width="6" text-anchor="middle"`);
+  // TV with Blitz
+  s += `<g filter="url(#drop)"><rect x="628" y="170" width="190" height="140" rx="18" fill="#B98A5A" stroke="${INK}" stroke-width="4"/></g>`;
+  s += `<rect x="640" y="182" width="130" height="104" rx="14" fill="#7DC7E8" stroke="${INK}" stroke-width="3.2"/>`;
+  s += `<clipPath id="tvc"><rect x="640" y="182" width="130" height="104" rx="14"/></clipPath><g clip-path="url(#tvc)">${K.blitz(728, 250, .42, { wink: true })}</g>`;
+  s += `<path d="M648,190 q20,-4 36,0" stroke="#fff" stroke-width="4" opacity=".5" fill="none" stroke-linecap="round"/>`;
+  s += `<circle cx="794" cy="204" r="9" fill="#2F3A33" stroke="${INK}" stroke-width="2.5"/><circle cx="794" cy="234" r="9" fill="#2F3A33" stroke="${INK}" stroke-width="2.5"/>`;
+  s += `<path d="M680,170 l-20,-26 M740,170 l20,-26" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/><rect x="650" y="310" width="14" height="14" fill="#8A5A34" stroke="${INK}" stroke-width="2.5"/><rect x="782" y="310" width="14" height="14" fill="#8A5A34" stroke="${INK}" stroke-width="2.5"/>`;
+  s += talk(612, 52, 214, 82, 704, 172, ['Popped already,', 'Balloon? Hah!'], 17);
+  document.getElementById('over').innerHTML = K.frame(W, H, s, '');
+})();
+
+// CRAB SHACK: Upgrades on the chalkboard menu
+(function () {
+  let s = `<rect width="${W}" height="${H}" fill="#E9D8B4"/>`;
+  for (let i = 0; i < 20; i++) s += `<path d="M${i * 44},0 V${H}" stroke="#D9C39A" stroke-width="2"/>`;
+  // crates
+  for (const [x, y, w, h] of [[20, 270, 150, 120], [150, 300, 130, 90]]) {
+    s += `<g filter="url(#drop)"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#C98A4E" stroke="${INK}" stroke-width="3.2"/></g>`;
+    s += `<path d="M${x},${y + h / 3} H${x + w} M${x},${y + (2 * h) / 3} H${x + w}" stroke="${INK}" stroke-width="2.4" opacity=".6"/><path d="M${x + 6},${y + 6} L${x + w - 6},${y + h - 6}" stroke="${INK}" stroke-width="2.4" opacity=".5"/>`;
+  }
+  s += T(95, 336, 'FRAGILE', 'B', `font-size="15" fill="#C9452F" text-anchor="middle" transform="rotate(-8 95 330)"`);
+  s += K.crab(130, 252, .88, { talk: true });
+  s += talk(40, 60, 230, 82, 118, 172, ["Come back when you're", 'less broke, kid.'], 16);
+  // back + wallet
+  s += tag(44, 6, 96, 38, { text: '◂ Back', size: 15, string: false });
+  s += `<g filter="url(#drop)"><rect x="680" y="6" width="120" height="38" rx="12" fill="#FBF3E0" stroke="${INK}" stroke-width="3"/></g>` + K.pearl(700, 25, 9) + T(786, 33, '412', 'B', `font-size="20" fill="${INK}" text-anchor="end"`);
+  // shack sign + tabs
+  s += T(454, 38, 'Crab Shack', 'D o', `font-size="32" fill="#C9452F" stroke-width="6" text-anchor="middle"`);
+  // chalk menu
+  s += board(290, 56, 514, 324);
+  s += `<path d="M310,96 H784" stroke="${CH}" stroke-width="1.5" opacity=".35"/>`;
+  s += T(360, 86, 'Upgrades', 'B', `font-size="17" fill="${CH}" text-anchor="middle"`) + `<path d="M318,92 H402" stroke="#F2D06B" stroke-width="3" stroke-linecap="round"/>`;
+  s += T(450, 86, 'Skins', 'C', `font-size="16" fill="${CH}" text-anchor="middle" opacity=".55"`);
+  const ups = [
+    ['Bigger Lungs', '+8% O₂ capacity', 2, '500', 0],
+    ['Long Breath', 'O₂ drains 6% slower', 1, '250', 0],
+    ['Mega Tank', 'Mega lasts 10% longer', 0, '150', 0],
+    ['Big Gulp', '+12% bubble pull', 5, 'max', 0],
+    ['Lucky Shell', '+10% pearls', 3, '1,100', 1],
+  ];
+  ups.forEach(([n, e, lv, p, poor], i) => {
+    const y = 108 + i * 52;
+    if (poor) s += `<rect x="304" y="${y - 4}" width="486" height="50" rx="8" fill="#E9675A" opacity=".14"/>`;
+    s += T(316, y + 18, n, 'B', `font-size="18" fill="${CH}"`);
+    s += T(316, y + 37, e, 'C', `font-size="13" fill="${CH}" opacity=".8"`);
+    for (let k = 0; k < 5; k++) s += k < lv ? `<circle cx="${528 + k * 21}" cy="${y + 20}" r="7" fill="#F2D06B" stroke="${CH}" stroke-width="2"/>` : `<circle cx="${528 + k * 21}" cy="${y + 20}" r="7" fill="none" stroke="${CH}" stroke-width="2" opacity=".5"/>`;
+    if (p === 'max') s += T(700, y + 27, 'Maxed!', 'D', `font-size="18" fill="#A7D58E" text-anchor="middle" transform="rotate(-5 700 ${y + 20})"`);
+    else s += tag(644, y + 2, 132, 36, { string: false, fill: poor ? '#CDBE9C' : '#F2D9A6' }) + K.pearl(676, y + 20, 7) + T(764, y + 27, p, 'B', `font-size="18" fill="${poor ? '#A8352A' : INK}" text-anchor="end"`);
+  });
+  document.getElementById('shack').innerHTML = K.frame(W, H, s, '');
+})();
+K.solo(); K.zonesToggle();
+</script>
+</body></html>

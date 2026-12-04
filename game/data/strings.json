@@ -1,0 +1,15 @@
+{
+  "hud": {
+    "o2": "O2 %d",
+    "mega": "Mega %d",
+    "mega_charge": "Mega charge %d",
+    "flow": "FLOW %d",
+    "fever": "FLOW %d FEVER",
+    "speed": "Speed %d",
+    "distance": "Distance %d"
+  },
+  "over": {
+    "faint": "Fainted — tap to restart",
+    "caught": "Caught — tap to restart"
+  }
+}

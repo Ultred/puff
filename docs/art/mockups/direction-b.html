@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Puff direction B: Shoebox Reef</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gluten:wght@700;800;900&family=Sniglet:wght@400;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mockup-kit.css">
+<style>
+:root{--page-bg:#E9D9BE;--page-ink:#34253A;--page-disp:'Gluten',system-ui;--page-body:'Sniglet',system-ui}
+.top h1{font-weight:900}
+.type .d{font-weight:900}
+.D{font-family:'Gluten',system-ui;font-weight:900}
+.B{font-family:'Sniglet',system-ui;font-weight:800}
+.M{font-family:'Sniglet',system-ui;font-weight:400}
+.o{paint-order:stroke;stroke:#34253A;stroke-linejoin:round}
+</style></head><body>
+<div class="page">
+  <section class="top">
+    <div>
+      <a class="back" href="index.html">← All three directions</a>
+      <h1>B · Shoebox Reef</h1>
+      <p class="sub">A kid's school diorama of the ocean: cardboard, construction paper, tape and stickers.</p>
+      <p>Everything looks cut out and stuck down by hand: the reef is layers of torn blue paper, the coral is scissor-cut, the cast are thick stickers with a white cut border and a little shadow. Same chunky cartoon cast as A and C (soft dark outlines, painted shading, goofy faces); here they're stickers. Buttons are big round stickers and masking-tape labels; the game-over screen is Puff's report card.</p>
+      <p>It reads as handmade at a glance because of the white sticker borders and tape, and the paper layers give the reef depth without gradients or glow.</p>
+      <label class="toggle"><input id="zt" type="checkbox" checked> Show thumb zones on the HUD</label>
+    </div>
+    <div class="spec">
+      <div><h2>Palette</h2><div class="sw">
+        <div><i style="background:#34253A"></i><b>#34253A</b>outline plum</div>
+        <div><i style="background:#C9A27A"></i><b>#C9A27A</b>cardboard</div>
+        <div><i style="background:#FFFBF0"></i><b>#FFFBF0</b>sticker white</div>
+        <div><i style="background:#F3E6B5"></i><b>#F3E6B5</b>masking tape</div>
+        <div><i style="background:#3E7CC2"></i><b>#3E7CC2</b>paper blue</div>
+        <div><i style="background:#26508A"></i><b>#26508A</b>deep paper</div>
+        <div><i style="background:#F2708A"></i><b>#F2708A</b>coral pink</div>
+        <div><i style="background:#F59A3C"></i><b>#F59A3C</b>orange</div>
+        <div><i style="background:#7DBB4B"></i><b>#7DBB4B</b>leaf green</div>
+        <div><i style="background:#FFD24A"></i><b>#FFD24A</b>star yellow</div>
+      </div></div>
+      <div><h2>Type</h2><div class="type"><span class="d">Gluten</span><span class="b">Sniglet 400/800 for labels and numbers. Both SIL Open Font Licence.</span></div></div>
+      <div><h2>Rules</h2><ul class="rules">
+        <li><b>Shape:</b> torn or scissor-cut edges, flat paper layers with a soft drop shadow, white sticker borders round anything you can tap or collect, tape at the corners.</li>
+        <li><b>Motion:</b> stickers slap on (scale 1.15 → 1 with a tiny rotate, 200 ms); paper layers sway on a slow 2-frame wobble like stop-motion; the score flips like a paper counter.</li>
+        <li><b>HUD:</b> sky strip only. O₂ + Mega top-left above Puff; score centred, biggest; FLOW stars top-right beside pause. Status words are stickers that slap onto Puff and peel off.</li>
+        <li><b>Low O₂:</b> the blue paper strip tears shorter and goes red; Puff sweats paper droplets.</li>
+      </ul></div>
+    </div>
+  </section>
+  <div class="shots">
+    <figure class="shot" data-id="home"><figcaption>Home <span>· the shoebox stage</span></figcaption><div class="phone" id="home"></div></figure>
+    <figure class="shot" data-id="hud"><figcaption>In a run <span>· paper strips and stickers on the sky</span></figcaption><div class="phone" id="hud"></div></figure>
+    <figure class="shot" data-id="over"><figcaption>Game over <span>· Puff's report card</span></figcaption><div class="phone" id="over"></div></figure>
+    <figure class="shot" data-id="shack"><figcaption>Crab Shack <span>· the Skins tab (A and C show Upgrades)</span></figcaption><div class="phone" id="shack"></div></figure>
+  </div>
+</div>
+<script src="mockup-kit.js"></script>
+<script>
+const W = 844, H = 390, INK = '#34253A';
+K.INK = INK;
+const T = (x, y, s, cls, a = '') => `<text x="${x}" y="${y}" class="${cls}" ${a}>${s}</text>`;
+const tape = (x, y, w, r = 0) => `<rect x="${x}" y="${y}" width="${w}" height="16" fill="#F3E6B5" opacity=".88" transform="rotate(${r} ${x + w / 2} ${y + 8})" filter="url(#wob)"/>`;
+// paper piece: flat fill, wobbly edge, soft shadow
+const paper = (d, fill, o = {}) => `<g filter="url(#drop)"><path d="${d}" fill="${fill}" stroke="${o.ink || 'none'}" stroke-width="${o.sw || 0}" filter="url(#wob${o.big ? 'Big' : ''})"/></g>`;
+const rr = (x, y, w, h, r) => `M${x + r},${y} h${w - 2 * r} q${r},0 ${r},${r} v${h - 2 * r} q0,${r} ${-r},${r} h${-(w - 2 * r)} q${-r},0 ${-r},${-r} v${-(h - 2 * r)} q0,${-r} ${r},${-r}Z`;
+function label(x, y, w, h, fill, o = {}) {
+  return `<g ${o.rot ? `transform="rotate(${o.rot} ${x + w / 2} ${y + h / 2})"` : ''} filter="url(#sticker)"><path d="${rr(x, y, w, h, o.r ?? 12)}" fill="${fill}" stroke="${INK}" stroke-width="3.2"/></g>`;
+}
+function bubbleTalk(x, y, w, h, tx, ty, lines, size = 17) {
+  const bx = tx > x + w / 2 ? x + w * .65 : x + w * .35;
+  let s = `<g filter="url(#sticker)"><path d="M${x + 18},${y} h${w - 36} q18,0 18,18 v${h - 36} q0,18 -18,18 H${bx + 12} L${tx},${ty} L${bx - 10},${y + h} H${x + 18} q-18,0 -18,-18 v${-(h - 36)} q0,-18 18,-18Z" fill="#FFFBF0" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/></g>`;
+  lines.forEach((l, i) => s += T(x + w / 2, y + 28 + i * (size + 4), l, 'B', `font-size="${size}" fill="${INK}" text-anchor="middle"`));
+  return s;
+}
+function paperReef(dim = 0) {
+  let s = `<rect width="${W}" height="${H}" fill="#C9A27A"/>`;
+  s += `<rect x="0" y="0" width="${W}" height="48" fill="#FFF3D6"/>`;
+  s += paper(`M-10,44 q40,-10 80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 V${H} H-10Z`, '#5C9BDC');
+  s += paper(`M-10,120 q90,-26 200,-6 t220,4 t220,-10 t240,8 V${H} H-10Z`, '#3E7CC2', { big: 1 });
+  s += paper(`M-10,250 q120,-34 260,-8 t260,6 t340,-14 V${H} H-10Z`, '#26508A', { big: 1 });
+  for (const [x, y] of [[90, 80], [260, 70], [500, 90], [700, 76]]) s += `<path d="M${x},${y} q12,-8 24,0 q12,8 24,0" fill="none" stroke="#BFE2FF" stroke-width="3" stroke-linecap="round" opacity=".8"/>`;
+  s += paper(`M-10,348 q70,-22 150,-8 t170,4 t170,-12 t190,8 t200,-6 V${H} H-10Z`, '#F2D59A', { big: 1 });
+  for (let i = 0; i < 30; i++) s += `<circle cx="${(i * 89) % W}" cy="${362 + (i * 29) % 22}" r="${1.5 + (i % 3)}" fill="#D4A960"/>`;
+  s += `<g filter="url(#sticker)">${K.coral(320, 356, .85, '#F2708A')}</g><g filter="url(#sticker)">${K.kelp(60, 372, 120, '#7DBB4B')}${K.kelp(88, 374, 80, '#5FA33A', { w: 10 })}</g>`;
+  s += `<g filter="url(#sticker)">${K.coral(470, 360, .9, '#F59A3C')}${K.kelp(790, 374, 140, '#7DBB4B')}</g>`;
+  if (dim) s += `<rect width="${W}" height="${H}" fill="#2A1B2E" opacity="${dim}"/>`;
+  return s;
+}
+
+// HOME: inside a shoebox
+(function () {
+  let s = `<rect width="${W}" height="${H}" fill="#B98F64"/>`;
+  s += `<path d="M0,0 L${W},0 L${W - 40},28 L40,28Z" fill="#D4AE84"/><path d="M0,0 L40,28 L40,${H - 26} L0,${H}Z" fill="#A47C54"/><path d="M${W},0 L${W - 40},28 L${W - 40},${H - 26} L${W},${H}Z" fill="#A47C54"/><path d="M0,${H} L40,${H - 26} L${W - 40},${H - 26} L${W},${H}Z" fill="#8E6A46"/>`;
+  s += `<rect x="40" y="28" width="${W - 80}" height="${H - 54}" fill="#FFF3D6"/>`;
+  s += paper(`M40,170 q60,-14 120,0 t120,0 t120,0 t120,0 t120,0 t120,0 t40,0 V${H - 26} H40Z`, '#5C9BDC');
+  s += paper(`M40,240 q90,-20 190,-4 t200,4 t200,-8 t214,6 V${H - 26} H40Z`, '#3E7CC2', { big: 1 });
+  s += paper(`M40,318 q80,-16 170,-4 t180,4 t180,-8 t234,4 V${H - 26} H40Z`, '#F2D59A', { big: 1 });
+  s += `<g filter="url(#sticker)"><circle cx="720" cy="90" r="30" fill="#FFD24A" stroke="${INK}" stroke-width="3.2"/></g>`;
+  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; s += `<path d="M${720 + Math.cos(a) * 40},${90 + Math.sin(a) * 40} l${Math.cos(a) * 12},${Math.sin(a) * 12}" stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/>`; }
+  s += `<path d="M720,90 m-12,2 q12,10 24,0 M710,82 h4 M726,82 h4" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  // string holding the sun
+  s += `<path d="M720,28 V58" stroke="${INK}" stroke-width="1.5"/>`;
+  // title letters cut from coloured paper
+  const L = [['P', '#F59A3C', -6], ['U', '#F2708A', 4], ['F', '#7DBB4B', -3], ['F', '#3E7CC2', 6]];
+  L.forEach(([c, col, r], i) => {
+    const x = 70 + i * 76, y = 42;
+    s += `<g transform="rotate(${r} ${x + 34} ${y + 44})" filter="url(#sticker)"><path d="${rr(x, y, 68, 86, 14)}" fill="${col}" stroke="${INK}" stroke-width="3.2"/></g>`;
+    s += T(x + 34, y + 70, c, 'D o', `font-size="64" fill="#FFFBF0" stroke-width="7" text-anchor="middle" transform="rotate(${r} ${x + 34} ${y + 44})"`);
+  });
+  s += tape(84, 34, 50, -8) + tape(300, 36, 50, 10);
+  s += label(100, 136, 220, 30, '#FFFBF0', { rot: -2, r: 8 }) + T(210, 157, 'REEF RUSH', 'D', `font-size="20" fill="${INK}" text-anchor="middle" letter-spacing="3" transform="rotate(-2 210 151)"`);
+  // stats on masking tape
+  s += `<g transform="rotate(1.5 210 196)"><rect x="70" y="180" width="290" height="30" fill="#F3E6B5" filter="url(#wob)"/></g>`;
+  s += T(215, 201, 'BEST 2,481 · 1,204 m · 412 pearls', 'B', `font-size="15" fill="${INK}" text-anchor="middle"`);
+  // Puff on a popsicle stick
+  s += `<rect x="452" y="232" width="14" height="110" rx="6" fill="#E6C08A" stroke="${INK}" stroke-width="3"/>`;
+  s += `<g filter="url(#sticker)">${K.puff(462, 210, 46, { a: .45, eye: 'grin', rot: -8 })}</g>`;
+  // Chef puppet peeking from the right wall, Crab from bottom-left
+  s += `<rect x="770" y="250" width="12" height="90" rx="5" fill="#E6C08A" stroke="${INK}" stroke-width="3"/>`;
+  s += `<g filter="url(#sticker)">${K.chef(776, 226, .62, { knife: true })}</g>`;
+  // Play sticker, right thumb
+  s += `<g filter="url(#sticker)"><circle cx="634" cy="244" r="64" fill="#F2708A" stroke="${INK}" stroke-width="4"/></g>`;
+  s += `<circle cx="634" cy="244" r="50" fill="none" stroke="#FFFBF0" stroke-width="3" stroke-dasharray="6 7"/>`;
+  s += T(634, 258, 'PLAY', 'D o', `font-size="38" fill="#FFFBF0" stroke-width="7" text-anchor="middle"`);
+  s += tape(596, 176, 46, -20);
+  // menu stickers, bottom-left
+  const m = [['How to play', '#FFFBF0'], ['Settings', '#FFFBF0'], ['Records', '#FFFBF0'], ['Crab Shack', '#F59A3C']];
+  m.forEach(([t, c], i) => {
+    const x = 60 + i * 92, y = 300, r = [-3, 2, -2, 3][i];
+    s += label(x, y, 84, 40, c, { rot: r, r: 10 });
+    s += T(x + 42, y + 26, t, 'B', `font-size="12" fill="${INK}" text-anchor="middle" transform="rotate(${r} ${x + 42} ${y + 20})"`);
+  });
+  s += `<g filter="url(#sticker)">${K.crab(372, 300, .26)}</g>`;
+  document.getElementById('home').innerHTML = K.frame(W, H, s, '');
+})();
+
+// HUD
+(function () {
+  let s = paperReef();
+  for (let i = 0; i < 6; i++) { const px = 340 + i * 34, py = 150 + Math.sin(i * .9) * 18; s += `<circle cx="${px}" cy="${py}" r="11" fill="#FFFBF0"/>` + K.pearl(px, py, 7, { ink: INK }); }
+  for (const [x, y, r] of [[300, 250, 9], [318, 272, 6], [540, 236, 7], [700, 120, 10]]) s += K.bubble(x, y, r, { ink: '#1E3F6E' });
+  s += `<g filter="url(#sticker)">${K.jelly(640, 214, .9)}</g>`;
+  s += `<g filter="url(#sticker)">${K.shark(760, 300, .55)}</g>`;
+  s += `<path d="M700,300 L612,300" stroke="#F2708A" stroke-width="5" stroke-dasharray="10 8" stroke-linecap="round"/><path d="M612,300 l14,-10 v20Z" fill="#F2708A"/>`;
+  for (let i = 0; i < 6; i++) s += K.bubble(176 - i * 16, 204 + (i % 2 ? 6 : -6), 6 - i * .6, { op: .85 - i * .1, ink: '#1E3F6E' });
+  s += `<g filter="url(#sticker)">${K.puff(214, 200, 30, { a: .25, eye: 'hyper', rot: -4 })}</g>`;
+  s += label(178, 128, 78, 28, '#FFD24A', { rot: -8, r: 14 }) + T(217, 148, 'BOOST!', 'D', `font-size="16" fill="${INK}" text-anchor="middle" transform="rotate(-8 217 142)"`);
+  // O2 + Mega paper strips
+  s += `<rect x="44" y="6" width="236" height="36" fill="#FFFBF0" filter="url(#wob)"/><rect x="44" y="6" width="236" height="36" fill="none" stroke="${INK}" stroke-width="2" opacity=".25" filter="url(#wob)"/>`;
+  s += T(56, 29, 'O₂', 'D', `font-size="16" fill="#26508A"`);
+  s += `<rect x="84" y="12" width="186" height="14" rx="3" fill="#D9CDB4"/><rect x="84" y="12" width="${186 * .64}" height="14" rx="3" fill="#3E7CC2" filter="url(#wob)"/>`;
+  for (let i = 1; i < 10; i++) s += `<path d="M${84 + i * 18.6},12 v14" stroke="#FFFBF0" stroke-width="1.4" opacity=".7"/>`;
+  s += `<rect x="84" y="29" width="186" height="8" rx="2" fill="#D9CDB4"/><rect x="84" y="29" width="${186 * .42}" height="8" rx="2" fill="#FFB020" filter="url(#wob)"/>`;
+  s += tape(36, 0, 30, -30) + tape(262, 0, 30, 28);
+  // score centre
+  s += label(318, 4, 214, 40, '#FFFBF0', { r: 14 });
+  s += T(334, 34, '2,481', 'D', `font-size="27" fill="${INK}"`);
+  s += `<path d="M440,12 v24" stroke="${INK}" stroke-width="2" opacity=".25"/>`;
+  s += T(452, 22, '1,204 m', 'B', `font-size="13" fill="${INK}"`);
+  s += K.pearl(458, 33, 5.5, { ink: INK }) + T(468, 38, '37', 'B', `font-size="13" fill="${INK}"`);
+  // FLOW stars right
+  s += `<rect x="568" y="6" width="176" height="36" fill="#FFFBF0" filter="url(#wob)"/>`;
+  s += T(584, 30, 'FLOW', 'D', `font-size="15" fill="${INK}"`);
+  const star = (cx, cy, r, fill) => { let d = ''; for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr2 = k % 2 ? r * .48 : r; d += (k ? 'L' : 'M') + (cx + Math.cos(a) * rr2).toFixed(1) + ',' + (cy + Math.sin(a) * rr2).toFixed(1); } return `<path d="${d}Z" fill="${fill}" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>`; };
+  for (let i = 0; i < 5; i++) s += star(642 + i * 22, 24, 11, i < 3 ? '#FFD24A' : '#E8DCC2');
+  s += tape(730, 0, 26, 24);
+  // pause sticker
+  s += `<g filter="url(#sticker)"><circle cx="778" cy="24" r="19" fill="#F2708A" stroke="${INK}" stroke-width="3"/></g><rect x="770" y="15" width="5" height="18" rx="2" fill="#FFFBF0"/><rect x="781" y="15" width="5" height="18" rx="2" fill="#FFFBF0"/>`;
+  // Blitz marker as a small sticker under the FLOW strip
+  s += label(718, 60, 82, 26, '#3E7CC2', { r: 10 }) + T(759, 78, 'Blitz 84 m', 'B', `font-size="12" fill="#FFFBF0" text-anchor="middle"`);
+  s += K.thumbs(W, H);
+  document.getElementById('hud').innerHTML = K.frame(W, H, s, '');
+})();
+
+// GAME OVER: report card
+(function () {
+  let s = paperReef(.42);
+  s += `<g filter="url(#sticker)">${K.puff(110, 220, 34, { a: 0, eye: 'x', rot: 168 })}</g>`;
+  s += `<g transform="rotate(-2 420 180)"><g filter="url(#drop)"><path d="M224,24 H616 V334 H224Z" fill="#FFFBF0" filter="url(#wob)"/></g>`;
+  for (let i = 0; i < 9; i++) s += `<path d="M236,${98 + i * 26} H604" stroke="#9CC3E8" stroke-width="1.5"/>`;
+  s += `<path d="M262,24 V334" stroke="#F2708A" stroke-width="1.5"/>`;
+  s += T(420, 66, "PUFF'S REPORT CARD", 'D', `font-size="25" fill="${INK}" text-anchor="middle"`);
+  s += T(282, 116, 'Score', 'M', `font-size="16" fill="${INK}"`) + T(590, 122, '2,481', 'D', `font-size="30" fill="#D94A6A" text-anchor="end"`);
+  s += T(282, 146, 'Distance', 'M', `font-size="16" fill="${INK}"`) + T(590, 148, '1,204 m', 'B', `font-size="18" fill="${INK}" text-anchor="end"`);
+  s += T(282, 172, 'Bonks', 'M', `font-size="16" fill="${INK}"`) + T(410, 172, '6', 'B', `font-size="18" fill="${INK}" text-anchor="end"`);
+  s += T(440, 172, 'Dodges', 'M', `font-size="16" fill="${INK}"`) + T(590, 172, '14', 'B', `font-size="18" fill="${INK}" text-anchor="end"`);
+  s += T(282, 198, 'Escapes', 'M', `font-size="16" fill="${INK}"`) + T(410, 198, '2', 'B', `font-size="18" fill="${INK}" text-anchor="end"`);
+  s += T(440, 198, 'Pearls', 'M', `font-size="16" fill="${INK}"`) + T(590, 198, '+37', 'B', `font-size="18" fill="${INK}" text-anchor="end"`);
+  s += T(282, 232, 'Teacher says: “Out of air. Breathe more.”', 'M', `font-size="14" fill="#6A5A70"`);
+  s += `</g>`;
+  s += tape(230, 16, 60, -12) + tape(520, 14, 60, 8);
+  // gold star sticker
+  const sx = 578, sy = 268; let d = ''; for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 18 : 37; d += (k ? 'L' : 'M') + (sx + Math.cos(a) * r).toFixed(1) + ',' + (sy + Math.sin(a) * r).toFixed(1); }
+  s += `<g filter="url(#sticker)" transform="rotate(10 ${sx} ${sy})"><path d="${d}Z" fill="#FFD24A" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/></g>`;
+  s += T(sx, sy + 2, 'NEW', 'D', `font-size="13" fill="${INK}" text-anchor="middle"`) + T(sx, sy + 16, 'BEST', 'D', `font-size="13" fill="${INK}" text-anchor="middle"`);
+  // buttons
+  s += label(270, 316, 120, 52, '#FFFBF0', { rot: -2, r: 16 }) + T(330, 349, 'Home', 'D', `font-size="22" fill="${INK}" text-anchor="middle"`);
+  s += label(430, 308, 190, 64, '#F2708A', { rot: 2, r: 20 }) + T(525, 350, 'AGAIN!', 'D o', `font-size="32" fill="#FFFBF0" stroke-width="7" text-anchor="middle"`);
+  s += `<g filter="url(#sticker)">${K.blitz(752, 250, .6, { wink: true })}</g>`;
+  s += bubbleTalk(640, 96, 186, 86, 728, 222, ['Popped already,', 'Balloon? Hah!'], 17);
+  document.getElementById('over').innerHTML = K.frame(W, H, s, '');
+})();
+
+// CRAB SHACK: Skins
+(function () {
+  let s = `<rect width="${W}" height="${H}" fill="#C9A27A"/>`;
+  for (let i = 0; i < 12; i++) s += `<path d="M0,${i * 34} H${W}" stroke="#B48C62" stroke-width="2" opacity=".6"/>`;
+  // cardboard counter with crab
+  s += `<g filter="url(#sticker)">${K.crab(140, 262, .9)}</g>`;
+  s += `<g filter="url(#drop)"><path d="M30,282 H262 V${H + 4} H30Z" fill="#A47C54" filter="url(#wob)"/></g>`;
+  s += label(54, 300, 184, 40, '#FFFBF0', { rot: -3, r: 8 }) + T(146, 327, 'CRAB SHACK', 'D', `font-size="22" fill="${INK}" text-anchor="middle" transform="rotate(-3 146 320)"`);
+  s += T(146, 364, 'est. last Tuesday', 'M', `font-size="13" fill="#FFF3D6" text-anchor="middle"`);
+  s += bubbleTalk(60, 76, 196, 70, 150, 180, ['Pink? Bold choice,', 'kid.'], 17);
+  // back + wallet
+  s += label(44, 10, 86, 36, '#FFFBF0', { r: 10 }) + T(87, 34, '◂ Back', 'B', `font-size="15" fill="${INK}" text-anchor="middle"`);
+  s += label(682, 10, 118, 36, '#26508A', { r: 10 }) + `${K.pearl(702, 28, 8, { ink: INK })}` + T(788, 35, '412', 'D', `font-size="20" fill="#FFFBF0" text-anchor="end"`);
+  // tabs
+  s += label(300, 12, 120, 34, '#E8DCC2', { r: 10 }) + T(360, 35, 'Upgrades', 'B', `font-size="15" fill="${INK}" text-anchor="middle"`);
+  s += label(430, 8, 120, 40, '#F59A3C', { r: 10, rot: -2 }) + T(490, 35, 'Skins', 'D', `font-size="20" fill="${INK}" text-anchor="middle"`);
+  // skin sheet of stickers
+  s += `<g filter="url(#drop)"><rect x="290" y="62" width="510" height="314" rx="6" fill="#FFFBF0" filter="url(#wob)"/></g>`;
+  s += tape(282, 56, 54, -20) + tape(760, 56, 54, 18);
+  const skins = [['Sunny', null, 'On'], ['Blush', 'Blush', 'pick'], ['Lagoon', 'Lagoon', '400'], ['Mint', 'Mint', '750'], ['Grape', 'Grape', '1,200'], ['Golden', 'gold', 'lock']];
+  skins.forEach(([n, sk, p], i) => {
+    const cx = 380 + (i % 3) * 166, cy = 136 + Math.floor(i / 3) * 140;
+    const sel = p === 'pick';
+    if (sel) s += `<circle cx="${cx}" cy="${cy}" r="56" fill="#FFE1EA" stroke="#F2708A" stroke-width="3" stroke-dasharray="7 6"/>`;
+    const lock = p === 'lock';
+    s += `<g filter="url(#sticker)" ${lock ? 'opacity=".55"' : ''}>${K.puff(cx + 8, cy - 2, 30, { a: .35, eye: lock ? 'hyper' : 'grin', skin: sk === 'gold' ? null : sk, gold: sk === 'gold' })}</g>`;
+    if (lock) s += `<g transform="translate(${cx + 30} ${cy + 18})"><rect x="-12" y="-4" width="24" height="20" rx="4" fill="#6A5A70" stroke="${INK}" stroke-width="2.6"/><path d="M-7,-4 v-6 a7 7 0 0 1 14,0 v6" fill="none" stroke="${INK}" stroke-width="2.6"/></g>`;
+    s += T(cx, cy + 50, n, 'D', `font-size="18" fill="${INK}" text-anchor="middle"`);
+    if (p === 'On') s += label(cx - 34, cy + 58, 68, 24, '#7DBB4B', { r: 10 }) + T(cx, cy + 75, 'Wearing', 'B', `font-size="12" fill="#FFFBF0" text-anchor="middle"`);
+    else if (lock) s += T(cx, cy + 74, 'Beat Blitz in the', 'M', `font-size="12" fill="#6A5A70" text-anchor="middle"`) + T(cx, cy + 89, 'Great Reef Race', 'M', `font-size="12" fill="#6A5A70" text-anchor="middle"`);
+    else {
+      const price = sel ? '150' : p, poor = p === '750' || p === '1,200';
+      s += label(cx - 40, cy + 58, 80, 26, sel ? '#F2708A' : '#FFFBF0', { r: 12 }) + `${K.pearl(cx - 22, cy + 71, 6, { ink: INK })}` + T(cx + 30, cy + 77, price, 'B', `font-size="15" fill="${sel ? '#FFFBF0' : poor ? '#B8395A' : INK}" text-anchor="end"`);
+    }
+  });
+  document.getElementById('shack').innerHTML = K.frame(W, H, s, '');
+})();
+K.solo(); K.zonesToggle();
+</script>
+</body></html>
