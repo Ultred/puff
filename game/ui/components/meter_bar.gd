@@ -17,13 +17,16 @@ var value: float = 1.0:
 		if _shader != null:
 			_shader.set_shader_parameter(&"amount", value)
 
+## Source px per logic px when set before the bar enters the tree (to fit a height or width); else the scale token.
+var divisor: float = 0.0
 var _shader: ShaderMaterial
 var _alarm: bool = false
 var _clock: float = 0.0
 
 
 func _ready() -> void:
-	texture = UiArt.texture(piece, scale_token)
+	var art_scale: Variant = divisor if divisor > 0.0 else scale_token
+	texture = UiArt.texture(piece, art_scale)
 	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	custom_minimum_size = texture.get_size()

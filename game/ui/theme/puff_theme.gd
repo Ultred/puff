@@ -14,6 +14,9 @@ const LABEL_STYLES := {
 	&"StatusLabel": [&"display", &"status", &"text_small"],
 }
 
+## Styles drawn over the scene get a soft drop shadow under their outline so they read on any background.
+const SHADOWED: Array[StringName] = [&"HudNumber", &"HudSmall", &"HudLabel", &"StatusLabel"]
+
 static var _theme: Theme
 
 
@@ -41,6 +44,12 @@ static func _labels(t: Theme) -> void:
 		t.set_font(&"font", style, UiTokens.font(spec[0]))
 		t.set_font_size(&"font_size", style, UiTokens.type_size(spec[1]))
 		t.set_constant(&"outline_size", style, UiTokens.outline(spec[2]))
+	for style: StringName in SHADOWED:
+		t.set_color(&"font_shadow_color", style, UiTokens.color(&"shadow"))
+		t.set_constant(&"shadow_offset_x", style, 0)
+		t.set_constant(&"shadow_offset_y", style, UiTokens.outline(&"shadow"))
+		t.set_constant(&"shadow_outline_size", style, UiTokens.outline(LABEL_STYLES[style][2]))
+	t.set_color(&"font_color", &"HudSmall", UiTokens.color(&"cream_soft"))
 	t.set_type_variation(&"InkLabel", &"Label")
 	t.set_font(&"font", &"InkLabel", UiTokens.font(&"bold"))
 	t.set_color(&"font_color", &"InkLabel", UiTokens.color(&"ink"))

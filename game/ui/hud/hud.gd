@@ -1,8 +1,9 @@
 class_name Hud
 extends CanvasLayer
-## The in-run HUD on the sky strip, built from the ChatGPT UI kit (the same pieces as the menus): the buoy with the
-## O2 bar (water revealed by amount) and the gold Mega bar top-left, FLOW pips on a sign, the score and distance plank,
-## the pearl on a sign and the round pause button. Numbers are real text on top.
+## The in-run HUD over the top of the scene, built from the ChatGPT UI kit (the same pieces as the menus): the O2 bar
+## (water revealed by amount) with the gold Mega bar under it top-left, FLOW pips in the middle, then the score and
+## distance and the pearl count as clean text (no boards), and the round pause button. Everything sits on one row of
+## hud.board_h inside the safe area, over a soft shade that lifts it off the scene.
 ## The run scene feeds it with show_state({o2, mega, flow, fever, score, distance, pearls}); o2 and mega are 0..1.
 ## Low O2 flashes the water and emits low_o2_changed, which drives the WarnRing round Puff.
 
@@ -13,11 +14,13 @@ var _low: bool = false
 
 @onready var _root: Control = $Root
 @onready var _sky: TextureRect = $Root/Sky
+@onready var _shade: TextureRect = $Root/Shade
+@onready var _row: HBoxContainer = $Root/Safe/Row
 @onready var _o2_board: O2Board = $Root/Safe/Row/O2Board
-@onready var _flow: FlowPips = $Root/Safe/Row/FlowBoard/FlowPips
-@onready var _score_board: PlankPanel = $Root/Safe/Row/ScoreBoard
-@onready var _score: Label = $Root/Safe/Row/ScoreBoard/ScoreRow/Score
-@onready var _distance: Label = $Root/Safe/Row/ScoreBoard/ScoreRow/Distance
+@onready var _flow: FlowPips = $Root/Safe/Row/FlowPips
+@onready var _score_row: HBoxContainer = $Root/Safe/Row/ScoreRow
+@onready var _score: Label = $Root/Safe/Row/ScoreRow/Score
+@onready var _distance: Label = $Root/Safe/Row/ScoreRow/Distance
 @onready var _pearls: PearlCounter = $Root/Safe/Row/Pearls
 @onready var _pause: RoundButton = $Root/Safe/Row/Pause
 @onready var _status: StatusWord = $Root/Status
@@ -26,11 +29,22 @@ var _low: bool = false
 func _ready() -> void:
 	_root.theme = PuffTheme.get_theme()
 	_build_sky()
-	var gap: int = int(UiTokens.size(&"gap"))
-	$Root/Safe/Row.add_theme_constant_override(&"separation", gap)
-	$Root/Safe/Row/ScoreBoard/ScoreRow.add_theme_constant_override(&"separation", gap)
-	for board: Control in [$Root/Safe/Row/FlowBoard, _score_board, _pearls]:
-		board.custom_minimum_size.y = UiTokens.hud(&"board_h")
+	var gap: float = UiTokens.hud(&"gap")
+	var board_h: float = UiTokens.hud(&"board_h")
+	_row.add_theme_constant_override(&"separation", int(gap))
+	_score_row.add_theme_constant_override(&"separation", int(gap * 0.5))
+	for item: Control in [_flow, _score_row, _pearls]:
+		item.custom_minimum_size.y = board_h
+	_score.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	# The distance sits on the score's baseline: bottom-aligned, lifted by the difference in the two fonts' descent.
+	_distance.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_distance.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	var big: Font = _score.get_theme_font(&"font")
+	var small: Font = _distance.get_theme_font(&"font")
+	var big_size: int = _score.get_theme_font_size(&"font_size")
+	var small_size: int = _distance.get_theme_font_size(&"font_size")
+	var baseline: float = (board_h + big.get_ascent(big_size) - big.get_descent(big_size)) * 0.5
+	_distance.custom_minimum_size.y = baseline + small.get_descent(small_size)
 	_pause.pressed.connect(pause_pressed.emit)
 
 
@@ -71,11 +85,19 @@ func _set_low(low: bool) -> void:
 
 
 func _build_sky() -> void:
+	_sky.texture = _vertical(UiTokens.color(&"sky_top"), UiTokens.color(&"sky_bottom"))
+	_sky.offset_bottom = Tuning.data.num("field.surface_y")
+	var clear: Color = UiTokens.color(&"hud_shade")
+	clear.a = 0.0
+	_shade.texture = _vertical(UiTokens.color(&"hud_shade"), clear)
+	_shade.offset_bottom = UiTokens.hud(&"edge") + UiTokens.hud(&"board_h") + UiTokens.hud(&"shade_extra")
+
+
+static func _vertical(top: Color, bottom: Color) -> GradientTexture2D:
 	var gradient := Gradient.new()
-	gradient.set_color(0, UiTokens.color(&"sky_top"))
-	gradient.set_color(1, UiTokens.color(&"sky_bottom"))
+	gradient.set_color(0, top)
+	gradient.set_color(1, bottom)
 	var fill := GradientTexture2D.new()
 	fill.gradient = gradient
 	fill.fill_to = Vector2(0.0, 1.0)
-	_sky.texture = fill
-	_sky.offset_bottom = Tuning.data.num("field.surface_y")
+	return fill

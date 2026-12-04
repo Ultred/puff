@@ -41,7 +41,6 @@ piece = &"panel"
 
 [node name="Pearls" parent="Row/Buttons" instance=ExtResource("8")]
 layout_mode = 2
-piece = &"sign"
 
 [node name="Icons" type="HBoxContainer" parent="Row/Buttons"]
 layout_mode = 2

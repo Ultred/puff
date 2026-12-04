@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://ui/hud/hud.gd" id="1"]
 [ext_resource type="Script" path="res://ui/components/safe_area.gd" id="2"]
-[ext_resource type="PackedScene" path="res://ui/components/plank_panel.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://ui/components/o2_board.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://ui/components/flow_pips.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://ui/components/pearl_counter.tscn" id="6"]
@@ -30,6 +29,14 @@ grow_horizontal = 2
 mouse_filter = 2
 expand_mode = 1
 
+[node name="Shade" type="TextureRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+mouse_filter = 2
+expand_mode = 1
+
 [node name="Safe" type="MarginContainer" parent="Root"]
 layout_mode = 1
 anchors_preset = 15
@@ -47,21 +54,15 @@ mouse_filter = 2
 
 [node name="O2Board" parent="Root/Safe/Row" instance=ExtResource("4")]
 layout_mode = 2
-size_flags_vertical = 0
 
 [node name="LeftGap" type="Control" parent="Root/Safe/Row"]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="FlowBoard" parent="Root/Safe/Row" instance=ExtResource("3")]
+[node name="FlowPips" parent="Root/Safe/Row" instance=ExtResource("5")]
 layout_mode = 2
 size_flags_vertical = 0
-piece = &"sign"
-scale_token = &"hud_scale"
-
-[node name="FlowPips" parent="Root/Safe/Row/FlowBoard" instance=ExtResource("5")]
-layout_mode = 2
 pip_token = &"hud_pip"
 
 [node name="RightGap" type="Control" parent="Root/Safe/Row"]
@@ -69,23 +70,17 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="ScoreBoard" parent="Root/Safe/Row" instance=ExtResource("3")]
+[node name="ScoreRow" type="HBoxContainer" parent="Root/Safe/Row"]
 layout_mode = 2
 size_flags_vertical = 0
-piece = &"panel"
-scale_token = &"hud_scale"
-inside_nails = true
+mouse_filter = 2
 
-[node name="ScoreRow" type="HBoxContainer" parent="Root/Safe/Row/ScoreBoard"]
-layout_mode = 2
-alignment = 1
-
-[node name="Score" type="Label" parent="Root/Safe/Row/ScoreBoard/ScoreRow"]
+[node name="Score" type="Label" parent="Root/Safe/Row/ScoreRow"]
 layout_mode = 2
 theme_type_variation = &"HudNumber"
 text = "0"
 
-[node name="Distance" type="Label" parent="Root/Safe/Row/ScoreBoard/ScoreRow"]
+[node name="Distance" type="Label" parent="Root/Safe/Row/ScoreRow"]
 layout_mode = 2
 theme_type_variation = &"HudSmall"
 text = "0 m"
@@ -93,14 +88,12 @@ text = "0 m"
 [node name="Pearls" parent="Root/Safe/Row" instance=ExtResource("6")]
 layout_mode = 2
 size_flags_vertical = 0
-piece = &"sign"
-scale_token = &"hud_scale"
-inside_nails = true
 
 [node name="Pause" parent="Root/Safe/Row" instance=ExtResource("7")]
 layout_mode = 2
 size_flags_vertical = 0
 piece = &"btn_pause"
+size_token = &"hud_button"
 
 [node name="Status" parent="Root" instance=ExtResource("8")]
 layout_mode = 0
