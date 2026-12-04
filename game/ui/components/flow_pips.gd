@@ -15,7 +15,7 @@ var _clock: float = 0.0
 func _ready() -> void:
 	alignment = BoxContainer.ALIGNMENT_CENTER
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_theme_constant_override(&"separation", int(UiTokens.size(&"gap") * 0.5))
+	add_theme_constant_override(&"separation", int(UiTokens.size(&"gap_tight")))
 	var label := Label.new()
 	label.theme_type_variation = &"HudLabel"
 	label.text = Tuning.data.text("strings.hud.flow_label")

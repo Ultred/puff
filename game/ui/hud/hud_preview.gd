@@ -16,9 +16,10 @@ func _ready() -> void:
 	_hud.low_o2_changed.connect(_ring.set_active)
 	_ring.place(_puff_at(), PUFF_RADIUS)
 	var low: bool = OS.get_cmdline_user_args().has("--low")
+	var long: bool = OS.get_cmdline_user_args().has("--long")
 	_hud.show_state({"o2": 0.18 if low else 0.64, "mega": 0.42, "flow": 3, "fever": false,
-		"score": 12340, "distance": 846, "pearls": 125})
-	_hud.pop_status(STATUS_KEYS[0], _puff_at() - Vector2(0.0, PUFF_RADIUS * 1.6))
+		"score": 250000 if long else 12340, "distance": 4200 if long else 846, "pearls": 999 if long else 125})
+	_hud.pop_status(STATUS_KEYS[0], _puff_at(), PUFF_RADIUS)
 	Screenshot.capture_if_asked(self, 30)
 
 
@@ -31,7 +32,7 @@ func _process(delta: float) -> void:
 		"score": int(_t * 137.0), "distance": int(_t * 12.0), "pearls": int(_t)})
 	if int(_t / 2.0) != _word:
 		_word = int(_t / 2.0)
-		_hud.pop_status(STATUS_KEYS[_word % STATUS_KEYS.size()], _puff_at() - Vector2(0.0, PUFF_RADIUS * 1.6))
+		_hud.pop_status(STATUS_KEYS[_word % STATUS_KEYS.size()], _puff_at(), PUFF_RADIUS)
 
 
 func _draw() -> void:

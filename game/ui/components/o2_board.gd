@@ -14,7 +14,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	add_theme_constant_override(&"separation", int(UiTokens.hud(&"gap") * 0.5))
+	add_theme_constant_override(&"separation", int(UiTokens.size(&"gap_tight")))
 	var board_h: float = UiTokens.hud(&"board_h")
 	var icon_side: float = UiTokens.hud(&"o2_icon")
 	var icons := Control.new()

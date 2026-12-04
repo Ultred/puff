@@ -2,6 +2,7 @@ extends Control
 ## The status words over the three backgrounds they meet in a run (open water, the light sky strip, a busy reef), for
 ## checking how they read on the PC (not loaded by the game). Each column has its own word over a stand-in Puff.
 ## Run: godot --path game res://ui/components/status_preview.tscn -- --word=boost --shot=../build/ui/status_boost.png
+## (add --top to put Puff near the HUD, where the word goes below-right)
 
 const REEF := ["res://assets/world/shallows/far.png", "res://assets/world/shallows/mid.png"]
 const PROPS := ["res://assets/world/shallows/brain_coral.png", "res://assets/world/shallows/sea_fan.png",
@@ -9,11 +10,13 @@ const PROPS := ["res://assets/world/shallows/brain_coral.png", "res://assets/wor
 const PUFF_RADIUS := 30.0
 
 var _word: String = "boost"
+var _top: bool = false
 
 
 func _ready() -> void:
 	theme = PuffTheme.get_theme()
 	for arg: String in OS.get_cmdline_user_args():
+		_top = _top or arg == "--top"
 		if arg.begins_with("--word="):
 			_word = arg.trim_prefix("--word=")
 	_build_reef()
@@ -21,7 +24,7 @@ func _ready() -> void:
 	for i: int in cols:
 		var word := StatusWord.new()
 		add_child(word)
-		word.pop(_word, _puff_at(i) - Vector2(0.0, PUFF_RADIUS * 1.6), PUFF_RADIUS)
+		word.pop(_word, _puff_at(i), PUFF_RADIUS)
 	Screenshot.capture_if_asked(self, 24)
 
 
@@ -61,4 +64,4 @@ func _draw() -> void:
 
 func _puff_at(column: int) -> Vector2:
 	var view: Vector2 = get_viewport_rect().size
-	return Vector2(view.x / 3.0 * (column + 0.3), view.y * 0.55)
+	return Vector2(view.x / 3.0 * (column + 0.3), view.y * (0.14 if _top else 0.55))

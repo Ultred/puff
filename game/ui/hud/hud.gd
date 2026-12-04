@@ -11,6 +11,7 @@ signal low_o2_changed(low: bool)
 signal pause_pressed
 
 var _low: bool = false
+var _digits: int = 0
 
 @onready var _root: Control = $Root
 @onready var _sky: TextureRect = $Root/Sky
@@ -32,19 +33,13 @@ func _ready() -> void:
 	var gap: float = UiTokens.hud(&"gap")
 	var board_h: float = UiTokens.hud(&"board_h")
 	_row.add_theme_constant_override(&"separation", int(gap))
-	_score_row.add_theme_constant_override(&"separation", int(gap * 0.5))
+	_score_row.add_theme_constant_override(&"separation", int(UiTokens.size(&"gap_tight")))
 	for item: Control in [_flow, _score_row, _pearls]:
 		item.custom_minimum_size.y = board_h
 	_score.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	# The distance sits on the score's baseline: bottom-aligned, lifted by the difference in the two fonts' descent.
 	_distance.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_distance.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	var big: Font = _score.get_theme_font(&"font")
-	var small: Font = _distance.get_theme_font(&"font")
-	var big_size: int = _score.get_theme_font_size(&"font_size")
-	var small_size: int = _distance.get_theme_font_size(&"font_size")
-	var baseline: float = (board_h + big.get_ascent(big_size) - big.get_descent(big_size)) * 0.5
-	_distance.custom_minimum_size.y = baseline + small.get_descent(small_size)
+	_set_number_size(UiTokens.type_size(&"hud_score"))
 	_pause.pressed.connect(pause_pressed.emit)
 
 
@@ -64,12 +59,42 @@ func show_state(state: Dictionary) -> void:
 		_distance.text = Tuning.data.text("strings.hud.distance_m") % UiFormat.whole(state["distance"])
 	if state.has("pearls"):
 		_pearls.set_count(state["pearls"])
+	var digits: int = _score.text.length() + _distance.text.length() + _pearls.count_text().length()
+	if digits != _digits:
+		_digits = digits
+		_fit_numbers()
 
 
-## Pops a status word (a strings.status key) up and to the right of `at`, a point above Puff in screen space;
-## pass Puff's radius to clear his body by it. The same word isn't repeated within motion.status_repeat_s.
+## Pops a status word (a strings.status key) beside Puff: `at` is her centre in screen space and `radius` her body
+## radius; the word lands fully above-right of her (below-right near the top). A word isn't repeated within
+## motion.status_repeat_s of its last showing.
 func pop_status(key: String, at: Vector2, radius: float = 0.0) -> void:
 	_status.pop(key, at, radius)
+
+
+## Shrinks the score and pearl numbers (down to type.hud_score_min) until the row fits inside the safe area, so
+## 250,000 / 4,200 m / 999 still fit a 960-wide screen; grows them back when the numbers get shorter.
+func _fit_numbers() -> void:
+	var safe: MarginContainer = $Root/Safe
+	var room: float = safe.size.x - safe.get_theme_constant(&"margin_left") - safe.get_theme_constant(&"margin_right")
+	var font_size: int = UiTokens.type_size(&"hud_score")
+	_set_number_size(font_size)
+	while _row.get_combined_minimum_size().x > room and font_size > UiTokens.type_size(&"hud_score_min"):
+		font_size -= 2
+		_set_number_size(font_size)
+
+
+## Sets the score and pearl numbers' size and keeps the distance on the score's baseline (bottom-aligned, lifted by
+## the difference in the two fonts' descent).
+func _set_number_size(font_size: int) -> void:
+	_score.add_theme_font_size_override(&"font_size", font_size)
+	_pearls.set_number_size(font_size)
+	var big: Font = _score.get_theme_font(&"font")
+	var small: Font = _distance.get_theme_font(&"font")
+	var small_size: int = _distance.get_theme_font_size(&"font_size")
+	var board_h: float = UiTokens.hud(&"board_h")
+	var baseline: float = (board_h + big.get_ascent(font_size) - big.get_descent(font_size)) * 0.5
+	_distance.custom_minimum_size.y = baseline + small.get_descent(small_size)
 
 
 func is_low_o2() -> bool:
