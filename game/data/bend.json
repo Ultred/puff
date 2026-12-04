@@ -1,0 +1,162 @@
+{
+  "grid": {
+    "cell_px": 8,
+    "keep_margin_px": 8
+  },
+  "check": {
+    "vertex_px": 6.0,
+    "seconds": 6,
+    "every": 16
+  },
+  "weights": {
+    "map_scale": 0.5,
+    "alpha_min": 0.1,
+    "fx_pad_px": 3
+  },
+  "drive": {
+    "seed": 7,
+    "big_share": 0.7,
+    "breath": { "period_s": 1.6, "scale": 0.022, "belly": 0.035 },
+    "bob": { "period_s": 3.2, "px": 1.0 },
+    "tail": {
+      "spring": { "freq": 15, "damping": 0.45, "min": -40, "max": 40 },
+      "lag_share": 1.0,
+      "idle_hz": 1.3,
+      "swim_hz": 3.2,
+      "idle_deg": 6,
+      "swim_deg": 14,
+      "press_kick": -160,
+      "boost_deg": -6
+    },
+    "fins": {
+      "idle_hz": 3.0,
+      "swim_hz": 8.0,
+      "idle_deg": 5,
+      "swim_deg": 11,
+      "fold_deg": 14,
+      "slots": {
+        "top": { "phase": 0.0, "rate": 0.5, "amp": 0.8, "fold": -1 },
+        "near": { "phase": 0.0, "rate": 1.0, "amp": 1.0, "fold": 1 },
+        "far": { "phase": 1.9, "rate": 1.0, "amp": 0.8, "fold": 1 }
+      }
+    },
+    "cheek": {
+      "spring": { "freq": 16, "damping": 0.5 },
+      "puffing": 0.07
+    },
+    "wave": {
+      "spring": { "freq": 10, "damping": 0.6 },
+      "idle_r": 0.012,
+      "rise_r": 0.07,
+      "hz": 1.1,
+      "len_r": 2.8
+    },
+    "pulse": {
+      "first_s": [1.0, 3.0],
+      "every_s": [3.0, 6.0],
+      "s": 0.24,
+      "cheek": 0.06,
+      "eyes": 0.14
+    },
+    "wander": {
+      "every_s": [0.6, 1.8],
+      "ease_s": 0.45,
+      "tail_deg": 3.0,
+      "fin_rate": 0.15,
+      "breath": 0.25,
+      "bob_px": 0.35
+    },
+    "kicks": {
+      "boost": { "tail": 340 },
+      "mega_boost": { "tail": 340 },
+      "gulp": { "cheek": 1.4 },
+      "chain": { "tail": 200 },
+      "bonk": { "tail": -220, "cheek": -0.8 },
+      "thud": { "tail": 160 }
+    }
+  },
+  "poses": {
+    "puff/small": {
+      "weights": "res://assets/cast/bend/puff/small.png",
+      "tail": { "root": [132, 226], "shapes": [{ "at": [95, 215], "r": 40, "soft": 30 }] },
+      "fins": [
+        { "slot": "top", "root": [215, 148], "shapes": [{ "at": [195, 115], "r": 24, "soft": 16 }] },
+        { "slot": "near", "root": [238, 270], "shapes": [{ "at": [188, 286], "r": 38, "soft": 14 }] },
+        { "slot": "far", "root": [386, 272], "shapes": [{ "at": [418, 298], "r": 26, "soft": 12 }] }
+      ],
+      "cheek": [{ "at": [305, 255], "r": 55, "soft": 45 }],
+      "rigid": [
+        { "at": [300, 173], "r": 50, "soft": 8, "eye": true },
+        { "at": [392, 155], "r": 44, "soft": 8, "eye": true }
+      ],
+      "wave": { "head_x": 330, "tail_x": 100 }
+    },
+    "puff/half": {
+      "weights": "res://assets/cast/bend/puff/half.png",
+      "tail": { "root": [102, 196], "shapes": [{ "at": [55, 195], "r": 42, "soft": 30 }] },
+      "fins": [
+        { "slot": "top", "root": [172, 72], "shapes": [{ "at": [140, 48], "r": 28, "soft": 16 }] },
+        { "slot": "near", "root": [202, 228], "shapes": [{ "at": [150, 236], "r": 44, "soft": 16 }] },
+        { "slot": "far", "root": [424, 262], "shapes": [{ "at": [452, 276], "r": 26, "soft": 12 }] }
+      ],
+      "cheek": [
+        { "at": [255, 200], "r": 45, "soft": 35 },
+        { "at": [445, 168], "r": 28, "soft": 20 },
+        { "at": [300, 305], "r": 60, "soft": 40 }
+      ],
+      "rigid": [
+        { "at": [290, 120], "r": 46, "soft": 8, "eye": true },
+        { "at": [405, 114], "r": 50, "soft": 8, "eye": true }
+      ],
+      "wave": { "head_x": 420, "tail_x": 100 }
+    },
+    "puff/full": {
+      "weights": "res://assets/cast/bend/puff/full.png",
+      "tail": { "root": [96, 402], "shapes": [{ "at": [45, 405], "r": 40, "soft": 28 }] },
+      "fins": [
+        { "slot": "near", "root": [226, 370], "shapes": [{ "at": [165, 370], "r": 55, "soft": 16 }] },
+        { "slot": "far", "root": [530, 362], "shapes": [{ "at": [568, 366], "r": 40, "soft": 14 }] }
+      ],
+      "cheek": [
+        { "at": [400, 360], "r": 40, "soft": 30 },
+        { "at": [350, 480], "r": 110, "soft": 60 }
+      ],
+      "rigid": [
+        { "at": [310, 262], "r": 78, "soft": 8, "eye": true },
+        { "at": [452, 246], "r": 66, "soft": 8, "eye": true }
+      ],
+      "wave": { "head_x": 520, "tail_x": 120 }
+    },
+    "puff/mega": {
+      "weights": "res://assets/cast/bend/puff/mega.png",
+      "tail": { "root": [96, 290], "shapes": [{ "at": [55, 302], "r": 38, "soft": 26 }] },
+      "fins": [
+        { "slot": "near", "root": [182, 226], "shapes": [{ "at": [140, 226], "r": 42, "soft": 14 }] },
+        { "slot": "far", "root": [402, 266], "shapes": [{ "at": [432, 272], "r": 28, "soft": 12 }] }
+      ],
+      "cheek": [
+        { "at": [300, 258], "r": 45, "soft": 30 },
+        { "at": [300, 320], "r": 70, "soft": 40 }
+      ],
+      "rigid": [
+        { "at": [262, 152], "r": 38, "soft": 8, "eye": true },
+        { "at": [345, 150], "r": 40, "soft": 8, "eye": true }
+      ],
+      "wave": { "head_x": 380, "tail_x": 90 }
+    },
+    "puff/fever": {
+      "weights": "res://assets/cast/bend/puff/fever.png",
+      "tail": { "root": [176, 200], "shapes": [{ "at": [140, 196], "r": 34, "soft": 26 }] },
+      "fins": [
+        { "slot": "top", "root": [226, 162], "shapes": [{ "at": [205, 140], "r": 24, "soft": 14 }] },
+        { "slot": "near", "root": [258, 215], "shapes": [{ "at": [215, 226], "r": 38, "soft": 14 }] }
+      ],
+      "cheek": [{ "at": [335, 250], "r": 50, "soft": 35 }],
+      "rigid": [
+        { "at": [306, 150], "r": 44, "soft": 8, "eye": true },
+        { "at": [372, 140], "r": 40, "soft": 8, "eye": true }
+      ],
+      "wave": { "head_x": 380, "tail_x": 60 }
+    }
+  }
+}
