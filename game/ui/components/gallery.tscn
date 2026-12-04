@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/components/gallery.gd" id="1"]
+[ext_resource type="PackedScene" path="res://ui/components/plank_button.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://ui/components/life_ring_button.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://ui/components/float_button.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://ui/components/hanging_tag.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://ui/components/meter_bar.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://ui/components/flow_pips.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://ui/components/pearl_counter.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://ui/components/plank_panel.tscn" id="9"]
+
+[node name="Gallery" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 936.0
+offset_bottom = 516.0
+theme_override_constants/separation = 24
+
+[node name="Buttons" type="VBoxContainer" parent="Row"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Plank" parent="Row/Buttons" instance=ExtResource("2")]
+layout_mode = 2
+caption_key = "ui.crab_shack"
+
+[node name="Pressed" parent="Row/Buttons" instance=ExtResource("2")]
+layout_mode = 2
+piece = &"plank_red"
+
+[node name="Rope" parent="Row/Buttons" instance=ExtResource("2")]
+layout_mode = 2
+piece = &"plank_rope"
+caption_key = "ui.settings"
+
+[node name="Pearls" parent="Row/Buttons" instance=ExtResource("8")]
+layout_mode = 2
+
+[node name="Flow" parent="Row/Buttons" instance=ExtResource("7")]
+layout_mode = 2
+
+[node name="Ring" type="VBoxContainer" parent="Row"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Play" parent="Row/Ring" instance=ExtResource("3")]
+layout_mode = 2
+caption_key = "ui.play"
+caption_style = &"SignLabel"
+
+[node name="Pause" parent="Row/Ring" instance=ExtResource("4")]
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="Tag" parent="Row/Ring" instance=ExtResource("5")]
+layout_mode = 2
+caption_key = "ui.records"
+
+[node name="Bars" type="VBoxContainer" parent="Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 16
+
+[node name="O2" parent="Row/Bars" instance=ExtResource("6")]
+layout_mode = 2
+segments = 10
+
+[node name="Mega" parent="Row/Bars" instance=ExtResource("6")]
+layout_mode = 2
+bar_style = &"MegaBar"
+height_token = &"mega_bar_h"
+
+[node name="Low" parent="Row/Bars" instance=ExtResource("6")]
+layout_mode = 2
+segments = 10
+
+[node name="Light" parent="Row/Bars" instance=ExtResource("9")]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+piece = &"plank_light"

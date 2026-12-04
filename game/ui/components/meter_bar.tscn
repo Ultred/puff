@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/components/meter_bar.gd" id="1"]
+
+[node name="MeterBar" type="ProgressBar"]
+script = ExtResource("1")

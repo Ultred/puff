@@ -6,10 +6,30 @@
     "flow": "FLOW %d",
     "fever": "FLOW %d FEVER",
     "speed": "Speed %d",
-    "distance": "Distance %d"
+    "distance": "Distance %d",
+    "flow_label": "FLOW",
+    "o2_label": "O2",
+    "distance_m": "%s m"
   },
   "over": {
     "faint": "Fainted — tap to restart",
     "caught": "Caught — tap to restart"
+  },
+  "status": {
+    "boost": "BOOST!",
+    "fast": "FAST!",
+    "slow": "slow…",
+    "shield": "SHIELD!",
+    "bonk": "BONK!",
+    "fever": "FEVER!"
+  },
+  "format": {
+    "thousands": ","
+  },
+  "ui": {
+    "play": "PLAY",
+    "records": "Records",
+    "settings": "Settings",
+    "crab_shack": "Crab Shack"
   }
 }
