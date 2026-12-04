@@ -1,30 +1,32 @@
 extends Node2D
-## Depth and atmosphere test (docs/research/depth-and-atmosphere.md, build step 1): the shallows far layer, test-only
-## props (assets/depth_test/) on parallax layers scrolled by a scripted distance, Puff's rig on a scripted swim and a
-## few hazards for scale. Keys 1-9 toggle each effect, 0 all of them. Numbers in data/depth.json.
+## Depth and atmosphere test (docs/research/depth-and-atmosphere.md): the run's painted world (SeaWorld,
+## data/depth.json) scrolled by a scripted distance over a rolling Seabed, Puff's rig on a scripted swim and a
+## few hazards for scale. Keys 1-9 toggle each effect, 0 all of them.
 ## godot --path game --resolution 1280x720 res://tools/depth_test.tscn
 ## `-- --shots` saves build/depth/*.png and frame times (tools/depth_shots.gd) and quits.
 
 const RIG := preload("res://scenes/actors/puff/puff_rig.tscn")
-const VIGNETTE := preload("res://scenes/world/vignette.gdshader")
 const SHOTS := preload("res://tools/depth_shots.gd")
 const TuningScript := preload("res://autoload/tuning.gd")
 const STEP := 1.0 / 60.0
 const KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9]
 
-## Effect id -> shown.
-var on: Dictionary = {}
 var depth: Dictionary
 ## Seconds of scripted run.
 var t: float = 0.0
 var distance: float = 0.0
 ## True while tools/depth_shots.gd steps the scene itself.
 var driven: bool = false
-var back := DepthStack.new()
-var front := DepthStack.new()
-var shadows := ContactShadows.new()
-var vignette := ColorRect.new()
+var world := SeaWorld.new()
 var legend := Label.new()
+## Effect id -> shown (the world's toggles; tools/depth_shots.gd flips them).
+var on: Dictionary:
+	get:
+		return world.on
+## The layers in front of the play layer, for tools/depth_shots.gd.
+var front: DepthStack:
+	get:
+		return world.front
 
 var _data: TuningData = TuningScript.load_all()
 var _model: PuffModel
@@ -37,17 +39,16 @@ var _last_us: int = 0
 
 func _ready() -> void:
 	depth = _data.table("depth")
-	for effect: Dictionary in depth["effects"]:
-		on[String(effect["id"])] = true
-	var art := DepthArt.new(String(depth["manifest"]))
-	back.build(depth["layers"], art, depth)
-	add_child(back)
-	shadows.setup(depth["shadow"])
-	add_child(shadows)
+	var field := Vector2(_data.num("field.width"), _data.num("field.height"))
+	add_child(world)
 	var play := Node2D.new()
 	add_child(play)
+	var front_root := Node2D.new()
+	add_child(front_root)
+	world.build(depth, front_root, field)
+	world.set_floor(Seabed.new(_data))
 	for h: Dictionary in depth["play"]["hazards"]:
-		var s: Sprite2D = art.sprite(String(h["name"]), float(h["width_px"]))
+		var s: ArtSprite = ArtSprite.make({"art": String(h["name"]), "size_px": [float(h["width_px"]), 0]})
 		_hazards.append(s)
 		play.add_child(s)
 	_model = PuffModel.new(_data, false)
@@ -55,8 +56,6 @@ func _ready() -> void:
 	_rig = RIG.instantiate()
 	play.add_child(_rig)
 	_rig.start(_model)
-	front.build(depth["front"], art, depth)
-	add_child(front)
 	_add_overlay()
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	_last_us = Time.get_ticks_usec()
@@ -115,13 +114,8 @@ func tick(advance: bool) -> void:
 	var r: float = _rig.motion.r
 	var casters: Array[Vector3] = [Vector3(puff.x, puff.y + r, r * 2.0)]
 	_place_hazards(casters)
-	back.show_at(distance, _boost, puff.y, t, on)
-	front.show_at(distance, _boost, puff.y, t, on)
-	var fade: Dictionary = depth["occluder_fade"]
-	front.fade_over(Rect2(puff - Vector2.ONE * r, Vector2.ONE * r * 2.0).grow(float(fade["pad_px"])), fade, STEP)
-	shadows.visible = on["shadows"]
-	shadows.show_under(casters)
-	vignette.visible = on["vignette"]
+	var targets: Array[Rect2] = [Rect2(puff - Vector2.ONE * r, Vector2.ONE * r * 2.0)]
+	world.show_at(distance, _boost, puff.y, casters, targets, t, STEP)
 
 
 ## Mean frame time (ms) over the last average_s, and the viewport's measured render times (cpu, gpu) in ms.
@@ -164,17 +158,6 @@ func _place_hazards(casters: Array[Vector3]) -> void:
 
 
 func _add_overlay() -> void:
-	var cfg: Dictionary = depth["vignette"]
-	var mat := ShaderMaterial.new()
-	mat.shader = VIGNETTE
-	mat.set_shader_parameter(&"strength", float(cfg["strength"]))
-	mat.set_shader_parameter(&"inner", float(cfg["inner"]))
-	mat.set_shader_parameter(&"outer", float(cfg["outer"]))
-	mat.set_shader_parameter(&"hud_share", float(cfg["hud_px"]) / _data.num("field.height"))
-	vignette.material = mat
-	vignette.size = Vector2(_data.num("field.width"), _data.num("field.height"))
-	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(vignette)
 	var ui := CanvasLayer.new()
 	ui.layer = 10
 	add_child(ui)

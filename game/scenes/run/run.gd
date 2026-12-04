@@ -5,18 +5,16 @@ var _world: RunState
 var _clock: RunClock
 var _puff_x: float
 var _last_centre: Vector2
-var _tile_width: float
-var _surface_y: float
 var _charge_full: float
+var _boost_full: float
 
 @onready var _input: ThumbInput = $ThumbInput
 @onready var _puff: PuffRig = $Puff
 @onready var _bubbles: BubbleLayer = $Bubbles
-@onready var _seabed: SeabedLayer = $Seabed
+@onready var _sea: SeaWorld = $World
 @onready var _hazards: ActorLayer = $Hazards
 @onready var _pickups: ActorLayer = $Pickups
 @onready var _ring: WarnRing = $WarnRing
-@onready var _layers: Array[Node] = [$FarReef, $NearReef]
 @onready var _events: RunEvents = $RunEvents
 @onready var _fx: FxSpawner = $Fx
 @onready var _hud: Hud = $Hud
@@ -28,11 +26,11 @@ func _ready() -> void:
 	var data: TuningData = Tuning.data
 	_clock = RunClock.new(data)
 	_puff_x = data.num("field.puff_x")
-	_tile_width = data.num("field.width")
-	_surface_y = data.num("field.surface_y")
 	_charge_full = data.num("puff.mega.charge_full")
-	for layer: ReefLayer in _layers:
-		layer.floor_y = data.num("field.floor_y")
+	var depth: Dictionary = data.table("depth")
+	_boost_full = float(depth["camera"]["boost_full"])
+	var field := Vector2(data.num("field.width"), data.num("field.height"))
+	_sea.build(depth, $WorldFront, field, depth["run_off"])
 	_fx.setup(_puff, $FxBack as Node2D)
 	_hazards.setup(HazardViews.classes(), "views.hazards", _fx)
 	_pickups.setup(PickupViews.classes(), "views.pickups", _fx)
@@ -53,12 +51,7 @@ func _ready() -> void:
 func _fit_view() -> void:
 	var visible_size: Vector2 = get_viewport().get_visible_rect().size
 	($Water as ColorRect).size = visible_size
-	($Surface as Line2D).points = PackedVector2Array(
-		[Vector2(0, _surface_y), Vector2(visible_size.x, _surface_y)]
-	)
-	for layer: ReefLayer in _layers:
-		layer.tile_width = maxf(_tile_width, visible_size.x)
-		layer.queue_redraw()
+	_sea.fit(visible_size)
 
 
 func _start() -> void:
@@ -67,6 +60,7 @@ func _start() -> void:
 	_world = RunState.new(Tuning.data, rng.randi())
 	_clock.reset()
 	_last_centre = _world.model.centre()
+	_sea.set_floor(_world.field.seabed)
 	_puff.start(_world.model)
 	_hazards.clear()
 	_pickups.clear()
@@ -98,12 +92,10 @@ func _show(centre: Vector2, blend: float, delta: float) -> void:
 	_puff.position = Vector2(_puff_x, centre.y)
 	_puff.show_puff(model, _input.swim, delta)
 	_bubbles.show_stream(_world.stream, scroll, blend)
-	_seabed.show_floor(_world.field.seabed, scroll)
 	_hazards.show_items(_world.field.hazards, scroll)
 	_pickups.show_items(_world.pickups.pickups, scroll)
 	_fx.show_at(scroll, delta)
-	for layer: ReefLayer in _layers:
-		layer.scroll_to(scroll)
+	_show_world(model, scroll, delta)
 	_ring.place(_puff.position, model.size.radius)
 	var mega: float = model.mega.share() if model.mega.is_active() else model.mega.charge / _charge_full
 	_hud.show_state({
@@ -115,6 +107,19 @@ func _show(centre: Vector2, blend: float, delta: float) -> void:
 		"distance": _world.score.metres(model.distance),
 		"pearls": _world.stats.count(RunStats.PEARLS),
 	})
+
+
+# The painted world follows the run: shadows under Puff and the hazards, occluders fading over Puff and warnings.
+func _show_world(model: PuffModel, scroll: float, delta: float) -> void:
+	var r: float = _puff.motion.r
+	var casters: Array[Vector3] = [Vector3(_puff.position.x, _puff.position.y + r, r * 2.0)]
+	for box: Rect2 in _hazards.art_boxes(false, true):
+		casters.append(Vector3(box.get_center().x, box.end.y, box.size.x))
+	var targets: Array[Rect2] = [Rect2(_puff.position - Vector2.ONE * r, Vector2.ONE * r * 2.0)]
+	targets.append_array(_hazards.art_boxes(true))
+	# Only boosts zoom the background, not the run's slow speed-up.
+	var speed_share: float = (model.speed / model.ramp.at(model.distance) - 1.0) / (_boost_full - 1.0)
+	_sea.show_at(scroll, speed_share, _puff.position.y, casters, targets, model.time, delta)
 
 
 func _pop_status(key: String) -> void:

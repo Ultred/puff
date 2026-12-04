@@ -1,11 +1,13 @@
 class_name ArtSprite
 extends Sprite2D
-## A piece cut from the approved sheets (assets/assets.json, written by art/approved/cut_assets.py), drawn at a logic
-## size from data. A look is {art: "<group>.<id>", size_px: [w, h] (0 keeps the piece's shape), flip (mirror it to
+## A piece cut from the approved sheets, drawn at a logic size from data. The one loader for cut art: the
+## manifests are assets/assets.json (art/approved/cut_assets.py: hazards, pickups, vfx, skins) and
+## assets/world/world.json (art/world/cut_world.py: the world layers), each {group: {id: entry}}.
+## A look is {art: "<group>.<id>", size_px: [w, h] (0 keeps the piece's shape), flip (mirror it to
 ## face the other way), pivot_at: [u, v] (a share of the piece, where the manifest's pivot isn't the right hinge)}.
 ## Linear filtering with mipmaps keeps the 3x source clean as it shrinks; motion only ever multiplies `base`.
 
-const MANIFEST := "res://assets/assets.json"
+const MANIFESTS: Array[String] = ["res://assets/assets.json", "res://assets/world/world.json"]
 
 static var _manifest: Dictionary = {}
 
@@ -18,11 +20,12 @@ var shown: Vector2 = Vector2.ZERO
 ## The manifest entry of a piece ("hazards.shark"): texture, size and pivot in source px.
 static func entry(art: String) -> Dictionary:
 	if _manifest.is_empty():
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
-		assert(parsed is Dictionary, "%s is missing or not an object: run art/approved/cut_assets.py" % MANIFEST)
-		_manifest = parsed
+		for path: String in MANIFESTS:
+			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+			assert(parsed is Dictionary, "%s is missing or not an object: run its art/ cutting script" % path)
+			_manifest.merge(parsed)
 	var parts: PackedStringArray = art.split(".")
-	assert(parts.size() == 2 and _manifest.get(parts[0], {}).has(parts[1]), "no piece %s in %s" % [art, MANIFEST])
+	assert(parts.size() == 2 and _manifest.get(parts[0], {}).has(parts[1]), "no piece %s in %s" % [art, MANIFESTS])
 	return _manifest[parts[0]][parts[1]]
 
 

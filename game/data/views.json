@@ -1,5 +1,5 @@
 {
-  "about": "How hazards and pickups show: each look is a piece cut from the approved sheets (art: '<group>.<id>' in assets/assets.json) at a logic size (size_px [w, h], 0 keeps its shape), mirrored with flip, hinged on the manifest's pivot or on pivot_at [u, v] (a share of the piece); then code-only motion (bob, sway, pulse, squash) and the warnings drawn over it. Colours are ui/theme token names.",
+  "about": "How hazards and pickups show: each look is a piece cut from the approved sheets (art: '<group>.<id>' in assets/assets.json) or a frame animation (anim: '<group>.<id>' in assets/hazards/anim/anims.json, played at fps); trap and pieces name a set of cut pieces there at a logic size (size_px [w, h], 0 keeps its shape), mirrored with flip, hinged on the manifest's pivot or on pivot_at [u, v] (a share of the piece); then code-only motion (bob, sway, pulse, squash) and the warnings drawn over it. contact_shadow: whether a hazard drops a soft shadow on the sand (only things that read as touching it). Colours are ui/theme token names.",
   "ink": "ink",
   "outline_px": 2,
   "lost_alpha": 0.3,
@@ -8,42 +8,54 @@
   "bubble": { "art": "pickups.bubbles", "crop_px": [163, 17, 187, 187], "radius_share": 0.95 },
   "hazards": {
     "shark": {
+      "contact_shadow": true,
       "body": { "art": "hazards.shark", "size_px": [125, 0], "flip": true },
       "bob_px": 3, "bob_hz": 0.9, "sway_deg": 2, "sway_hz": 1.6
     },
     "moray": {
+      "contact_shadow": false,
       "body": { "art": "hazards.moray", "size_px": [140, 0], "flip": true, "pivot_at": [0.55, 0.985] },
       "rest_x": 0.9, "lunge_x": 1.35, "lunge_y": 1.08, "lunge_turn_deg": 6,
       "zone": "warn", "zone_alpha": 0.32, "zone_pad_px": 22
     },
     "seabird": {
+      "contact_shadow": false,
       "shadow": { "art": "hazards.seagull_shadow", "size_px": [130, 0] },
       "bird": { "art": "hazards.seagull", "size_px": [120, 0], "flip": true, "pivot_at": [0.705, 0.96] },
-      "shadow_dy": 24, "shadow_from": 0.3, "shadow_fade_s": 0.35, "dive_turn_deg": -15
+      "shadow_dy": 24, "shadow_shade": 0.35, "shadow_from": 0.3, "shadow_fade_s": 0.35, "dive_turn_deg": -15
     },
     "tiger": {
+      "contact_shadow": true,
       "body": { "art": "hazards.tiger_shark", "size_px": [150, 0], "flip": true },
       "bob_px": 3, "bob_hz": 1.3, "sway_deg": 3, "sway_hz": 2.2
     },
     "clam": {
-      "body": { "art": "hazards.clam", "size_px": [200, 330] },
-      "shells_px": 80, "smashed_dark": 0.45,
+      "contact_shadow": true,
+      "trap": "hazards.chef_trap", "width_px": 140, "cap_dip_px": 0, "foot_sink_px": 6, "overlap_px": 4,
+      "snap_s": 0.22, "bounce_s": 0.16, "shake_px": 3, "shake_hz": 26, "smashed_dark": 0.45,
       "line": "gold", "dash_px": 10, "line_px": 150
     },
     "net": {
-      "body": { "art": "hazards.net", "slice_px": [170, 163] },
-      "variants": { "top": { "rows_px": [0, 265], "slice_px": [170, 0] } },
-      "width_px": 130, "sway_deg": 1.5, "sway_hz": 0.35
+      "contact_shadow": false,
+      "pieces": "hazards.net_pieces", "width_px": 130, "overlap_px": 3,
+      "bulge": { "freq": 9, "damping": 0.3, "kick": 14 },
+      "float_bob_px": 2, "float_bob_hz": 0.7
     },
     "jelly": {
-      "body": { "art": "hazards.jellyfish", "pivot_at": [0.49, 0.02] },
+      "contact_shadow": false,
+      "body": { "anim": "hazards.jelly_swim" }, "fps": 10,
       "bob_px": 3, "bob_hz": 0.6, "sway_deg": 4, "sway_hz": 0.5
     }
   },
   "pickups": {
     "pearl": { "body": { "art": "pickups.pearl", "size_px": [26, 0] }, "bob_px": 2, "bob_hz": 1.2 },
     "clam_pearl": { "body": { "art": "pickups.pearl", "size_px": [44, 0] }, "z": 1, "pulse": 0.05, "pulse_hz": 1.5 },
-    "buried_pearl": { "body": { "art": "hazards.sand_pearl", "size_px": [100, 0], "pivot_at": [0.5, 0.97] }, "pulse": 0.03, "pulse_hz": 1.1 },
+    "buried_pearl": {
+      "body": { "art": "world.pearl_mound_idle", "size_px": [90, 0], "pivot_at": [0.5, 1.0] },
+      "near": { "art": "world.pearl_mound_near", "size_px": [90, 0], "pivot_at": [0.5, 1.0] },
+      "open": { "art": "world.pearl_mound_open", "size_px": [90, 0], "pivot_at": [0.5, 1.0] },
+      "sink_px": 18, "shade": 0.82, "near_px": 170, "open_s": 0.7
+    },
     "o2_tank": { "body": { "art": "pickups.o2_tank", "size_px": [50, 0] }, "bob_px": 3, "bob_hz": 0.9, "sway_deg": 6, "sway_hz": 0.8 },
     "shield": { "body": { "art": "pickups.shield", "size_px": [48, 0] }, "bob_px": 3, "bob_hz": 0.8, "pulse": 0.05, "pulse_hz": 1.2 },
     "mega": { "body": { "art": "pickups.mega", "size_px": [52, 0] }, "bob_px": 3, "bob_hz": 1, "pulse": 0.07, "pulse_hz": 2, "sway_deg": 5, "sway_hz": 0.7 }

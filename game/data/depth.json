@@ -1,6 +1,6 @@
 {
-  "note": "Depth and atmosphere test (tools/depth_test.tscn, docs/research/depth-and-atmosphere.md). Every number is a proposal to measure on the Redmi.",
-  "manifest": "res://assets/depth_test/manifest.json",
+  "note": "The painted world behind and in front of the run (scenes/world/sea_world.gd, docs/research/depth-and-atmosphere.md); tools/depth_test.tscn toggles each effect. Every number is a proposal to measure on the Redmi.",
+  "run_off": ["shafts", "caustics"],
   "effects": [
     {"id": "speeds", "label": "parallax speeds (off: every layer at 1.0)"},
     {"id": "haze", "label": "water haze shader"},
@@ -23,38 +23,44 @@
     "shots_at_s": 10.0
   },
   "haze": {
-    "top": [0.42, 0.86, 0.9],
-    "bottom": [0.07, 0.5, 0.66]
+    "top": [0.247, 0.478, 0.522],
+    "bottom": [0.141, 0.314, 0.361]
   },
   "camera": {
     "pivot": [230, 263],
-    "zoom_max": 0.03,
-    "drift_ref_y": 263
+    "zoom_max": 0.015,
+    "drift_ref_y": 263,
+    "boost_full": 1.8
   },
   "layers": [
-    {"id": "far", "kind": "image", "effect": "", "scroll": 0.10, "drift": 0.02, "zoom": true,
-     "image": "far", "top_y": -12, "height": 564,
-     "haze": 0.0, "flatten": 0.0, "red_loss": 0.0},
+    {"id": "far", "kind": "image", "effect": "", "scroll": 0.08, "drift": 0.015, "zoom": true,
+     "image": "world.shallows_far", "top_y": -12, "height": 564, "fade_px": 160,
+     "haze": 0.35, "red_loss": 0.4, "saturation": 0.5, "contrast": 0.7, "value": 0.85},
     {"id": "shafts", "kind": "shafts", "effect": "shafts", "scroll": 0.25, "drift": 0.02, "zoom": true,
      "period": 1400, "x": [160, 470, 860, 1180], "top_y": -40, "length": 560, "width": 90,
      "tilt_deg": 18, "sway_deg": 3, "breathe_s": [7, 9, 6, 10], "alpha": [0.16, 0.24], "color": [1.0, 0.97, 0.78]},
     {"id": "far_motes", "kind": "particles", "effect": "particles", "scroll": 0.25, "drift": 0.02, "zoom": true,
-     "period": 1400, "image": "vfx/sparkles", "amount": 30, "size_px": [3, 6], "rise": [2, 6], "life_s": 14,
-     "alpha": 0.45, "y": [70, 440], "haze": 0.55, "flatten": 0.4, "red_loss": 0.5, "lod": 0.0},
-    {"id": "mid", "kind": "props", "effect": "", "scroll": 0.45, "drift": 0.05, "zoom": true, "seed": 3,
-     "period": 2600, "count": 7, "props": ["coral_arch", "anchor", "crates", "helmet", "clam_rock"],
-     "width_px": [70, 100], "bottom_y": [440, 462], "flip": 0.5,
-     "haze": 0.30, "flatten": 0.35, "red_loss": 0.45},
-    {"id": "mid_plankton", "kind": "particles", "effect": "particles", "scroll": 0.70, "drift": 0.08, "zoom": true,
-     "period": 1600, "image": "vfx/sparkles", "amount": 40, "size_px": [5, 9], "rise": [-4, 8], "life_s": 10,
-     "alpha": 0.6, "y": [80, 470], "haze": 0.2, "flatten": 0.2, "red_loss": 0.3, "lod": 0.0},
-    {"id": "near", "kind": "props", "effect": "", "scroll": 0.70, "drift": 0.08, "zoom": true, "seed": 11,
-     "period": 2200, "count": 5, "props": ["coral_arch", "anchor", "helmet", "clam_rock", "crates"],
-     "width_px": [130, 175], "bottom_y": [486, 500], "flip": 0.5,
-     "haze": 0.10, "flatten": 0.1, "red_loss": 0.15},
-    {"id": "seabed", "kind": "strip", "effect": "", "scroll": 1.0, "drift": 0.0, "zoom": false,
-     "image": "sand_strip", "top_y": 466, "height": 80,
-     "haze": 0.0, "flatten": 0.0, "red_loss": 0.0},
+     "period": 1400, "image": "vfx.sparkles", "amount": 20, "size_px": [3, 6], "rise": [2, 6], "life_s": 14,
+     "alpha": 0.3, "y": [70, 440], "haze": 0.55, "flatten": 0.4, "red_loss": 0.5, "lod": 0.0},
+    {"id": "mid", "kind": "strip", "effect": "", "scroll": 0.35, "drift": 0.035, "zoom": true,
+     "image": "world.shallows_mid", "top_y": 345, "height": 165, "fade_px": 120,
+     "haze": 0.3, "red_loss": 0.45, "saturation": 0.5, "contrast": 0.7, "value": 0.8},
+    {"id": "mid_plankton", "kind": "particles", "effect": "particles", "scroll": 0.6, "drift": 0.05, "zoom": true,
+     "period": 1600, "image": "vfx.sparkles", "amount": 25, "size_px": [5, 9], "rise": [-3, 5], "life_s": 12,
+     "alpha": 0.35, "y": [80, 470], "haze": 0.2, "flatten": 0.2, "red_loss": 0.3, "lod": 0.0},
+    {"id": "near", "kind": "props", "effect": "", "scroll": 0.6, "drift": 0.05, "zoom": true, "seed": 11,
+     "period": 7200, "count": 4,
+     "props": ["world.shallows_kelp", "world.shallows_brain_coral", "world.shallows_mossy_rock",
+               "world.shallows_sea_fan", "world.shallows_sponge_rock", "world.shallows_starfish_rock"],
+     "width_px": [100, 125], "bottom_y": [512, 524], "flip": 0.5,
+     "haze": 0.15, "red_loss": 0.25, "saturation": 0.5, "contrast": 0.8, "value": 0.85},
+    {"id": "floor", "kind": "floor", "effect": "", "scroll": 1.0, "drift": 0.0, "zoom": false,
+     "spans": [{"strip": "world.shallows_sand_1", "from": 400, "to": 990},
+               {"strip": "world.shallows_sand_2", "from": 420, "to": 790},
+               {"strip": "world.shallows_sand_3", "from": 400, "to": 1000}],
+     "scale": 0.3333, "feather_px": 60, "seed": 9, "column_px": 12, "sink_px": 4,
+     "fill_from": 0.7, "fill_strip": "world.shallows_sand_2", "fill_uv": [0.45, 0.75], "fill_lod": 6.0, "deep_px": 90, "deep_shade": 0.6,
+     "haze": 0.1, "saturation": 0.5, "contrast": 0.8, "value": 0.85},
     {"id": "caustics", "kind": "caustics", "effect": "caustics", "scroll": 1.0, "drift": 0.0, "zoom": false,
      "seed": 5, "period": 1200, "count": 12, "y": [470, 530], "size_px": [70, 16], "alpha": [0.3, 0.6],
      "pulse_s": [2.5, 4.5], "color": [1.0, 0.98, 0.85]}
@@ -63,30 +69,31 @@
     "puff_x": 230,
     "period": 2200,
     "hazards": [
-      {"name": "hazards/shark", "x": 700, "y": 250, "width_px": 110},
-      {"name": "hazards/clam", "x": 1300, "bottom_y": 476, "width_px": 100},
-      {"name": "hazards/jellyfish", "x": 1800, "y": 330, "width_px": 64}
+      {"name": "hazards.shark", "x": 700, "y": 250, "width_px": 110},
+      {"name": "hazards.clam", "x": 1300, "bottom_y": 476, "width_px": 100},
+      {"name": "hazards.jellyfish", "x": 1800, "y": 330, "width_px": 64}
     ]
   },
   "shadow": {
-    "floor_y": 468,
-    "seat_y": 474,
-    "fade_px": 150,
+    "seat_dy": 6,
+    "fade_px": 110,
     "width": 2.6,
     "height": 0.36,
-    "alpha": 0.85,
+    "alpha": 0.5,
     "min_scale": 0.55
   },
   "front": [
     {"id": "occluders", "kind": "props", "effect": "occluders", "scroll": 1.6, "drift": -0.12, "zoom": false,
-     "seed": 7, "period": 2600, "count": 1, "props": ["crates", "anchor", "helmet"], "fade_over_play": true,
-     "width_px": [320, 360], "bottom_y": [720, 740], "flip": 0.5,
-     "haze": 0.0, "flatten": 0.0, "red_loss": 0.0, "darken": 0.6, "cool": [0.55, 0.7, 0.8], "lod": 1.2},
+     "seed": 7, "period": 9000, "count": 1, "fade_over_play": true,
+     "props": ["world.shallows_occluder_coral", "world.shallows_occluder_kelp", "world.shallows_occluder_rock",
+               "world.shallows_occluder_fan", "world.shallows_occluder_grass"],
+     "width_px": [240, 300], "edge_y": 540, "peek_px": [40, 55], "flip": 0.5,
+     "haze": 0.4, "saturation": 0.5, "contrast": 0.6, "value": 0.6},
     {"id": "near_bubbles", "kind": "particles", "effect": "particles", "scroll": 1.3, "drift": -0.04, "zoom": false,
-     "period": 1300, "image": "pickups/bubbles", "amount": 10, "size_px": [28, 46], "rise": [10, 22], "life_s": 9,
-     "alpha": 0.55, "y": [60, 520], "haze": 0.0, "flatten": 0.0, "red_loss": 0.0, "lod": 1.6}
+     "period": 1300, "image": "pickups.bubbles", "amount": 6, "size_px": [28, 46], "rise": [8, 16], "life_s": 10,
+     "alpha": 0.4, "y": [60, 520], "haze": 0.0, "flatten": 0.0, "red_loss": 0.0, "lod": 1.6}
   ],
   "occluder_fade": {"alpha": 0.4, "per_s": 4.0, "pad_px": 6},
-  "vignette": {"strength": 0.32, "inner": 0.55, "outer": 1.05, "hud_px": 60},
+  "vignette": {"strength": 0.18, "inner": 0.55, "outer": 1.05, "hud_px": 60},
   "readout": {"average_s": 1.0, "timing_frames": 240}
 }

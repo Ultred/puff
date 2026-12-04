@@ -13,8 +13,9 @@ func setup(cfg: Dictionary) -> void:
 	_dot = DepthFx.soft_dot(Color.BLACK)
 
 
-## One shadow per caster: Vector3(x, lowest y of the body, body width), all on the field.
-func show_under(casters: Array[Vector3]) -> void:
+## One shadow per caster: Vector3(x, lowest y of the body, body width), all on the field. floor_at(x) is the floor's
+## y under a screen x.
+func show_under(casters: Array[Vector3], floor_at: Callable) -> void:
 	while _sprites.size() < casters.size():
 		var s := Sprite2D.new()
 		s.texture = _dot
@@ -26,9 +27,11 @@ func show_under(casters: Array[Vector3]) -> void:
 		if not s.visible:
 			continue
 		var c: Vector3 = casters[i]
-		var height: float = maxf(float(_cfg["floor_y"]) - c.y, 0.0)
+		var ground: float = floor_at.call(c.x)
+		var height: float = maxf(ground - c.y, 0.0)
 		var share: float = 1.0 - clampf(height / float(_cfg["fade_px"]), 0.0, 1.0)
 		var across: float = c.z * float(_cfg["width"]) * lerpf(float(_cfg["min_scale"]), 1.0, share)
-		s.position = Vector2(c.x, float(_cfg["seat_y"]))
+		s.position = Vector2(c.x, ground + float(_cfg["seat_dy"]))
 		s.scale = Vector2(across, across * float(_cfg["height"])) / float(DepthFx.DOT_PX)
 		s.modulate.a = float(_cfg["alpha"]) * share
+		s.visible = share > 0.0

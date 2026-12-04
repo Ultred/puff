@@ -6,6 +6,9 @@ extends Hazard
 var top: float = 0.0
 var bottom: float = 0.0
 var smashed: bool = false
+## Puff has met the band (stung, smashed, or slipping through small) and at what height, for the views to react.
+var touched: bool = false
+var touch_y: float = 0.0
 
 var _inside: bool = false
 var _spent: bool = false
@@ -37,6 +40,8 @@ func _pass(sx: float, puff: PuffModel, field: HazardField) -> void:
 
 
 func _meet(puff: PuffModel, field: HazardField) -> void:
+	touched = true
+	touch_y = puff.swim.y
 	if puff.mega.is_active():
 		_spent = true
 		smashed = true

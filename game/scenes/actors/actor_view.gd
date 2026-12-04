@@ -71,6 +71,36 @@ func local(world: Vector2) -> Vector2:
 	return world - anchor()
 
 
+## Whether it shows a warning now; hazards say when.
+func warning() -> bool:
+	return false
+
+
+## Whether it drops a contact shadow on the sand (data contact_shadow): only things that read as touching the sand.
+func casts_shadow() -> bool:
+	return has_look("contact_shadow") and Tuning.data.flag(_path + "contact_shadow")
+
+
+## The screen box its visible art covers (an empty Rect2 when none shows), for shadows and occluder fades.
+func art_box() -> Rect2:
+	var box := Rect2()
+	var nodes: Array[Node] = get_children()
+	while not nodes.is_empty():
+		var node: Node = nodes.pop_back()
+		var item := node as CanvasItem
+		if item == null or not item.is_visible_in_tree():
+			continue
+		nodes.append_array(node.get_children())
+		var rect := Rect2()
+		if item is Sprite2D:
+			rect = DepthPieces.screen_rect(item as Sprite2D)
+		elif item is Control:
+			rect = (item as Control).get_global_rect()
+		if rect.has_area():
+			box = rect if not box.has_area() else box.merge(rect)
+	return box
+
+
 ## A screen x in this view's own space (markers at the edges).
 func local_x(screen_x: float) -> float:
 	return screen_x - position.x

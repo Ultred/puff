@@ -22,13 +22,13 @@ static func soft_dot(color: Color) -> GradientTexture2D:
 	return t
 
 
-static func particles(layer: Node2D, spec: Dictionary, art: DepthArt) -> float:
+static func particles(layer: Node2D, spec: Dictionary) -> float:
 	var period: float = float(spec["period"])
 	var ys: Array = spec["y"]
 	var sizes: Array = spec["size_px"]
 	var rise: Array = spec["rise"]
 	var p := CPUParticles2D.new()
-	p.texture = art.texture(String(spec["image"]))
+	p.texture = ArtSprite.texture_of(String(spec["image"]))
 	var tex_w: float = float(p.texture.get_width())
 	p.amount = int(spec["amount"])
 	p.lifetime = float(spec["life_s"])

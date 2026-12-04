@@ -1,0 +1,349 @@
+{
+  "world": {
+    "shallows_mid": {
+      "texture": "res://assets/world/shallows/mid.png",
+      "size": [
+        2172,
+        496
+      ],
+      "pivot": [
+        1066.4,
+        352.7
+      ],
+      "source_sheet": "art/approved/bg-shallows-mid.png",
+      "source_rect": [
+        0,
+        159,
+        2172,
+        655
+      ]
+    },
+    "shallows_brain_coral": {
+      "texture": "res://assets/world/shallows/brain_coral.png",
+      "size": [
+        488,
+        402
+      ],
+      "pivot": [
+        245.1,
+        217.2
+      ],
+      "source_sheet": "art/approved/props-near.png",
+      "source_rect": [
+        0,
+        138,
+        488,
+        540
+      ]
+    },
+    "shallows_sponge_rock": {
+      "texture": "res://assets/world/shallows/sponge_rock.png",
+      "size": [
+        509,
+        449
+      ],
+      "pivot": [
+        237.3,
+        276.8
+      ],
+      "source_sheet": "art/approved/props-near.png",
+      "source_rect": [
+        484,
+        91,
+        993,
+        540
+      ]
+    },
+    "shallows_kelp": {
+      "texture": "res://assets/world/shallows/kelp.png",
+      "size": [
+        422,
+        543
+      ],
+      "pivot": [
+        193.8,
+        286.7
+      ],
+      "source_sheet": "art/approved/props-near.png",
+      "source_rect": [
+        1016,
+        5,
+        1438,
+        548
+      ]
+    },
+    "shallows_mossy_rock": {
+      "texture": "res://assets/world/shallows/mossy_rock.png",
+      "size": [
+        487,
+        390
+      ],
+      "pivot": [
+        235.8,
+        219.6
+      ],
+      "source_sheet": "art/approved/props-near.png",
+      "source_rect": [
+        0,
+        653,
+        487,
+        1043
+      ]
+    },
+    "shallows_sea_fan": {
+      "texture": "res://assets/world/shallows/sea_fan.png",
+      "size": [
+        527,
+        470
+      ],
+      "pivot": [
+        263.4,
+        234.3
+      ],
+      "source_sheet": "art/approved/props-near.png",
+      "source_rect": [
+        458,
+        577,
+        985,
+        1047
+      ]
+    },
+    "shallows_starfish_rock": {
+      "texture": "res://assets/world/shallows/starfish_rock.png",
+      "size": [
+        503,
+        376
+      ],
+      "pivot": [
+        255.4,
+        213.6
+      ],
+      "source_sheet": "art/approved/props-near.png",
+      "source_rect": [
+        945,
+        670,
+        1448,
+        1046
+      ]
+    },
+    "shallows_sand_1": {
+      "texture": "res://assets/world/shallows/sand_1.png",
+      "size": [
+        1418,
+        303
+      ],
+      "pivot": [
+        699.8,
+        212.4
+      ],
+      "source_sheet": "art/approved/seabed-strips.png",
+      "source_rect": [
+        16,
+        23,
+        1434,
+        326
+      ],
+      "sand_top": 162
+    },
+    "shallows_sand_2": {
+      "texture": "res://assets/world/shallows/sand_2.png",
+      "size": [
+        1417,
+        291
+      ],
+      "pivot": [
+        699.4,
+        199.0
+      ],
+      "source_sheet": "art/approved/seabed-strips.png",
+      "source_rect": [
+        16,
+        396,
+        1433,
+        687
+      ],
+      "sand_top": 136
+    },
+    "shallows_sand_3": {
+      "texture": "res://assets/world/shallows/sand_3.png",
+      "size": [
+        1421,
+        259
+      ],
+      "pivot": [
+        709.1,
+        175.0
+      ],
+      "source_sheet": "art/approved/seabed-strips.png",
+      "source_rect": [
+        16,
+        783,
+        1437,
+        1042
+      ],
+      "sand_top": 124
+    },
+    "shallows_occluder_coral": {
+      "texture": "res://assets/world/shallows/occluder_coral.png",
+      "size": [
+        491,
+        437
+      ],
+      "pivot": [
+        221.6,
+        266.3
+      ],
+      "source_sheet": "art/approved/occluders.png",
+      "source_rect": [
+        5,
+        225,
+        496,
+        662
+      ]
+    },
+    "shallows_occluder_kelp": {
+      "texture": "res://assets/world/shallows/occluder_kelp.png",
+      "size": [
+        330,
+        613
+      ],
+      "pivot": [
+        159.5,
+        343.4
+      ],
+      "source_sheet": "art/approved/occluders.png",
+      "source_rect": [
+        492,
+        49,
+        822,
+        662
+      ]
+    },
+    "shallows_occluder_rock": {
+      "texture": "res://assets/world/shallows/occluder_rock.png",
+      "size": [
+        606,
+        277
+      ],
+      "pivot": [
+        314.9,
+        168.0
+      ],
+      "source_sheet": "art/approved/occluders.png",
+      "source_rect": [
+        770,
+        386,
+        1376,
+        663
+      ]
+    },
+    "shallows_occluder_fan": {
+      "texture": "res://assets/world/shallows/occluder_fan.png",
+      "size": [
+        475,
+        440
+      ],
+      "pivot": [
+        239.2,
+        220.6
+      ],
+      "source_sheet": "art/approved/occluders.png",
+      "source_rect": [
+        1311,
+        222,
+        1786,
+        662
+      ]
+    },
+    "shallows_occluder_grass": {
+      "texture": "res://assets/world/shallows/occluder_grass.png",
+      "size": [
+        411,
+        413
+      ],
+      "pivot": [
+        224.7,
+        273.1
+      ],
+      "source_sheet": "art/approved/occluders.png",
+      "source_rect": [
+        1748,
+        249,
+        2159,
+        662
+      ]
+    },
+    "pearl_mound_idle": {
+      "texture": "res://assets/world/pearl_mound_idle.png",
+      "size": [
+        653,
+        250
+      ],
+      "pivot": [
+        324.5,
+        121.2
+      ],
+      "source_sheet": "art/approved/sprites/pearl_mound.png",
+      "source_rect": [
+        31,
+        333,
+        684,
+        583
+      ]
+    },
+    "pearl_mound_near": {
+      "texture": "res://assets/world/pearl_mound_near.png",
+      "size": [
+        659,
+        358
+      ],
+      "pivot": [
+        328.4,
+        218.0
+      ],
+      "source_sheet": "art/approved/sprites/pearl_mound.png",
+      "source_rect": [
+        752,
+        224,
+        1411,
+        582
+      ]
+    },
+    "pearl_mound_open": {
+      "texture": "res://assets/world/pearl_mound_open.png",
+      "size": [
+        658,
+        483
+      ],
+      "pivot": [
+        328.2,
+        315.5
+      ],
+      "source_sheet": "art/approved/sprites/pearl_mound.png",
+      "source_rect": [
+        1478,
+        100,
+        2136,
+        583
+      ]
+    },
+    "shallows_far": {
+      "texture": "res://assets/world/shallows/far.png",
+      "size": [
+        1774,
+        887
+      ],
+      "pivot": [
+        887.0,
+        443.5
+      ],
+      "source_sheet": "art/approved/bg-shallows-far.png",
+      "source_rect": [
+        0,
+        0,
+        1774,
+        887
+      ]
+    }
+  }
+}

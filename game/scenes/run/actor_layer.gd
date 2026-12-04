@@ -31,6 +31,19 @@ func show_items(items: Array, scroll: float) -> void:
 			_views.erase(item)
 
 
+## The screen boxes of the shown views' art; warning_only keeps the views warning now, shadows_only the views that
+## drop a contact shadow.
+func art_boxes(warning_only: bool = false, shadows_only: bool = false) -> Array[Rect2]:
+	var boxes: Array[Rect2] = []
+	for view: ActorView in _views.values():
+		if (warning_only and not view.warning()) or (shadows_only and not view.casts_shadow()):
+			continue
+		var box: Rect2 = view.art_box()
+		if box.has_area():
+			boxes.append(box)
+	return boxes
+
+
 func clear() -> void:
 	for view: ActorView in _views.values():
 		view.queue_free()

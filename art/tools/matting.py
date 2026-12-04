@@ -73,7 +73,7 @@ def paper_holes(a: np.ndarray, bg: np.ndarray, mask: np.ndarray, solid_at: float
 
 
 def matte(a: np.ndarray, bg: np.ndarray, mask: np.ndarray, solid_at: float, hole_paint: float, hole_frac: float,
-          soft: bool = False, clear: np.ndarray | None = None) -> np.ndarray:
+          soft: bool = False, clear: np.ndarray | None = None, solid: np.ndarray | None = None) -> np.ndarray:
     """Straight-alpha RGBA for one item: opaque inside its outlines, soft edges and glows unmixed from the background.
 
     solid_at: paint this far from the background (max channel) is opaque, as is the outline ink.
@@ -82,6 +82,8 @@ def matte(a: np.ndarray, bg: np.ndarray, mask: np.ndarray, solid_at: float, hole
     On a dark sheet a gap enclosed by paint is opaque only when more than hole_frac of it is over hole_paint from the
     background; otherwise it is unmixed like a glow, so the background and haze inside rings stay see-through.
     soft: no opaque core at all (a cast shadow), only the unmix.
+    solid: on paper, the opaque body itself (instead of mask with its gaps filled), for out-of-focus paint whose wide
+    blur (in mask) and blurred gaps must stay an unmixed fade rather than fill in as opaque.
     The unmix only counts paint on the far side of the background (darker on paper, lighter on a dark sheet): the
     renders' sharpening leaves a ring on the near side that would otherwise show as a fringe.
     """
@@ -99,7 +101,7 @@ def matte(a: np.ndarray, bg: np.ndarray, mask: np.ndarray, solid_at: float, hole
                 filled[sl] &= ~hole
         core = nd.binary_erosion(filled, iterations=2)
     else:
-        body = nd.binary_fill_holes(mask)
+        body = nd.binary_fill_holes(mask) if solid is None else solid
         if clear is not None:
             body &= ~clear
             mask = mask & ~clear

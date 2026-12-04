@@ -1,0 +1,526 @@
+{
+  "clam_chomp": {
+    "frames": [
+      {
+        "texture": "res://assets/hazards/anim/clam_chomp/0.png",
+        "size": [
+          368,
+          374
+        ],
+        "pivot": [
+          192.0,
+          368.0
+        ],
+        "source_frame": 1,
+        "source_rect": [
+          8,
+          175,
+          376,
+          549
+        ],
+        "mouth_px": 264.5,
+        "mouth_y": 162.8
+      },
+      {
+        "texture": "res://assets/hazards/anim/clam_chomp/1.png",
+        "size": [
+          349,
+          325
+        ],
+        "pivot": [
+          178.3,
+          317.8
+        ],
+        "source_frame": 2,
+        "source_rect": [
+          385,
+          223,
+          734,
+          548
+        ],
+        "mouth_px": 206.5,
+        "mouth_y": 138.2
+      },
+      {
+        "texture": "res://assets/hazards/anim/clam_chomp/2.png",
+        "size": [
+          339,
+          279
+        ],
+        "pivot": [
+          173.7,
+          268.9
+        ],
+        "source_frame": 3,
+        "source_rect": [
+          741,
+          267,
+          1080,
+          546
+        ],
+        "mouth_px": 84.0,
+        "mouth_y": 151.0
+      },
+      {
+        "texture": "res://assets/hazards/anim/clam_chomp/3.png",
+        "size": [
+          351,
+          254
+        ],
+        "pivot": [
+          167.9,
+          240.3
+        ],
+        "source_frame": 4,
+        "source_rect": [
+          1086,
+          292,
+          1437,
+          546
+        ],
+        "mouth_px": 74.0,
+        "mouth_y": 113.0
+      },
+      {
+        "texture": "res://assets/hazards/anim/clam_chomp/4.png",
+        "size": [
+          355,
+          241
+        ],
+        "pivot": [
+          154.2,
+          247.7
+        ],
+        "source_frame": 5,
+        "source_rect": [
+          1443,
+          305,
+          1798,
+          546
+        ],
+        "mouth_px": 23.0,
+        "mouth_y": 143.0
+      },
+      {
+        "texture": "res://assets/hazards/anim/clam_chomp/5.png",
+        "size": [
+          361,
+          270
+        ],
+        "pivot": [
+          186.2,
+          256.9
+        ],
+        "source_frame": 6,
+        "source_rect": [
+          1800,
+          278,
+          2161,
+          548
+        ],
+        "mouth_px": 72.0,
+        "mouth_y": 145.5
+      }
+    ],
+    "fps": 14,
+    "loop": false,
+    "size": [
+      353,
+      274
+    ],
+    "close": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "snap": [
+      4,
+      5
+    ],
+    "source": "art/approved/sprites/clam_chomp.png"
+  },
+  "chef_trap": {
+    "frames": [
+      {
+        "texture": "res://assets/hazards/anim/chef_trap/0.png",
+        "size": [
+          393,
+          677
+        ],
+        "pivot": [
+          183.0,
+          670.0
+        ],
+        "source_frame": 1,
+        "source_rect": [
+          16,
+          20,
+          409,
+          697
+        ]
+      },
+      {
+        "texture": "res://assets/hazards/anim/chef_trap/1.png",
+        "size": [
+          394,
+          631
+        ],
+        "pivot": [
+          186.4,
+          607.5
+        ],
+        "source_frame": 2,
+        "source_rect": [
+          452,
+          65,
+          846,
+          696
+        ]
+      },
+      {
+        "texture": "res://assets/hazards/anim/chef_trap/2.png",
+        "size": [
+          394,
+          613
+        ],
+        "pivot": [
+          185.9,
+          574.0
+        ],
+        "source_frame": 3,
+        "source_rect": [
+          888,
+          83,
+          1282,
+          696
+        ]
+      },
+      {
+        "texture": "res://assets/hazards/anim/chef_trap/3.png",
+        "size": [
+          473,
+          600
+        ],
+        "pivot": [
+          240.9,
+          577.0
+        ],
+        "source_frame": 4,
+        "source_rect": [
+          1269,
+          96,
+          1742,
+          696
+        ]
+      },
+      {
+        "texture": "res://assets/hazards/anim/chef_trap/4.png",
+        "size": [
+          395,
+          615
+        ],
+        "pivot": [
+          188.8,
+          583.2
+        ],
+        "source_frame": 5,
+        "source_rect": [
+          1759,
+          81,
+          2154,
+          696
+        ]
+      }
+    ],
+    "fps": 12,
+    "loop": false,
+    "top_jaw": {
+      "texture": "res://assets/hazards/anim/chef_trap/top_jaw.png",
+      "size": [
+        379,
+        302
+      ],
+      "teeth_y": 266,
+      "join_y": 116,
+      "centre_x": 180.0
+    },
+    "bottom_jaw": {
+      "texture": "res://assets/hazards/anim/chef_trap/bottom_jaw.png",
+      "size": [
+        393,
+        147
+      ],
+      "teeth_y": 34,
+      "join_y": 146,
+      "centre_x": 183.0,
+      "width": 330
+    },
+    "snap_3": {
+      "texture": "res://assets/hazards/anim/chef_trap/snap_3.png",
+      "size": [
+        473,
+        326
+      ],
+      "top_join": 180,
+      "bottom_join": 325,
+      "bite_y": 228.0,
+      "centre_x": 240.9
+    },
+    "snap_4": {
+      "texture": "res://assets/hazards/anim/chef_trap/snap_4.png",
+      "size": [
+        395,
+        409
+      ],
+      "top_join": 108,
+      "bottom_join": 408,
+      "bite_y": 264.0,
+      "centre_x": 188.8
+    },
+    "section": {
+      "texture": "res://assets/hazards/anim/chef_trap/section.png",
+      "size": [
+        497,
+        170
+      ],
+      "period": 170,
+      "seam_diff": 0.036,
+      "source_row": 301,
+      "centre_x": 247.5,
+      "scale": 0.679
+    },
+    "cap": {
+      "texture": "res://assets/hazards/anim/chef_trap/cap.png",
+      "size": [
+        626,
+        471
+      ],
+      "surface_y": 332.5,
+      "join_y": 458,
+      "centre_x": 292.5,
+      "scale": 0.679
+    },
+    "foot": {
+      "texture": "res://assets/hazards/anim/chef_trap/foot.png",
+      "size": [
+        686,
+        254
+      ],
+      "join_y": 6,
+      "floor_y": 236,
+      "centre_x": 349.0,
+      "scale": 0.679
+    },
+    "snap": [
+      "snap_3",
+      "snap_4"
+    ],
+    "size": [
+      394,
+      615
+    ],
+    "source": "art/approved/sprites/chef_trap.png"
+  },
+  "jelly_swim": {
+    "frames": [
+      {
+        "texture": "res://assets/hazards/anim/jelly_swim/0.png",
+        "size": [
+          308,
+          317
+        ],
+        "pivot": [
+          158.0,
+          5.0
+        ],
+        "source_frame": 1,
+        "source_rect": [
+          3,
+          209,
+          311,
+          526
+        ]
+      },
+      {
+        "texture": "res://assets/hazards/anim/jelly_swim/1.png",
+        "size": [
+          274,
+          333
+        ],
+        "pivot": [
+          147.8,
+          2.8
+        ],
+        "source_frame": 2,
+        "source_rect": [
+          314,
+          203,
+          588,
+          536
+        ]
+      },
+      {
+        "texture": "res://assets/hazards/anim/jelly_swim/2.png",
+        "size": [
+          238,
+          357
+        ],
+        "pivot": [
+          115.8,
+          1.9
+        ],
+        "source_frame": 3,
+        "source_rect": [
+          605,
+          184,
+          843,
+          541
+        ]
+      },
+      {
+        "texture": "res://assets/hazards/anim/jelly_swim/3.png",
+        "size": [
+          214,
+          373
+        ],
+        "pivot": [
+          121.2,
+          7.1
+        ],
+        "source_frame": 4,
+        "source_rect": [
+          862,
+          170,
+          1076,
+          543
+        ]
+      },
+      {
+        "texture": "res://assets/hazards/anim/jelly_swim/4.png",
+        "size": [
+          227,
+          361
+        ],
+        "pivot": [
+          124.2,
+          4.0
+        ],
+        "source_frame": 5,
+        "source_rect": [
+          1096,
+          180,
+          1323,
+          541
+        ]
+      },
+      {
+        "texture": "res://assets/hazards/anim/jelly_swim/5.png",
+        "size": [
+          266,
+          338
+        ],
+        "pivot": [
+          132.8,
+          4.6
+        ],
+        "source_frame": 6,
+        "source_rect": [
+          1333,
+          191,
+          1599,
+          529
+        ]
+      },
+      {
+        "texture": "res://assets/hazards/anim/jelly_swim/6.png",
+        "size": [
+          291,
+          319
+        ],
+        "pivot": [
+          153.1,
+          4.5
+        ],
+        "source_frame": 7,
+        "source_rect": [
+          1592,
+          203,
+          1883,
+          522
+        ]
+      },
+      {
+        "texture": "res://assets/hazards/anim/jelly_swim/7.png",
+        "size": [
+          296,
+          320
+        ],
+        "pivot": [
+          155.7,
+          4.8
+        ],
+        "source_frame": 8,
+        "source_rect": [
+          1876,
+          209,
+          2172,
+          529
+        ]
+      }
+    ],
+    "fps": 10,
+    "loop": true,
+    "size": [
+      270,
+      335
+    ],
+    "source": "art/approved/sprites/jelly_swim.png"
+  },
+  "net_pieces": {
+    "top": {
+      "texture": "res://assets/hazards/anim/net_pieces/top.png",
+      "size": [
+        504,
+        389
+      ],
+      "pitch_px": 81.5,
+      "scale": 1.064,
+      "left_x": 20.0
+    },
+    "tile": {
+      "texture": "res://assets/hazards/anim/net_pieces/tile.png",
+      "size": [
+        449,
+        134
+      ],
+      "pitch_px": 86.8,
+      "scale": 1.0,
+      "left_x": 16.0,
+      "period": 134,
+      "seam_diff": 0.0305,
+      "source_row": 272
+    },
+    "bottom": {
+      "texture": "res://assets/hazards/anim/net_pieces/bottom.png",
+      "size": [
+        453,
+        227
+      ],
+      "pitch_px": 86.0,
+      "scale": 1.009,
+      "left_x": 22.5
+    },
+    "bulge": {
+      "texture": "res://assets/hazards/anim/net_pieces/bulge.png",
+      "size": [
+        509,
+        609
+      ],
+      "pitch_px": 87.5,
+      "scale": 0.991,
+      "left_x": 15.0,
+      "phase": 4
+    }
+  }
+}

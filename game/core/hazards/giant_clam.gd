@@ -8,14 +8,19 @@ var gap: float
 var min_gap: float
 var closing: bool = false
 var smashed: bool = false
+## The water's surface and the floor under it, where the view's cage reaches.
+var surface_y: float = 0.0
+var floor_y: float = 0.0
 
 var _t: float = 0.0
 var _shut: bool = false
 var _done: bool = false
 
 
-func _configure(args: Dictionary, _field: HazardField, _rng: RandomNumberGenerator) -> void:
+func _configure(args: Dictionary, field: HazardField, _rng: RandomNumberGenerator) -> void:
 	y = float(args["cy"])
+	surface_y = field.surface_y
+	floor_y = field.floor_at(x)
 	min_gap = float(args.get("min_gap", num("min_gap")))
 	gap = num("open_gap")
 

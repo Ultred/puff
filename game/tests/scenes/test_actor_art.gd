@@ -44,8 +44,26 @@ func _check_kinds(data: TuningData, kinds: Array, views: Dictionary, root: Strin
 		for key: String in looks:
 			if looks[key] is Dictionary and (looks[key] as Dictionary).has("art"):
 				_assert_cut(String(looks[key]["art"]))
+			if looks[key] is Dictionary and (looks[key] as Dictionary).has("anim"):
+				_assert_anim(String(looks[key]["anim"]))
+			if key in ["trap", "pieces"]:
+				_assert_anim(String(looks[key]))
 
 
 func _assert_cut(art: String) -> void:
 	var entry: Dictionary = ArtSprite.entry(art)
 	assert_true(ResourceLoader.exists(String(entry["texture"])), "%s's texture is missing" % art)
+
+
+## A cut animation or set of pieces (art/hazard_anims): every frame's and piece's texture is there.
+func _assert_anim(id: String) -> void:
+	var entry: Dictionary = FrameAnim.anim(id)
+	var textures: Array = []
+	for frame: Dictionary in entry.get("frames", []):
+		textures.append(frame["texture"])
+	for key: String in entry:
+		if entry[key] is Dictionary and (entry[key] as Dictionary).has("texture"):
+			textures.append(entry[key]["texture"])
+	assert_gt(textures.size(), 0, "%s has no frames or pieces" % id)
+	for path: String in textures:
+		assert_true(ResourceLoader.exists(path), "%s's %s is missing" % [id, path])

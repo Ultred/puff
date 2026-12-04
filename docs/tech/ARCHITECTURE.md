@@ -19,7 +19,9 @@ game/
   data/            JSON, one file per topic (tuning, hazards, pickups, opening, upgrades,
                    skins, specials, blitz, lines, strings); read once by autoload/Tuning
   scenes/
-    run/           the run scene, camera, parallax reef, the core → view event drain
+    run/           the run scene, the core → view event drain
+    world/         the painted world (SeaWorld): depth layers from data/depth.json, sand floor on the
+                   run's Seabed, haze, contact shadows, occluders, vignette
     actors/        puff_view, one view per hazard and pickup (named like its core file)
     fx/            particles, hit-stop, shake, squash (one helper each, reused by everyone)
     story/         the intro beats, one scene per beat + the beat player

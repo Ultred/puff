@@ -2,10 +2,18 @@ class_name DepthLayer
 extends Parallax2D
 ## One depth layer from a data/depth.json "layers" entry, driven by the run's distance instead of a camera:
 ## scroll_offset.x = -distance x scroll, repeating every period. Painted pieces share one haze material
-## (scenes/world/haze.gdshader); the light stand-ins add on top. Vertical drift follows Puff's height.
+## (scenes/world/haze.gdshader); the light stand-ins add on top. Vertical drift follows Puff's height. The "floor"
+## layer is the sand (SeabedStrips), which follows the run's Seabed itself, so it never scrolls as a whole.
 
 const HAZE := preload("res://scenes/world/haze.gdshader")
-const HAZE_KEYS: Array[String] = ["haze", "flatten", "red_loss", "darken", "lod"]
+## Haze shader parameters a layer may set, with the value that leaves the painting as it is.
+const HAZE_KEYS: Dictionary[String, float] = {
+	"haze": 0.0, "flatten": 0.0, "red_loss": 0.0, "darken": 0.0, "lod": 0.0, "saturation": 1.0, "contrast": 1.0,
+	"contrast_mid": 0.45, "value": 1.0,
+}
+
+## The widest view a repeating layer must fill (a 20:9 phone at the back layers' zoom), unless its spec says.
+const COVER_PX := 1400.0
 
 var spec: Dictionary
 ## The toggle this layer belongs to ("" = always shown).
@@ -14,28 +22,35 @@ var period: float
 var haze_material: ShaderMaterial
 
 var _animate: Callable
+var _floor: SeabedStrips
+var _seabed: Seabed
 
 
-func setup(layer_spec: Dictionary, art: DepthArt, haze: Dictionary) -> void:
+func setup(layer_spec: Dictionary, haze: Dictionary) -> void:
 	spec = layer_spec
 	name = String(spec["id"])
 	effect = String(spec["effect"])
 	ignore_camera_scroll = true
 	match String(spec["kind"]):
 		"image", "strip":
-			period = DepthPieces.wide(self, spec, art)
+			period = DepthPieces.wide(self, spec)
 		"props":
-			period = DepthPieces.props(self, spec, art)
+			period = DepthPieces.props(self, spec)
 		"particles":
-			period = DepthFx.particles(self, spec, art)
+			period = DepthFx.particles(self, spec)
 		"shafts":
 			period = DepthFx.shafts(self, spec)
 			_animate = Callable(DepthFx, &"sway")
 		"caustics":
 			period = DepthFx.caustics(self, spec)
 			_animate = Callable(DepthFx, &"pulse")
-	repeat_size = Vector2(period, 0.0)
-	repeat_times = 2
+		"floor":
+			_floor = SeabedStrips.new()
+			_floor.use_parent_material = true
+			add_child(_floor)
+	if _floor == null:
+		repeat_size = Vector2(period, 0.0)
+		repeat_times = ceili(float(spec.get("cover_px", COVER_PX)) / period) + 1
 	if _animate.is_valid():
 		var add := CanvasItemMaterial.new()
 		add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
@@ -46,14 +61,23 @@ func setup(layer_spec: Dictionary, art: DepthArt, haze: Dictionary) -> void:
 		haze_material.set_shader_parameter(&"top_color", DepthFx.rgb(haze["top"]))
 		haze_material.set_shader_parameter(&"bottom_color", DepthFx.rgb(haze["bottom"]))
 		for key: String in HAZE_KEYS:
-			haze_material.set_shader_parameter(StringName(key), float(spec.get(key, 0.0)))
+			haze_material.set_shader_parameter(StringName(key), float(spec.get(key, HAZE_KEYS[key])))
 		if spec.has("cool"):
 			haze_material.set_shader_parameter(&"cool", DepthFx.rgb(spec["cool"]))
 		material = haze_material
+	if _floor != null:
+		_floor.setup(spec, haze_material)
+
+
+func set_floor(seabed: Seabed) -> void:
+	_seabed = seabed
 
 
 ## flat = every layer at the play speed (the parallax toggle off); rise = how far Puff sits below the drift line.
 func show_at(distance: float, flat: bool, rise: float, t: float) -> void:
+	if _floor != null:
+		_floor.show_floor(_seabed, distance)
+		return
 	var speed: float = 1.0 if flat else float(spec["scroll"])
 	scroll_offset = Vector2(-distance * speed, -float(spec["drift"]) * rise)
 	if _animate.is_valid():
@@ -61,18 +85,27 @@ func show_at(distance: float, flat: bool, rise: float, t: float) -> void:
 
 
 func set_haze(on: bool) -> void:
+	var all: Array[ShaderMaterial] = []
 	if haze_material != null:
-		haze_material.set_shader_parameter(&"strength", 1.0 if on else 0.0)
+		all.append(haze_material)
+	if _floor != null:
+		all.append(_floor.fill_material())
+	for m: ShaderMaterial in all:
+		m.set_shader_parameter(&"strength", 1.0 if on else 0.0)
 
 
-## Fades every piece whose on-screen copy overlaps target toward alpha, and back to full when it doesn't.
-func fade_over(target: Rect2, alpha: float, step: float) -> void:
+## Fades every piece whose on-screen copy overlaps any of targets toward alpha, and back to full when none does.
+func fade_over(targets: Array[Rect2], alpha: float, step: float) -> void:
 	var span: float = period * get_global_transform().get_scale().x
 	for child: Node in get_children():
 		var s := child as Sprite2D
 		if s == null:
 			continue
 		var rect: Rect2 = DepthPieces.screen_rect(s)
-		rect.position.x += roundf((target.get_center().x - rect.get_center().x) / span) * span
-		var wanted: float = alpha if rect.intersects(target) else 1.0
+		var wanted: float = 1.0
+		for target: Rect2 in targets:
+			var copy: Rect2 = rect
+			copy.position.x += roundf((target.get_center().x - rect.get_center().x) / span) * span
+			if copy.intersects(target):
+				wanted = alpha
 		s.modulate.a = move_toward(s.modulate.a, wanted, step)

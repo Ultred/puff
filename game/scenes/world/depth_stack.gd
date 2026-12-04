@@ -10,16 +10,24 @@ var _wraps: Array[Node2D] = []
 var _camera: Dictionary
 
 
-func build(specs: Array, art: DepthArt, depth: Dictionary) -> void:
+## Layers whose effect is in skip are not built at all.
+func build(specs: Array, depth: Dictionary, skip: Array = []) -> void:
 	_camera = depth["camera"]
 	for layer_spec: Dictionary in specs:
+		if skip.has(layer_spec["effect"]):
+			continue
 		var wrap := Node2D.new()
 		var layer := DepthLayer.new()
 		wrap.add_child(layer)
 		add_child(wrap)
-		layer.setup(layer_spec, art, depth["haze"])
+		layer.setup(layer_spec, depth["haze"])
 		layers.append(layer)
 		_wraps.append(wrap)
+
+
+func set_floor(seabed: Seabed) -> void:
+	for layer: DepthLayer in layers:
+		layer.set_floor(seabed)
 
 
 ## speed_share: 0 at run speed, 1 at full boost. puff_y is the centre of Puff on the field.
@@ -40,8 +48,8 @@ func show_at(distance: float, speed_share: float, puff_y: float, t: float, on: D
 		layer.show_at(distance, not on["speeds"], rise, t)
 
 
-## Fades the pieces of every layer marked "fade_over_play" that overlap target (Puff's box).
-func fade_over(target: Rect2, fade: Dictionary, dt: float) -> void:
+## Fades the pieces of every layer marked "fade_over_play" that overlap any of targets (Puff's box, warnings).
+func fade_over(targets: Array[Rect2], fade: Dictionary, dt: float) -> void:
 	for layer: DepthLayer in layers:
 		if layer.spec.get("fade_over_play", false):
-			layer.fade_over(target, float(fade["alpha"]), float(fade["per_s"]) * dt)
+			layer.fade_over(targets, float(fade["alpha"]), float(fade["per_s"]) * dt)

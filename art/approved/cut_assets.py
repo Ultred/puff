@@ -130,8 +130,12 @@ def cut_sheet(sheet: str, spec: dict) -> list[dict]:
                 fill = {int(k) for x, y in opts.get("fill", []) for k in np.unique(gaps[max(y - t - 12, 0):y - t + 13, max(x - l - 12, 0):x - l + 13])} - {0}
                 fill |= {k for k, (area, ring) in info.items() if area < SPECK and ring >= 0.7}
                 clear = (gaps > 0) & ~np.isin(gaps, list(fill))
+            # A blurred piece's core is only its clear paint, so its soft edge fades instead of filling in.
+            solid = mask[t:b, l:r] & (d[t:b, l:r] > opts["solid_core"]) if "solid_core" in opts else None
+            if solid is not None and opts.get("solid_fill"):
+                solid = nd.binary_fill_holes(solid)
             sub = matting.matte(a[t:b, l:r], bg[t:b, l:r], mask[t:b, l:r], m["solid_at"], m["hole_paint"], m["hole_frac"],
-                                opts.get("soft", False), clear)
+                                opts.get("soft", False), clear, solid)
             # Nothing of a neighbouring piece leaks in through the dilated zone.
             sub[(lab[t:b, l:r] > 0) & ~mask[t:b, l:r]] = 0
             ys, xs = np.nonzero(sub[..., 3])

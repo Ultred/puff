@@ -23,7 +23,8 @@ func _animate(_dt: float) -> void:
 	_bird.visible = not waiting and not warning()
 	var grown: float = clampf(phase_t / bird.num("warn_s"), 0.0, 1.0) if warning() else 1.0
 	var leaving: float = phase_t / look("shadow_fade_s") if hazard.phase == Hazard.Phase.DONE else 0.0
-	_shadow.modulate.a = grown * clampf(1.0 - leaving, 0.0, 1.0)
+	var shade: float = look("shadow_shade")
+	_shadow.modulate = Color(shade, shade, shade, grown * clampf(1.0 - leaving, 0.0, 1.0))
 	var size: float = lerpf(look("shadow_from"), 1.0, ease(grown, -2.0))
 	_shadow.pose(Vector2(size, size), 0.0, Vector2(0.0, look("shadow_dy")))
 	var beak: Vector2 = local(Vector2(hazard.x, bird.beak_y))

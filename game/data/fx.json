@@ -12,7 +12,7 @@
     "seabird.splash": "splash",
     "taken.pearl": "sparkles",
     "taken.clam_pearl": "sparkles_big",
-    "taken.buried_pearl": ["dig", "sparkles_big"],
+    "taken.buried_pearl": ["dig", "sparkles"],
     "taken.o2_tank": "sparkles",
     "taken.shield": "sparkles",
     "taken.mega": "sparkles_big"
@@ -28,7 +28,7 @@
     "splash": { "art": "vfx.splash", "size_px": 90, "at_px": [0, -20], "life_s": 0.5, "fade_s": 0.25, "from": 0.6, "grow": 1.1 },
     "sparkles": { "art": "vfx.sparkles", "size_px": 40, "life_s": 0.4, "fade_s": 0.25, "from": 0.6, "grow": 1.2, "rise_px": 8 },
     "sparkles_big": { "art": "vfx.sparkles", "size_px": 70, "life_s": 0.5, "fade_s": 0.3, "from": 0.6, "grow": 1.2, "rise_px": 12 },
-    "dig": { "art": "vfx.sand_puff", "size_px": 90, "at_px": [0, -15], "life_s": 0.5, "fade_s": 0.3, "from": 0.7, "grow": 1.15 }
+    "dig": { "art": "vfx.sand_puff", "size_px": 70, "at_px": [0, -15], "life_s": 0.5, "fade_s": 0.3, "from": 0.7, "grow": 1.15 }
   },
   "held": {
     "shield": { "art": "vfx.shield_shimmer", "motion": "shield", "size_r": 3.1, "alpha": 0.4, "pulse": 0.03, "pulse_hz": 1.5 },
