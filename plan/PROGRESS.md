@@ -1,6 +1,8 @@
 # Progress
 
 ## While you slept (2026-12-05)
+- 3D Puff research is done: docs/research/consistent-character.md. Plan: a ChatGPT 4-view turnaround → an AI 3D service makes the shape only (Tripo, which has a fish auto-rig, vs Meshy; ~$20/month each; nothing runs on your RX 6600) → the colour is the approved ChatGPT painting projected onto it in Blender → shape keys for small/half/full, a spike mesh, 6–8 bones for tail and fins → into the 2D game through one SubViewport with a toon look and a brown outline; the eyes and mouth stay painted 2D. Biggest risk: keeping the paint feel in 3D. A ~10-day test decides it.
+- Your decisions for 3D: (1) sign up and pay for Tripo and/or Meshy (try both on the same views for a few dollars, then keep one); API keys go in .secrets/; (2) OK the rule change: shape from an AI 3D service and scripts may build geometry, but every pixel of colour still comes from approved ChatGPT art (the doc has the wording).
 - Night check-in: a plain, calm sand strip from ChatGPT (art/approved/sand_strip.png) is going in as the seabed; it's softer and less inked than the hazards, so your sign-off. QA is checking the world and hazards build.
 - 2026-12-05 later: committed the calm painted world (darker grade, low single seabed band, pearl mounds, no mirrored seam) and the animated hazards (Chef's trap, tiled net with bulge, jellyfish pulse). Look at build/world/calm_*.png and build/hazard_anim/compare_*.png, trap_close_snap.gif.
 - Puff goes 3D (your call): the ChatGPT face/sprite work for Puff is stopped; its half-finished files are backed up outside the repo (not committed). Research running: docs/research/consistent-character.md.
