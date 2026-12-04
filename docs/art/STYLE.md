@@ -1,0 +1,19 @@
+# Puff's painted style (the anchor)
+
+**The look of every picture in the game is `STYLE-ANCHOR.png`** (the approved hazards sheet, `art/approved/hazards.png`). The developer picked it on 2026-12-04 as the feel to keep: "I want to feel the paint."
+
+## What makes it
+- Loose hand-inked **dark-brown** marker lines that vary in thickness and wobble (never black, never even).
+- Visible **paper grain** and a soft cream-paper feel.
+- **Gouache/watercolour-like fills** with visible brush strokes, streaks and slightly uneven colour.
+- Warm, slightly **muted** palette; colours sit on the paper rather than glowing.
+- Imperfect, hand-made edges; small sketchy accents (motion marks, sparkles, bubbles) drawn with the same pen.
+
+## What breaks it (redo the render)
+Clean vector lines, glossy or plastic highlights, airbrushed or smooth gradients, crisp sticker-like outlines, over-saturated neon colour, a digital "too clear" finish.
+
+## How to keep it
+1. Make new art in a ChatGPT chat that already holds the anchor (the "Create hazard asset sheet" chat, whose first image is the anchor), or attach `STYLE-ANCHOR.png`.
+2. Start every prompt with the style block in `docs/art/references/chatgpt-prompts.md`.
+3. Compare the result side by side with the anchor before saving it to `art/approved/`; anything that drifted cleaner is redone, not used.
+4. Never smooth, upscale-sharpen or redraw approved art; cutting tools only add alpha.
