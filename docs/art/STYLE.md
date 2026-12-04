@@ -20,3 +20,6 @@ Clean vector lines, glossy or plastic highlights, airbrushed or smooth gradients
 2. Start every prompt with the style block in `docs/art/references/chatgpt-prompts.md`.
 3. Compare the result side by side with the anchor before saving it to `art/approved/`; anything that drifted cleaner is redone, not used.
 4. Never smooth, upscale-sharpen or redraw approved art; cutting tools only add alpha.
+
+## Calm world, Puff first (2026-12-05)
+The world is a relaxing backdrop: muted, desaturated and hazed toward the water colour, with sparse props and quiet stretches of sand. Full saturation and contrast are kept for Puff, then for hazards and pickups. Greyscale test: Puff reads first.
