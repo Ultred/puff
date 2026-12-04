@@ -8,7 +8,6 @@ var _last_centre: Vector2
 var _tile_width: float
 var _surface_y: float
 var _charge_full: float
-var _status_above: float
 
 @onready var _input: ThumbInput = $ThumbInput
 @onready var _puff: PuffRig = $Puff
@@ -31,7 +30,6 @@ func _ready() -> void:
 	_tile_width = data.num("field.width")
 	_surface_y = data.num("field.surface_y")
 	_charge_full = data.num("puff.mega.charge_full")
-	_status_above = data.num("cues.status_above_radius")
 	for layer: ReefLayer in _layers:
 		layer.floor_y = data.num("field.floor_y")
 	_hazards.setup(HazardViews.classes(), "placeholders.hazards")
@@ -115,7 +113,8 @@ func _show(centre: Vector2, blend: float, delta: float) -> void:
 
 
 func _pop_status(key: String) -> void:
-	_hud.pop_status(key, _puff.position - Vector2(0.0, _world.model.size.radius * _status_above))
+	# The shown radius includes Mega's growth, so the word clears Puff at every size.
+	_hud.pop_status(key, _puff.position, _puff.motion.r)
 
 
 func _end(cause: StringName) -> void:

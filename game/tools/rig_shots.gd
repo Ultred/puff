@@ -10,10 +10,10 @@ const STEP := 1.0 / 60.0
 const SHOT := Vector2i(720, 600)
 const WATER := Color(0.1, 0.38, 0.5)
 const STATES: Array[String] = [
-	"small", "swim_up", "half", "full", "gulp", "boost", "bonk", "mega", "fever", "faint",
+	"small", "swim_up", "half", "full", "bonk", "mega", "fever", "faint",
 ]
 # The event each state reacts to before its picture, if any.
-const EVENTS: Dictionary = {"gulp": &"gulp", "boost": &"boost", "bonk": &"bonk", "faint": &"faint"}
+const EVENTS: Dictionary = {"bonk": &"bonk", "faint": &"faint"}
 
 var _data: TuningData = TuningScript.load_all()
 var _out: String = ProjectSettings.globalize_path("res://").path_join(OUT).simplify_path()
@@ -77,7 +77,7 @@ func _view(state: String, zoom: float, size: Vector2i) -> SubViewport:
 
 # Sets the model's values for a state; returns how many frames to play before the picture.
 func _pose(model: PuffModel, state: String) -> int:
-	var amount: Dictionary = {"small": 0.0, "swim_up": 0.0, "half": 0.5, "fever": 0.3, "gulp": 0.2, "boost": 0.4}
+	var amount: Dictionary = {"small": 0.0, "swim_up": 0.0, "half": 0.5, "fever": 0.3}
 	model.size.amount = amount.get(state, 1.0)
 	model.size.radius = model.size.size_radius()
 	match state:
@@ -89,10 +89,8 @@ func _pose(model: PuffModel, state: String) -> int:
 			model.flow.fever = _data.num("puff.flow.fever_s")
 		"swim_up":
 			model.swim.vy = -_data.num("puff.swim.max_rise")
-		"gulp", "boost":
-			return 16
 		"bonk":
-			return 9
+			return 24
 		"faint":
 			return 90
 	return 60

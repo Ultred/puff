@@ -35,8 +35,9 @@ How a pose is cut:
 
 - `texture`: `res://assets/cast/<char>/<pose>.png`; `size`: its pixel size.
 - `pivot`: the body centre. For Puff the centre of his ball (the largest circle inside his body with its outline, measured); for others the centre of the opaque silhouette, or for a pose with a prop a hand-placed point on the character.
-- `radius`: for Puff the ball radius in texture px (measured); for others half the opaque height, or for a prop pose a hand estimate of the character's half-height.
+- `radius`: for Puff the ball radius in texture px (measured; the squashed bonk has no round ball, so its radius is the circle of its body's area times the half pose's ball-to-area ratio); for others half the opaque height, or for a prop pose a hand estimate of the character's half-height.
 - `facing`: `right` or `left` (front views are marked by their lean or gaze).
+- `angle` (Puff): the body's heading in the drawing, degrees clockwise (nose down) from level, measured by eye; the rig turns each pose back by it so a swap keeps the heading. Faint is belly up with the face on the right, so it is marked a left-facing body at 180.
 - `with_prop`: `null`, or the prop cut with the pose (`tank`, `counter`, `chalkboard`, `tv`, `cracked glass`, `sushi conveyor`, `ocean`).
 - `source`, `source_rect`: the sheet and the cut's box in it.
 - Puff only: `stage` (`small`, `half`, `full`, which body the pose stands for), `model_radius` (17, 33, 58 logic px) and `scale` = `model_radius / radius`, so his ball matches the model whatever the pose.

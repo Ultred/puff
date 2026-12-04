@@ -26,5 +26,11 @@ func _run() -> void:
 		probe.get("frames"), flags.size(), probe.get("worst")["move_px"], probe.get("worst")["alpha"],
 		probe.get("worst")["scale"],
 	])
+	var swaps: Array = probe.get("swaps")
+	print("swaps: %d scripted, %d chaos; %.2f a second; worst turn %.1f deg" % [
+		swaps.filter(func(t: float) -> bool: return t < 100.0).size(),
+		swaps.filter(func(t: float) -> bool: return t >= 100.0).size(),
+		probe.call("swap_rate"), probe.get("worst")["turn_deg"],
+	])
 	print("went through: %s" % ", ".join(PackedStringArray((probe.get("seen") as Dictionary).keys())))
 	quit(1 if flags.size() > 0 else 0)

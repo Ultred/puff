@@ -22,7 +22,8 @@
       "radius": 112.2,
       "stage": "small",
       "model_radius": 17,
-      "scale": 0.15157
+      "scale": 0.15157,
+      "angle": -5.0
     },
     "half": {
       "texture": "res://assets/cast/puff/half.png",
@@ -46,7 +47,8 @@
       "radius": 178.5,
       "stage": "half",
       "model_radius": 33,
-      "scale": 0.18483
+      "scale": 0.18483,
+      "angle": 0.0
     },
     "full": {
       "texture": "res://assets/cast/puff/full.png",
@@ -70,7 +72,8 @@
       "radius": 259.1,
       "stage": "full",
       "model_radius": 58,
-      "scale": 0.22383
+      "scale": 0.22383,
+      "angle": 0.0
     },
     "swim_up": {
       "texture": "res://assets/cast/puff/swim_up.png",
@@ -94,7 +97,8 @@
       "radius": 102.9,
       "stage": "half",
       "model_radius": 33,
-      "scale": 0.32069
+      "scale": 0.32069,
+      "angle": -40.0
     },
     "drift": {
       "texture": "res://assets/cast/puff/drift.png",
@@ -118,7 +122,8 @@
       "radius": 106.7,
       "stage": "half",
       "model_radius": 33,
-      "scale": 0.30917
+      "scale": 0.30917,
+      "angle": 30.0
     },
     "gulp": {
       "texture": "res://assets/cast/puff/gulp.png",
@@ -142,7 +147,8 @@
       "radius": 123.3,
       "stage": "half",
       "model_radius": 33,
-      "scale": 0.26758
+      "scale": 0.26758,
+      "angle": 0.0
     },
     "boost": {
       "texture": "res://assets/cast/puff/boost.png",
@@ -166,7 +172,8 @@
       "radius": 105.9,
       "stage": "half",
       "model_radius": 33,
-      "scale": 0.31147
+      "scale": 0.31147,
+      "angle": -20.0
     },
     "bonk": {
       "texture": "res://assets/cast/puff/bonk.png",
@@ -187,10 +194,11 @@
         199.0,
         251.0
       ],
-      "radius": 84.1,
+      "radius": 111.1,
       "stage": "half",
       "model_radius": 33,
-      "scale": 0.3925
+      "scale": 0.29715,
+      "angle": 0.0
     },
     "mega": {
       "texture": "res://assets/cast/puff/mega.png",
@@ -214,7 +222,8 @@
       "radius": 160.5,
       "stage": "full",
       "model_radius": 58,
-      "scale": 0.36131
+      "scale": 0.36131,
+      "angle": -10.0
     },
     "fever": {
       "texture": "res://assets/cast/puff/fever.png",
@@ -238,7 +247,8 @@
       "radius": 127.1,
       "stage": "half",
       "model_radius": 33,
-      "scale": 0.25972
+      "scale": 0.25972,
+      "angle": -12.0
     },
     "faint": {
       "texture": "res://assets/cast/puff/faint.png",
@@ -246,7 +256,7 @@
         399,
         433
       ],
-      "facing": "right",
+      "facing": "left",
       "with_prop": null,
       "source": "puff-actions.png",
       "source_rect": [
@@ -262,7 +272,8 @@
       "radius": 120.7,
       "stage": "half",
       "model_radius": 33,
-      "scale": 0.2734
+      "scale": 0.2734,
+      "angle": 180.0
     },
     "story_tank_bonk": {
       "texture": "res://assets/cast/puff/story_tank_bonk.png",
@@ -286,7 +297,8 @@
       "radius": 73.5,
       "stage": "small",
       "model_radius": 17,
-      "scale": 0.23117
+      "scale": 0.23117,
+      "angle": 0.0
     },
     "story_star_eyes": {
       "texture": "res://assets/cast/puff/story_star_eyes.png",
@@ -310,7 +322,8 @@
       "radius": 130.4,
       "stage": "half",
       "model_radius": 33,
-      "scale": 0.25315
+      "scale": 0.25315,
+      "angle": 0.0
     },
     "story_cape_dream": {
       "texture": "res://assets/cast/puff/story_cape_dream.png",
@@ -334,7 +347,8 @@
       "radius": 126.7,
       "stage": "half",
       "model_radius": 33,
-      "scale": 0.26055
+      "scale": 0.26055,
+      "angle": 0.0
     },
     "story_scream": {
       "texture": "res://assets/cast/puff/story_scream.png",
@@ -358,7 +372,8 @@
       "radius": 122.7,
       "stage": "half",
       "model_radius": 33,
-      "scale": 0.269
+      "scale": 0.269,
+      "angle": 0.0
     },
     "story_crack_puff": {
       "texture": "res://assets/cast/puff/story_crack_puff.png",
@@ -382,7 +397,8 @@
       "radius": 137.0,
       "stage": "full",
       "model_radius": 58,
-      "scale": 0.42335
+      "scale": 0.42335,
+      "angle": 0.0
     },
     "story_flight": {
       "texture": "res://assets/cast/puff/story_flight.png",
@@ -406,7 +422,8 @@
       "radius": 95.2,
       "stage": "small",
       "model_radius": 17,
-      "scale": 0.17855
+      "scale": 0.17855,
+      "angle": 0.0
     },
     "story_splash": {
       "texture": "res://assets/cast/puff/story_splash.png",
@@ -430,7 +447,8 @@
       "radius": 74.2,
       "stage": "small",
       "model_radius": 17,
-      "scale": 0.22896
+      "scale": 0.22896,
+      "angle": 0.0
     },
     "story_rage": {
       "texture": "res://assets/cast/puff/story_rage.png",
@@ -454,7 +472,8 @@
       "radius": 135.6,
       "stage": "full",
       "model_radius": 58,
-      "scale": 0.42776
+      "scale": 0.42776,
+      "angle": 0.0
     }
   },
   "crab": {

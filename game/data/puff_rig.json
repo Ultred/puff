@@ -13,19 +13,35 @@
   "radius_max_speed": 150,
   "radius_max_growth": 7,
   "poses": {
-    "fade_s": 0.12,
-    "dwell_s": 0.05,
-    "swap_squash": 0.8,
-    "stages": [["small", 0.0], ["half", 0.33], ["full", 0.72]],
-    "stage_hysteresis": 0.05,
-    "states": [
-      { "pose": "faint", "when": "faint", "above": 0.01 },
-      { "when": "reaction" },
-      { "pose": "mega", "when": "mega", "above": 0.5 },
-      { "pose": "fever", "when": "fever", "above": 0.5 },
-      { "pose": "swim_up", "when": "swim", "above": 0.6, "a_max": 0.4 },
-      { "pose": "drift", "when": "sink", "above": 0.6, "a_max": 0.4 }
+    "stages": [
+      { "pose": "small" },
+      { "pose": "half", "enter": 0.4, "leave": 0.28 },
+      { "pose": "full", "enter": 0.78, "leave": 0.65 }
+    ],
+    "stage_debounce_s": 0.1,
+    "stage_hold_s": 0.3,
+    "reaction_wait_s": 0.3,
+    "overlays": [
+      { "pose": "faint", "when": "faint", "enter": 0.01, "leave": -1, "priority": 6 },
+      { "pose": "mega", "when": "mega", "enter": 0.5, "leave": 0.2, "priority": 3 },
+      { "pose": "fever", "when": "fever", "enter": 0.5, "leave": 0.2, "priority": 2 }
     ]
+  },
+  "swap": {
+    "in_s": 0.06,
+    "peak": 0.86,
+    "over_s": 0.07,
+    "over": 1.07,
+    "settle_s": 0.09,
+    "hold_s": 0.25
+  },
+  "swim_look": {
+    "tilt_deg": -5,
+    "flutter_hz": 7,
+    "flutter": 0.012,
+    "sink_tilt_deg": 5,
+    "sway_hz": 0.9,
+    "sway_deg": 3
   },
   "base": {
     "breath_hz": 0.35,
@@ -54,18 +70,18 @@
     "swim_squash": -1.0
   },
   "reactions": {
-    "gulp": { "priority": 1, "squash": 1.2, "pose": "gulp", "pose_s": 0.3 },
-    "boost": { "priority": 2, "squash": 3.2, "scale_by": "jet", "scale_ref": 1.0, "pose": "boost", "pose_s": 0.35 },
+    "gulp": { "squash": 1.2 },
+    "boost": { "squash": 3.2, "scale_by": "jet", "scale_ref": 1.0 },
     "chain": { "squash": 1.4, "wobble": -70 },
     "flow_up": { "flash": 0.35 },
     "fever_start": { "flash": 0.8, "squash": 2.0 },
-    "mega_start": { "priority": 2, "flash": 0.9, "squash": 3.5, "hit_stop_s": 0.05, "pose": "mega", "pose_s": 0.6 },
+    "mega_start": { "priority": 3, "flash": 0.9, "squash": 3.5, "hit_stop_s": 0.05, "pose": "mega", "pose_s": 0.6 },
     "mega_boost": { "squash": 4.5 },
     "mega_end": { "squash": -3.0 },
     "thud": { "squash": 2.5, "wobble": 40, "scale_by": "speed", "scale_ref": 200.0 },
     "hurt": { "priority": 4, "wobble": 160, "flash": 0.7, "hit_stop_s": 0.06, "pose": "bonk", "pose_s": 0.4 },
-    "shield_saved": { "priority": 3, "wobble": 90, "flash": 0.6, "pose": "bonk", "pose_s": 0.3 },
-    "bonk": { "priority": 3, "squash": -2.6, "wobble": 60, "hit_stop_s": 0.06, "pose": "bonk", "pose_s": 0.6 },
+    "shield_saved": { "priority": 4, "wobble": 90, "flash": 0.6, "pose": "bonk", "pose_s": 0.3 },
+    "bonk": { "priority": 4, "squash": -2.6, "wobble": 60, "hit_stop_s": 0.06, "pose": "bonk", "pose_s": 0.4 },
     "caught": { "priority": 5, "squash": -4.0, "hit_stop_s": 0.08, "pose": "bonk", "pose_s": 99 },
     "faint": { "faint": true }
   },
@@ -102,6 +118,9 @@
     "chaos_s": 12,
     "move_px": 6,
     "alpha": 0.3,
-    "scale": 0.15
+    "scale": 0.15,
+    "turn_deg": 10,
+    "swaps_per_s": 2.0,
+    "swap_gap_s": 0.2
   }
 }

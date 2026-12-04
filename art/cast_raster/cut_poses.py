@@ -29,24 +29,28 @@ MIN_ALPHA = 0.02
 MERGE = 160  # marks farther than this from every pose are stray specks and dropped
 PAD = 3
 MODEL_RADIUS = {"small": 17, "half": 33, "full": 58}
+# A squashed pose has no round ball to measure, so it is sized by its body's area at the half pose's area-to-ball ratio.
+AREA_TO_BALL: dict[str, float] = {}
 
 # Per sheet, the poses in grid order (rows top to bottom, left to right). Per pose: facing, with_prop, and for Puff
-# the stage and a point inside his ball (sheet px) where the ball is measured.
+# the stage, a point inside his ball (sheet px) where the ball is measured, and the angle: the body's heading in the
+# drawing, degrees clockwise (nose down) from level, measured by eye (the rig turns it back so a swap keeps the heading).
 SHEETS = {
     "puff-base.png": {"char": "puff", "grid": (3, 1), "poses": [
-        ("small", {"stage": "small", "ball": (300, 515)}),
+        ("small", {"stage": "small", "ball": (300, 515), "angle": -5}),
         ("half", {"stage": "half", "ball": (790, 500)}),
         ("full", {"stage": "full", "ball": (1340, 470)}),
     ]},
     "puff-actions.png": {"char": "puff", "grid": (4, 2), "poses": [
-        ("swim_up", {"stage": "half", "ball": (270, 230)}),
-        ("drift", {"stage": "half", "ball": (615, 270)}),
+        ("swim_up", {"stage": "half", "ball": (270, 230), "angle": -40}),
+        ("drift", {"stage": "half", "ball": (615, 270), "angle": 30}),
         ("gulp", {"stage": "half", "ball": (1060, 270), "facing": "left"}),
-        ("boost", {"stage": "half", "ball": (1530, 240)}),
-        ("bonk", {"stage": "half", "ball": (190, 730)}),
-        ("mega", {"stage": "full", "ball": (600, 690)}),
-        ("fever", {"stage": "half", "ball": (1110, 710)}),
-        ("faint", {"stage": "half", "ball": (1460, 740)}),
+        ("boost", {"stage": "half", "ball": (1530, 240), "angle": -20}),
+        ("bonk", {"stage": "half", "ball": (190, 730), "fit": "area"}),
+        ("mega", {"stage": "full", "ball": (600, 690), "angle": -10}),
+        ("fever", {"stage": "half", "ball": (1110, 710), "angle": -12}),
+        # Belly up with the face on the right: a left-facing body rolled over.
+        ("faint", {"stage": "half", "ball": (1460, 740), "facing": "left", "angle": 180}),
     ]},
     "puff-story.png": {"char": "puff", "grid": (4, 2), "assign": [((440, 700, 860, 880), "story_flight")],
                          "marks": [((1182, 482), "story_splash"), ((1137, 514), "story_splash"), ((1001, 521), "story_splash"),
@@ -215,8 +219,9 @@ def matte(a: np.ndarray, bg: np.ndarray, mask: np.ndarray, panel: bool) -> np.nd
     return np.dstack([colour.clip(0, 255), alpha * 255.0]).round().astype(np.uint8)
 
 
-def ball(a: np.ndarray, rgba: np.ndarray, hint: tuple, clip: int = 400) -> tuple[tuple[float, float], float]:
-    """Puff's ball: the largest circle inside his warm body (with its outline) nearest the hint, in sheet px."""
+def ball(a: np.ndarray, rgba: np.ndarray, hint: tuple, clip: int = 400) -> tuple[tuple[float, float], float, float]:
+    """Puff's ball: the largest circle inside his warm body (with its outline) nearest the hint, in sheet px, and the
+    radius of a circle with the body's area."""
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     luma = a @ np.array([0.299, 0.587, 0.114], np.float32)
     body = (((r > 140) & (r - b > 60)) | (luma < 110)) & (rgba[..., 3] > 128)
@@ -228,7 +233,7 @@ def ball(a: np.ndarray, rgba: np.ndarray, hint: tuple, clip: int = 400) -> tuple
     edt = nd.distance_transform_edt(body)
     near = (yy - hint[1]) ** 2 + (xx - hint[0]) ** 2 < 90 ** 2
     y, x = np.unravel_index(np.argmax(np.where(near, edt, 0)), edt.shape)
-    return (float(x), float(y)), float(edt[y, x])
+    return (float(x), float(y)), float(edt[y, x]), float(np.sqrt(body.sum() / np.pi))
 
 
 def set_import(path: Path) -> None:
@@ -268,10 +273,15 @@ def cut_sheet(sheet: str, spec: dict) -> list[dict]:
                  "facing": opts.get("facing", "right"), "with_prop": opts.get("with_prop"), "source": sheet,
                  "source_rect": [int(l), int(t), int(r), int(b)]}
         if "ball" in opts:
-            (cx, cy), rad = ball(a, full, opts["ball"], opts.get("clip", 400))
+            (cx, cy), rad, area_r = ball(a, full, opts["ball"], opts.get("clip", 400))
+            if name == "half":
+                AREA_TO_BALL[spec["char"]] = rad / area_r
+            if opts.get("fit") == "area":
+                rad = area_r * AREA_TO_BALL[spec["char"]]
             stage = opts["stage"]
             entry.update({"pivot": [round(cx - l, 1), round(cy - t, 1)], "radius": round(rad, 1), "stage": stage,
-                          "model_radius": MODEL_RADIUS[stage], "scale": round(MODEL_RADIUS[stage] / rad, 5)})
+                          "model_radius": MODEL_RADIUS[stage], "scale": round(MODEL_RADIUS[stage] / rad, 5),
+                          "angle": float(opts.get("angle", 0))})
         elif "body" in opts:
             entry.update({"pivot": [float(opts["body"][0] - l), float(opts["body"][1] - t)], "radius": float(opts["radius"])})
         else:

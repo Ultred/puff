@@ -157,6 +157,50 @@ Developer requirement: Puff must look the same from state to state and never "ju
 
 ---
 
+## Pose swaps without flicker
+
+Researched 2026-12-04, second pass, for the whole-painted-pose cut (small, half, full, swim_up, drift, gulp, boost, bonk, mega, fever, faint). Complaint: poses switch back and forth, and the 120 ms cross-fades read as ghosting. Current code, read first: `pose_picker.gd` returns the first matching rule every frame (faint, reaction, mega, fever, swim_up, drift, then size stage); `puff_rig.json` has `fade_s` 0.12, `dwell_s` 0.05, `swap_squash` 0.8, stages hysteresis 0.05, and swim_up/drift each tested on one threshold (0.6) with no separate off-level.
+
+**What I could verify (few good sources; 2024-2026 first-hand material on this exact question is thin, so most numbers are proposals):**
+
+| Claim | Conf. | Source | Supporting quote |
+|---|---|---|---|
+| Sprite switches are disguised by deforming the sprite at the frame where it changes (a bounce/scale pulse). This is the swap-under-squash technique. | medium (one practitioner article, date not shown, background) | [Game Developer: funny and juicy character animations with Spine basics](https://gamedeveloper.com/design/tips-to-create-funny-and-juicy-character-animations-with-spine-basics) | "disguising the moment of the change or flipping with deformations, for example, adding a bounce effect"; "adding a bounce effect (scaling the sprite back and forth) to the animation during the key frames where the sprite changes" (as returned by the page-summary tool, so wording is paraphrase-grade) |
+| Long blends make a game feel unresponsive; abruptly switching between different drawn animations "looks really bad"; their fix was fixed transition frames, not long fades. | medium (first-hand, shipped game Bye Sweet Carole, Unity blog, date not shown) | [Unity: Bye Sweet Carole animation fluidity](https://unity.com/blog/bye-sweet-carole-animation-fluidity-player-inputs) | "when we used really long animation blends, our gameplay just didn't feel responsive."; "if you just abruptly transition from one animation to another, it looks really bad"; designated "matrix frames" as universal transition points |
+| A short squash frame can stand in for anticipation without delaying the player's action (Little Nemo). Extreme squash should be kept brief. | medium (trade article, classic, background) | [Game Developer: 12 principles for game animation](https://www.gamedeveloper.com/game-platforms/12-principles-for-game-animation) | "a squash frame at the beginning of a jump animation but had the player character leave the ground as it was happening"; recommends keeping squash/stretch frames brief |
+| Anticipation slows player characters, so use it sparingly on the hero. | low-medium (blog, 2023) | [cxong: 12 principles of animation](https://cxong.github.io/2023/03/12-principles-of-animation) | "Antics are hard to use on player characters because it slows down the animation." |
+| Few, strong key poses plus a smear beat many in-betweens. | low-medium (trade article) | [Game Developer: 5 tips for 2D animations](https://gamedeveloper.com/art/5-tips-for-making-great-animations-for-2d-games) | "limiting the amount of frames and just using a good smear instead, to ensure the impact of the movement isn't lost."; "always try to keep the character moving, even if they're standing still" |
+| Hysteresis (different enter and exit thresholds) is the standard fix for a state that flips near a threshold. | low (forum/search summary, not opened; general practice) | search result for Godot forum thread "2D sprite flickering" (not opened) | The example given was RUN 20.0 versus IDLE 10.0. Treat as common practice, not a finding. |
+
+**Not found:** a shipped-game postmortem giving minimum hold times in ms for whole-pose swaps; any source measuring why cross-fading two different drawings looks bad. Those two points below are my reasoning (mine, not checked): two different drawings have different outlines and shapes, so at 50% alpha both outlines show as a double image, and a 120 ms fade at 60 fps is about 7 frames of that. Kept short, the eye reads a cut; kept long, it reads a ghost.
+
+### Rules (all numbers are proposals to tune on the Redmi; the structure is common practice)
+
+**P1. Split every state into "pose" or "transform".** A whole-pose swap is for a change of *kind* (a different shape or face the player needs to read). Anything that is a continuous value or lasts under about 200 ms stays on the current pose and is done by transform: swim-held vs released is pitch plus fin flutter (the base layer already has the tilt spring); gulp is a cheek or squash pulse (scale x1.08-1.2, 100 ms); thud, chain, flow_up, fever_start, mega_boost, mega_end are already squash/flash-only in the data and should stay that way. Candidates to demote from pose to transform: `gulp`, `drift`, and `swim_up` (keep them as poses only if the art differs in a way the tilt cannot fake). Keep as poses: size stages, bonk, boost, mega, fever, faint.
+
+**P2. Minimum dwell per pose, with exceptions.** No pose may be left until it has been shown for 150-250 ms (current `dwell_s` 0.05 is only 3 frames; the face rules in R9 already say 150 ms). Exceptions that may interrupt at once: a higher-priority reaction (bonk, faint, caught). A pose the picker wants to leave early is held, not dropped; if the wish has gone by the time the dwell ends, nothing swaps (this removes A-B-A flips from quick taps).
+
+**P3. Hysteresis on both edges, in time as well as value.** Give swim_up and drift an on-level and a lower off-level (for example on 0.6, off 0.35; the model already has `swim_on` 0.09 and `swim_off` 0.18 as smoothing times, which are a different thing) and require the new state to hold for about 80-120 ms before it swaps (debounce). Size stages: keep `stage_hysteresis` but also dwell, since a bobbing radius at a seam is the commonest flicker.
+
+**P4. One swap in flight; a queue of one.** While a swap is happening (about 100-150 ms), do not start another; remember only the *latest* wanted pose and drop the ones between. Never swap twice inside a single squash pulse. Reaction poses should not each re-trigger a stage swap on exit: when `gulp` (0.3 s) ends straight into `boost` (0.35 s) and then back, that is four swaps in under a second; instead let the higher-priority one extend and hand back to the state-derived pose once.
+
+**P5. The swap itself: cut under a pulse, not a long fade.** Do an instant texture swap at the peak of a squash/pop (scale to 0.8-0.9 over about 40-60 ms, swap on the peak frame, overshoot to 1.05-1.08 over about 60-80 ms, settle in 100 ms; total about 150-200 ms). This matches the code's `swap_squash` 0.8, so the squash is there; the problem is the 120 ms cross-fade *on top of it*. Proposal: set the cross-fade to 0 (or at most 33-50 ms, 2-3 frames, only for two near-identical poses such as small to half, R9) and let the pulse hide the cut. Cross-fade only where the shapes overlap almost exactly; never for gulp, bonk, boost, faint.
+
+**P6. Keep the silhouette anchored so the cut doesn't jump.** Pivot every pose image on the same anchor (the body centre, not the image centre), match the outline weight (R12) and keep the mouth/eye centre within a few px across poses, so the swap changes the drawing and not the position. Add the squash pulse to the *Squash root* (one owner, R8), never to the pose sprite.
+
+**P7. Secondary motion carries continuity across the cut.** Everything that is not the body image keeps going through the swap without resetting: the breath/bob phase accumulators (R3), the tilt spring (do not reset pitch on a pose change), the trail and bubble particles, the shield and aura overlays, pupil/blink timers if drawn. A 20-30 ms flash or sparkle burst on the swap frame is another cover (R9). Keep the character moving during any dwell (a source above says to always keep the character moving).
+
+**P8. Anticipation only on the big moves.** Boost release and mega get a 40-70 ms squash before the stretch; swim and gulp get none (the player's input must read at once, per the Bye Sweet Carole and cxong quotes). Hit-stop (60 ms, already in the data) is its own freeze, so no pose swap should start inside it.
+
+### What to change in the current files (suggestions only; I edited nothing else)
+
+1. `pose_picker.gd`: add per-pose dwell (P2) and a "want-must-persist" debounce (P3), and a state-rule `off` value. Today it is a stateless first-match each frame, which is what makes it flip.
+2. `puff_rig.json`: `fade_s` 0.12 to 0 (or 0.04) and `dwell_s` 0.05 to 0.15-0.2; raise `pose_s` for gulp so it does not end into the next reaction within 300 ms, or demote gulp to a transform (P1).
+3. Add a `pose_hold_s` per state, and treat "drift" and "swim_up" as tilt/flutter unless the art needs them.
+4. Test with the existing `pop_test` chaos mode and count pose swaps per second; a target of at most 2-3 swaps per second in chaos mode is my suggestion, not a measured figure.
+
+---
+
 ## How to build it
 
 ### 1. The size problem (the key decision)
@@ -251,4 +295,5 @@ All items are **(proposal / common practice, general knowledge, not checked)** u
 - [Apple: Updated App Review Guidelines, 2025-11-13](https://developer.apple.com/news/?id=ey6d8onl)
 - [Apple: App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/)
 - [US Copyright Office: AI Report Part 2, 2025-01-29](https://www.copyright.gov/newsnet/2025/1060.html)
+- Pose-swap pass: [Game Developer: Spine basics, funny and juicy animations](https://gamedeveloper.com/design/tips-to-create-funny-and-juicy-character-animations-with-spine-basics), [Unity: Bye Sweet Carole animation fluidity](https://unity.com/blog/bye-sweet-carole-animation-fluidity-player-inputs), [Game Developer: 12 principles for game animation](https://www.gamedeveloper.com/game-platforms/12-principles-for-game-animation), [cxong: 12 principles](https://cxong.github.io/2023/03/12-principles-of-animation), [Game Developer: 5 tips for 2D animations](https://gamedeveloper.com/art/5-tips-for-making-great-animations-for-2d-games). Failed to load: Cornell lecture PDF (unreadable), Creative Bloq Croak article (body missing), Construct forum (403), Unity transition docs (redirect, not followed).
 - Snippet-only, not opened (leads, not evidence): [Godot 4.6 IK](https://godotengine.org/article/inverse-kinematics-returns-to-godot-4-6/), [PetaPixel on Affinity](https://petapixel.com/2025/10/30/all-new-all-in-one-affinity-app-for-creative-pros-is-available-now-for-free)

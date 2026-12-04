@@ -2,7 +2,8 @@ class_name PuffRig
 extends Node2D
 ## Puff's view: whole-body poses cut from the approved sheets, picked by the model's state and scaled so the ball
 ## always matches the model's radius, with a procedural layer on top (breath, bob, tilt, squash and stretch, springs
-## kicked by events). A new pose fades in over the old one (which stays opaque) with a squash pulse to hide the swap.
+## kicked by events). A pose change is a cut hidden under a squash pulse (PoseSwap), never a cross-fade; swimming
+## and sinking are tilt and flutter on the pose that is up, so thumbs alone never swap a picture.
 ## Only Squash scales non-uniformly (the squash spring, 0.75-1.3); every tint is summed here (R8, R12).
 
 const TuningScript := preload("res://autoload/tuning.gd")
@@ -13,11 +14,13 @@ const TuningScript := preload("res://autoload/tuning.gd")
 
 var motion: PuffMotion
 var poses := PuffPoses.new()
-## The pose being shown (the one fading in, during a swap).
+## The pose on screen.
 var pose: String = ""
+## How many times the picture has changed since start (the pop test counts them).
+var swaps: int = 0
 
 var _picker: PosePicker
-var _fade: LayerFader
+var _swap: PoseSwap
 var _cfg: Dictionary
 var _reactions: Dictionary
 
@@ -33,16 +36,16 @@ func _ready() -> void:
 	motion = PuffMotion.new(data)
 	_picker = PosePicker.new(_cfg)
 	poses.build(_shape, PosePicker.wanted(_cfg), placeholder_fill, placeholder_line)
-	_fade = LayerFader.new(poses.sprites.size())
+	_swap = PoseSwap.new(_cfg["swap"])
 	_shield.setup(_cfg["shield"])
 
 
 ## A new run: everything settles on the model's current state, with no blend from the last run.
 func start(model: PuffModel) -> void:
 	motion.reset(model)
-	_picker.reset()
-	pose = _picker.pick(motion, poses, 0.0)
-	_fade.snap(poses.index(pose))
+	_picker.reset(motion.a)
+	_swap.snap(_picker.pick(motion, poses, "", 0.0))
+	swaps = 0
 	show_puff(model, false, 0.0)
 
 
@@ -60,29 +63,35 @@ func react(event: Dictionary) -> void:
 		_picker.react(reaction)
 
 
+## True on the frame the picture changed.
+func swapped() -> bool:
+	return _swap.swapped
+
+
 func _show_pose(dt: float) -> void:
-	var keys: Dictionary = _cfg["poses"]
-	var was: int = _fade.current
-	_fade.step(poses.index(_picker.pick(motion, poses, dt)), float(keys["fade_s"]), float(keys["dwell_s"]), dt)
-	if _fade.current != was:
-		# The incoming pose goes on top, so it fades in over the old one while that stays opaque.
-		_shape.move_child(poses.sprites[_fade.current], -1)
-		motion.squash.kick(float(keys["swap_squash"]))
-		motion.kicked = true
-	pose = poses.names[_fade.current]
+	var wanted: String = _picker.pick(motion, poses, _swap.shown, dt)
+	_swap.step(wanted, _picker.rank(wanted) > _picker.rank(_swap.shown), dt)
+	if _swap.swapped:
+		swaps += 1
+	pose = _swap.shown
 	poses.fit(motion.r)
 	for i: int in poses.sprites.size():
-		poses.sprites[i].modulate.a = _fade.alphas[i]
-		poses.sprites[i].visible = _fade.alphas[i] > 0.001
+		poses.sprites[i].visible = poses.names[i] == pose
 
 
 func _pose_layer() -> void:
 	var base: Dictionary = _cfg["base"]
 	var faint: Dictionary = _cfg["faint"]
+	var look: Dictionary = _cfg["swim_look"]
+	var limits: Dictionary = _cfg["springs"]["squash"]
 	var m: PuffMotion = motion
-	var stretch: float = m.squash.value
+	# The swap pulse squashes along y; x takes the inverse so the ball keeps its area through the cut.
+	var flutter: float = 1.0 + float(look["flutter"]) * m.swim * m.wave(m.clock(float(look["flutter_hz"])))
+	var stretch: float = clampf(m.squash.value * flutter / _swap.squash(), float(limits["min"]), float(limits["max"]))
 	_squash.scale = Vector2(stretch, 1.0 / stretch)
-	_squash.rotation_degrees = m.pitch.value + m.wobble.value + m.faint * float(faint["roll_deg"])
+	var sway: float = float(look["sink_tilt_deg"]) + float(look["sway_deg"]) * m.wave(m.clock(float(look["sway_hz"])))
+	var lean: float = m.swim * float(look["tilt_deg"]) + m.sink * sway
+	_squash.rotation_degrees = m.pitch.value + m.wobble.value + lean + m.faint * float(faint["roll_deg"])
 	var jitter: float = float(base["fever_jitter_px"]) * m.fever
 	_squash.position = Vector2(jitter * sin(m.jitter), jitter * cos(m.jitter * 1.3) - m.faint * float(faint["float_px"]))
 	var breath: float = 1.0 + float(base["breath_scale"]) * m.wave(m.breath)

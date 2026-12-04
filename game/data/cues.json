@@ -11,6 +11,5 @@
   "outcomes": {
     "bonk": { "event": "bonk" }
   },
-  "beaten_fast": { "status": "fast" },
-  "status_above_radius": 1.6
+  "beaten_fast": { "status": "fast" }
 }

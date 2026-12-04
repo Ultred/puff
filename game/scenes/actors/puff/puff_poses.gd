@@ -2,8 +2,8 @@ class_name PuffPoses
 extends RefCounted
 ## Puff's whole-body poses, cut from the approved sheets: assets/cast/poses.json, one sprite per pose.
 ## Each pose is scaled so its ball matches the shown radius, so growth is continuous whichever pose shows.
-## An entry: {texture, pivot [x, y] (the ball centre, source px), radius (the ball's, source px), facing, angle (the
-## drawing's heading, degrees clockwise)}. Each sprite is turned back by its angle, so every pose shows the same heading.
+## An entry: {texture, pivot [x, y] (the ball centre, source px), radius (the ball's, source px), facing, angle
+## (the drawing's heading, degrees clockwise)}. Each sprite is turned back by its angle, so all poses share one heading.
 ## Until the file exists, every pose is a placeholder disc so the rig still runs.
 
 const PATH := "res://assets/cast/poses.json"
@@ -12,7 +12,7 @@ const RADIUS_KEYS: Array[String] = ["radius", "ball_radius", "ball_r"]
 const PIVOT_KEYS: Array[String] = ["pivot", "ball_centre", "ball_center"]
 const PLACEHOLDER_PX := 128
 
-## Pose names in the order their sprites were made (the cross-fade's layer index).
+## Pose names in the order their sprites were made (index matches sprites).
 var names: Array[String] = []
 var sprites: Array[Sprite2D] = []
 var is_placeholder: bool = false
@@ -59,6 +59,11 @@ func has(name: String) -> bool:
 
 func index(name: String) -> int:
 	return names.find(name)
+
+
+## The ball's radius in the pose's texture px.
+func radius(i: int) -> float:
+	return _radius[i]
 
 
 ## Where the pose's nose points in its own texture (unit vector), for checks that the heading stays continuous.
