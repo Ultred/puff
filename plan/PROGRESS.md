@@ -1,5 +1,10 @@
 # Progress
 
+## While you slept (2026-12-04, night)
+- Usage limit reached mid-session. Agents still running at that point (their work is uncommitted until checked): re-cut Puff poses without painted marks + sprite frames/previews (art/sprites/), face overlays with blinks and mouth layers (art/faces/), idle bend + sprite/face playback in the rig (game/scenes/fx/bend/, game/scenes/actors/puff/), real hazard/pickup/VFX art in the run, the depth test scene (game/tools/depth_test.tscn).
+- Next session: run `python check.py`, commit each finished piece separately, QA it, then relaunch the game and open the previews (art/sprites/preview_*.gif, art/faces/preview.gif, build/depth/).
+- Waiting on you: small-Puff sizing by area (drawn ~25% smaller than his hitbox?), whether "identical at rest" is fine while Puff bends, jellyfish small-squeeze rule, Chef's Specials vs the Chef chase.
+
 ## Start here
 - **Now (2026-12-04):** P0, P1 and P2 are done on the PC (the P2 feel test is with the developer). P1.5's direction (A · Painted Planks) is done; its art pipeline is in progress (`plan/tickets/p1.5-art-pipeline.md`). P3's core is committed (d7c4a7a): hazards, generator, encounter cap, opening, pickups, formations, score and stats.
 - **Running now (other agents, uncommitted):** P3's QA must-fixes (double bubbles, the clam pearl's link, the first-warning flag, `pass_px` from one source) and the wiring into the run with the real HUD, game over and the posed Puff; art cutting in `art/`. Check `git status` before touching `game/` or `art/`.
