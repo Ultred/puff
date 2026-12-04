@@ -12,11 +12,13 @@ MIN_ALPHA = 0.02
 LUMA = np.array([0.299, 0.587, 0.114], np.float32)
 
 
-def background(full: np.ndarray, flat: float = 12.0) -> np.ndarray:
-    """The sheet's background colour at every pixel, smoothed from the bare areas around the items (sheets are a little uneven)."""
+def background(full: np.ndarray, flat: float = 12.0, med: np.ndarray | None = None) -> np.ndarray:
+    """The sheet's background colour at every pixel, smoothed from the bare areas around the items (sheets are a little uneven).
+    med: the bare background colour, for a sheet whose corners are covered by items (else taken from the corners)."""
     a = full[::4, ::4]
-    med = np.median(np.concatenate([a[:30, :30].reshape(-1, 3), a[-30:, -30:].reshape(-1, 3),
-                                    a[:30, -30:].reshape(-1, 3), a[-30:, :30].reshape(-1, 3)]), axis=0)
+    if med is None:
+        med = np.median(np.concatenate([a[:30, :30].reshape(-1, 3), a[-30:, -30:].reshape(-1, 3),
+                                        a[:30, -30:].reshape(-1, 3), a[-30:, :30].reshape(-1, 3)]), axis=0)
     bare = np.abs(a - med).max(axis=2) < flat
     bg = np.empty_like(a)
     for _ in range(3):
@@ -142,3 +144,14 @@ def groups(mask: np.ndarray, gap: int) -> tuple[np.ndarray, int]:
     """Labels the marks of mask that sit within gap px of each other as one group."""
     lab, n = nd.label(nd.binary_dilation(mask, iterations=gap) if gap else mask)
     return np.where(mask, lab, 0), n
+
+
+def grow(seeds: np.ndarray, mask: np.ndarray) -> np.ndarray:
+    """Spreads each seed label through the mask one pixel per step, so a faint mark goes to the item it is joined to."""
+    lab = np.where(mask, seeds, 0)
+    while True:
+        g = nd.grey_dilation(lab, size=3)
+        new = (lab == 0) & mask & (g > 0)
+        if not new.any():
+            return lab
+        lab[new] = g[new]

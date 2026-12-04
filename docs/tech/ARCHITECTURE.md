@@ -73,4 +73,4 @@ tools/             Python for the repo: rules_check.py (run by check.py), releas
 - `python check.py` fails on any block of 6 or more identical lines (ignoring blank lines and comments) in two places in `game/`. A true exception (rare) is listed with its reason in `tools/dupes_allow.txt`.
 
 ## Tests
-GUT in `game/tests/core/test_<name>.gd` for each core class, `game/tests/data/` for the JSON, `game/tests/platform/test_save_migrations.gd` for saves. They test behaviour players would notice; no filler.
+GUT in `game/tests/core/test_<name>.gd` for each core class, `game/tests/data/` for the JSON, `game/tests/platform/test_save_migrations.gd` for saves, `game/tests/scenes/` for view rules a player would see (Puff's rig never pops). They test behaviour players would notice; no filler.

@@ -56,10 +56,11 @@ static func swing_in(sign: Control) -> void:
 		UiTokens.motion(&"swing_s"), UiTokens.motion(&"swing_overshoot")))
 
 
-## Pops a node from a start scale (zero for a new word, larger for a pip lighting up) to full size.
-static func pop(node: Control, from_scale: float, seconds: float) -> Tween:
+## Pops a node from a start scale (zero for a new word, larger for a pip lighting up) to full size, around
+## `pivot` (the node's middle when not given).
+static func pop(node: Control, from_scale: float, seconds: float, pivot: Vector2 = Vector2(-1.0, -1.0)) -> Tween:
 	_stop(node)
-	node.pivot_offset = node.size * 0.5
+	node.pivot_offset = node.size * 0.5 if pivot.x < 0.0 else pivot
 	var tween: Tween = spring(node, ^"scale", Vector2.ONE * from_scale, Vector2.ONE, seconds,
 		UiTokens.motion(&"swing_overshoot"))
 	node.set_meta(&"motion", tween)

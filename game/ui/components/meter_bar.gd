@@ -1,34 +1,42 @@
 class_name MeterBar
-extends ProgressBar
-## A HUD meter: O2 (water fill, ticks) or Mega (thin gold). Value is 0..1. The alarm flashes the fill red.
+extends TextureRect
+## A meter on the kit's own bar art: the O2 bar (wood board, blue water, ticks) or the thin gold Mega bar.
+## meter_fill.gdshader shows the fill by amount over the bar's fill span and tints the rest to the empty colour.
+## Value is 0..1. The alarm flashes the water red.
 
-static var _warn_fill: StyleBoxTexture
+const FILL_SHADER := preload("res://ui/components/meter_fill.gdshader")
 
-@export var bar_style: StringName = PuffTheme.O2_BAR
-@export var height_token: StringName = &"o2_bar_h"
-@export var segments: int = 0
+@export var piece: StringName = &"bar_o2"
+@export var scale_token: StringName = &"hud_scale"
+@export var empty_color: StringName = &"track"
+@export var key_water: bool = true
 
+var value: float = 1.0:
+	set(v):
+		value = clampf(v, 0.0, 1.0)
+		if _shader != null:
+			_shader.set_shader_parameter(&"amount", value)
+
+var _shader: ShaderMaterial
 var _alarm: bool = false
 var _clock: float = 0.0
-var _ticks: Array[TextureRect] = []
 
 
 func _ready() -> void:
-	theme_type_variation = bar_style
-	min_value = 0.0
-	max_value = 1.0
-	step = 0.0
-	show_percentage = false
+	texture = UiArt.texture(piece, scale_token)
+	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	custom_minimum_size = texture.get_size()
+	size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	custom_minimum_size.y = UiTokens.hud(height_token)
-	size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	for i: int in range(1, segments):
-		var tick: TextureRect = UiArt.icon(&"tick", 0.0)
-		tick.size = Vector2(UiTokens.size(&"tick_w"), UiTokens.size(&"tick_h"))
-		_ticks.append(tick)
-		add_child(tick)
-	resized.connect(_place_ticks)
+	_shader = ShaderMaterial.new()
+	_shader.shader = FILL_SHADER
+	_shader.set_shader_parameter(&"span", UiArt.fill_span(piece))
+	_shader.set_shader_parameter(&"key_water", key_water)
+	_shader.set_shader_parameter(&"empty_tint", UiTokens.color(empty_color))
+	_shader.set_shader_parameter(&"warn_tint", UiTokens.color(&"warn"))
+	material = _shader
+	value = value
 	set_process(false)
 
 
@@ -38,24 +46,10 @@ func set_alarm(on: bool) -> void:
 	_alarm = on
 	_clock = 0.0
 	set_process(on)
-	if not on:
-		remove_theme_stylebox_override(&"fill")
+	_shader.set_shader_parameter(&"warn", 0.0)
 
 
 func _process(delta: float) -> void:
 	_clock += delta
 	var lit: bool = fmod(_clock * UiTokens.motion(&"flash_hz"), 1.0) < 0.5
-	if _warn_fill == null:
-		_warn_fill = PuffTheme.inset_fill(&"bar_warn")
-	if lit:
-		add_theme_stylebox_override(&"fill", _warn_fill)
-	else:
-		remove_theme_stylebox_override(&"fill")
-
-
-func _place_ticks() -> void:
-	var inset: float = UiTokens.num("outline.art")
-	var inner: float = size.x - inset * 2.0
-	for i: int in _ticks.size():
-		var tick: TextureRect = _ticks[i]
-		tick.position = Vector2(inset + inner * float(i + 1) / segments - tick.size.x * 0.5, (size.y - tick.size.y) * 0.5)
+	_shader.set_shader_parameter(&"warn", 1.0 if lit else 0.0)

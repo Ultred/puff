@@ -1,6 +1,6 @@
 class_name LifeRingButton
 extends PressableButton
-## The big life ring (PLAY on Home): the caption sits on the cream centre.
+## The big life ring from the kit (PLAY on Home): the caption sits on the ring's hole.
 
 
 func _ready() -> void:

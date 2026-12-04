@@ -2,5 +2,5 @@
 
 [ext_resource type="Script" path="res://ui/components/warn_ring.gd" id="1"]
 
-[node name="WarnRing" type="TextureRect"]
+[node name="WarnRing" type="Control"]
 script = ExtResource("1")

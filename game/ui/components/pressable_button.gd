@@ -40,7 +40,7 @@ func _get_minimum_size() -> Vector2:
 
 ## The art for the face and its shadow; each call makes a new node.
 func _make_art() -> Control:
-	return UiArt.patch(&"plank_wood")
+	return UiArt.patch(&"sign")
 
 
 static func _fill(node: Control) -> Control:

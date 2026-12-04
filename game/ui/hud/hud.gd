@@ -1,8 +1,10 @@
 class_name Hud
 extends CanvasLayer
-## The in-run HUD on the sky strip: O2 + Mega top-left, FLOW pips, score and distance plank, pearls, pause float.
+## The in-run HUD on the sky strip, built from the ChatGPT UI kit (the same pieces as the menus): the buoy with the
+## O2 bar (water revealed by amount) and the gold Mega bar top-left, FLOW pips on a sign, the score and distance plank,
+## the pearl on a sign and the round pause button. Numbers are real text on top.
 ## The run scene feeds it with show_state({o2, mega, flow, fever, score, distance, pearls}); o2 and mega are 0..1.
-## Low O2 flashes the bar and emits low_o2_changed, which drives the WarnRing round Puff.
+## Low O2 flashes the water and emits low_o2_changed, which drives the WarnRing round Puff.
 
 signal low_o2_changed(low: bool)
 signal pause_pressed
@@ -11,35 +13,24 @@ var _low: bool = false
 
 @onready var _root: Control = $Root
 @onready var _sky: TextureRect = $Root/Sky
-@onready var _o2_board: PlankPanel = $Root/Safe/Row/O2Board
-@onready var _o2_line: HBoxContainer = $Root/Safe/Row/O2Board/Meters/O2Line
-@onready var _mega_line: HBoxContainer = $Root/Safe/Row/O2Board/Meters/MegaLine
-@onready var _o2: MeterBar = $Root/Safe/Row/O2Board/Meters/O2Line/O2Bar
-@onready var _mega: MeterBar = $Root/Safe/Row/O2Board/Meters/MegaLine/MegaBar
-@onready var _flow_board: PlankPanel = $Root/Safe/Row/FlowBoard
+@onready var _o2_board: O2Board = $Root/Safe/Row/O2Board
 @onready var _flow: FlowPips = $Root/Safe/Row/FlowBoard/FlowPips
 @onready var _score_board: PlankPanel = $Root/Safe/Row/ScoreBoard
 @onready var _score: Label = $Root/Safe/Row/ScoreBoard/ScoreRow/Score
 @onready var _distance: Label = $Root/Safe/Row/ScoreBoard/ScoreRow/Distance
 @onready var _pearls: PearlCounter = $Root/Safe/Row/Pearls
-@onready var _pause: FloatButton = $Root/Safe/Row/Pause
+@onready var _pause: RoundButton = $Root/Safe/Row/Pause
 @onready var _status: StatusWord = $Root/Status
 
 
 func _ready() -> void:
 	_root.theme = PuffTheme.get_theme()
 	_build_sky()
-	var board_h: float = UiTokens.hud(&"board_h")
-	_o2_board.custom_minimum_size = Vector2(UiTokens.hud(&"o2_board_w"), board_h)
-	_flow_board.custom_minimum_size = Vector2(UiTokens.hud(&"flow_board_w"), board_h)
-	_score_board.custom_minimum_size = Vector2(UiTokens.hud(&"score_board_w"), board_h)
-	_pearls.custom_minimum_size = Vector2(UiTokens.hud(&"pearl_board_w"), board_h)
-	for row: BoxContainer in [$Root/Safe/Row, _o2_line, _mega_line, $Root/Safe/Row/ScoreBoard/ScoreRow]:
-		row.add_theme_constant_override(&"separation", int(UiTokens.size(&"gap")))
-	_o2_line.add_child(_o2_label())
-	_o2_line.move_child(_o2_line.get_child(-1), 0)
-	_mega_line.add_child(UiArt.icon(&"icon_star", UiTokens.size(&"bar_icon")))
-	_mega_line.move_child(_mega_line.get_child(-1), 0)
+	var gap: int = int(UiTokens.size(&"gap"))
+	$Root/Safe/Row.add_theme_constant_override(&"separation", gap)
+	$Root/Safe/Row/ScoreBoard/ScoreRow.add_theme_constant_override(&"separation", gap)
+	for board: Control in [$Root/Safe/Row/FlowBoard, _score_board, _pearls]:
+		board.custom_minimum_size.y = UiTokens.hud(&"board_h")
 	_pause.pressed.connect(pause_pressed.emit)
 
 
@@ -47,10 +38,10 @@ func _ready() -> void:
 func show_state(state: Dictionary) -> void:
 	if state.has("o2"):
 		var o2: float = state["o2"]
-		_o2.value = o2
+		_o2_board.water.value = o2
 		_set_low(o2 < UiTokens.hud(&"low_o2"))
 	if state.has("mega"):
-		_mega.value = state["mega"]
+		_o2_board.mega.value = state["mega"]
 	if state.has("flow") or state.has("fever"):
 		_flow.set_level(state.get("flow", 0), state.get("fever", false))
 	if state.has("score"):
@@ -61,9 +52,10 @@ func show_state(state: Dictionary) -> void:
 		_pearls.set_count(state["pearls"])
 
 
-## Pops a status word (a strings.status key) with its sign's bottom-centre at `at`, in screen space.
-func pop_status(key: String, at: Vector2) -> void:
-	_status.pop(key, at)
+## Pops a status word (a strings.status key) up and to the right of `at`, a point above Puff in screen space;
+## pass Puff's radius to clear his body by it. The same word isn't repeated within motion.status_repeat_s.
+func pop_status(key: String, at: Vector2, radius: float = 0.0) -> void:
+	_status.pop(key, at, radius)
 
 
 func is_low_o2() -> bool:
@@ -74,7 +66,7 @@ func _set_low(low: bool) -> void:
 	if low == _low:
 		return
 	_low = low
-	_o2.set_alarm(low)
+	_o2_board.water.set_alarm(low)
 	low_o2_changed.emit(low)
 
 
@@ -87,12 +79,3 @@ func _build_sky() -> void:
 	fill.fill_to = Vector2(0.0, 1.0)
 	_sky.texture = fill
 	_sky.offset_bottom = Tuning.data.num("field.surface_y")
-
-
-func _o2_label() -> Label:
-	var label := Label.new()
-	label.theme_type_variation = &"HudSmall"
-	label.text = Tuning.data.text("strings.hud.o2_label")
-	label.custom_minimum_size.x = UiTokens.size(&"bar_icon")
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	return label

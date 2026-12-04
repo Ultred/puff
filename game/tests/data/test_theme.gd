@@ -6,15 +6,21 @@ func test_every_theme_colour_is_a_valid_html_colour() -> void:
 		assert_true(Color.html_is_valid(UiTokens.text("colors." + name)), "theme colour %s is not a colour" % name)
 
 
-func test_every_sliced_piece_is_built_and_its_margins_fit() -> void:
+func test_every_kit_piece_is_cut_and_its_margins_fit() -> void:
 	# Bars are pills that only stretch sideways, so their margins may take the whole height.
-	for piece: String in UiTokens.data().table("theme.art.nine"):
-		var path: String = UiTokens.text("art.dir") + piece + ".png"
-		assert_true(ResourceLoader.exists(path), "%s missing: run tools/raster_ui.gd" % path)
-		var size: Vector2 = UiArt.texture(piece).get_size()
-		var m: Vector4 = UiArt.nine(piece)
-		assert_lt(m.x + m.z, size.x, "%s margins wider than the piece" % piece)
-		assert_lte(m.y + m.w, size.y, "%s margins taller than the piece" % piece)
+	for piece: String in UiArt.pieces():
+		var path: String = String(UiArt.entry(piece)["texture"])
+		assert_true(ResourceLoader.exists(path), "%s missing: run art/ui_kit/cut_ui.py" % path)
+		var size: Array = UiArt.entry(piece)["size"]
+		var m: Array = UiArt.entry(piece).get("nine", [0, 0, 0, 0])
+		assert_lt(m[0] + m[2], size[0], "%s margins wider than the piece" % piece)
+		assert_lte(m[1] + m[3], size[1], "%s margins taller than the piece" % piece)
+
+
+func test_meters_have_a_fill_span_inside_the_bar() -> void:
+	for piece: StringName in [&"bar_o2", &"bar_gold"]:
+		var span: Vector2 = UiArt.fill_span(piece)
+		assert_true(span.x > 0.0 and span.y < 1.0 and span.x < span.y, "%s fill span %s" % [piece, span])
 
 
 func test_signs_overshoot_by_exactly_the_token() -> void:

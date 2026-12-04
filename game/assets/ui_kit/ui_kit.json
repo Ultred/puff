@@ -1,0 +1,320 @@
+{
+  "bar_gold": {
+    "texture": "res://assets/ui_kit/bar_gold.png",
+    "size": [
+      642,
+      55
+    ],
+    "pivot": [
+      320.5,
+      27.1
+    ],
+    "nine": [
+      35,
+      27,
+      35,
+      28
+    ],
+    "fill": [
+      13,
+      627
+    ]
+  },
+  "bar_o2": {
+    "texture": "res://assets/ui_kit/bar_o2.png",
+    "size": [
+      903,
+      166
+    ],
+    "pivot": [
+      448.6,
+      81.5
+    ],
+    "nine": [
+      124,
+      83,
+      124,
+      83
+    ],
+    "fill": [
+      89,
+      825
+    ]
+  },
+  "btn_back": {
+    "texture": "res://assets/ui_kit/btn_back.png",
+    "size": [
+      221,
+      212
+    ],
+    "pivot": [
+      111.0,
+      105.7
+    ]
+  },
+  "btn_check": {
+    "texture": "res://assets/ui_kit/btn_check.png",
+    "size": [
+      227,
+      211
+    ],
+    "pivot": [
+      113.0,
+      105.9
+    ]
+  },
+  "btn_cross": {
+    "texture": "res://assets/ui_kit/btn_cross.png",
+    "size": [
+      230,
+      211
+    ],
+    "pivot": [
+      117.9,
+      106.1
+    ]
+  },
+  "btn_help": {
+    "texture": "res://assets/ui_kit/btn_help.png",
+    "size": [
+      224,
+      210
+    ],
+    "pivot": [
+      112.4,
+      105.1
+    ]
+  },
+  "btn_home": {
+    "texture": "res://assets/ui_kit/btn_home.png",
+    "size": [
+      230,
+      211
+    ],
+    "pivot": [
+      115.8,
+      104.6
+    ]
+  },
+  "btn_lock": {
+    "texture": "res://assets/ui_kit/btn_lock.png",
+    "size": [
+      221,
+      213
+    ],
+    "pivot": [
+      107.3,
+      105.2
+    ]
+  },
+  "btn_pause": {
+    "texture": "res://assets/ui_kit/btn_pause.png",
+    "size": [
+      225,
+      213
+    ],
+    "pivot": [
+      115.2,
+      106.5
+    ]
+  },
+  "btn_play": {
+    "texture": "res://assets/ui_kit/btn_play.png",
+    "size": [
+      221,
+      211
+    ],
+    "pivot": [
+      111.6,
+      105.0
+    ]
+  },
+  "btn_settings": {
+    "texture": "res://assets/ui_kit/btn_settings.png",
+    "size": [
+      221,
+      210
+    ],
+    "pivot": [
+      110.1,
+      105.9
+    ]
+  },
+  "btn_sound_off": {
+    "texture": "res://assets/ui_kit/btn_sound_off.png",
+    "size": [
+      222,
+      212
+    ],
+    "pivot": [
+      111.3,
+      105.5
+    ]
+  },
+  "btn_sound_on": {
+    "texture": "res://assets/ui_kit/btn_sound_on.png",
+    "size": [
+      219,
+      211
+    ],
+    "pivot": [
+      110.4,
+      105.2
+    ]
+  },
+  "btn_trophy": {
+    "texture": "res://assets/ui_kit/btn_trophy.png",
+    "size": [
+      220,
+      212
+    ],
+    "pivot": [
+      107.3,
+      107.3
+    ]
+  },
+  "btn_vibration": {
+    "texture": "res://assets/ui_kit/btn_vibration.png",
+    "size": [
+      222,
+      213
+    ],
+    "pivot": [
+      109.9,
+      108.2
+    ]
+  },
+  "float": {
+    "texture": "res://assets/ui_kit/float.png",
+    "size": [
+      206,
+      265
+    ],
+    "pivot": [
+      104.8,
+      6.0
+    ]
+  },
+  "life_ring": {
+    "texture": "res://assets/ui_kit/life_ring.png",
+    "size": [
+      280,
+      275
+    ],
+    "pivot": [
+      144.2,
+      137.8
+    ]
+  },
+  "panel": {
+    "texture": "res://assets/ui_kit/panel.png",
+    "size": [
+      739,
+      263
+    ],
+    "pivot": [
+      371.6,
+      131.6
+    ],
+    "nine": [
+      106,
+      81,
+      106,
+      81
+    ]
+  },
+  "pearl": {
+    "texture": "res://assets/ui_kit/pearl.png",
+    "size": [
+      191,
+      191
+    ],
+    "pivot": [
+      95.5,
+      95.3
+    ]
+  },
+  "pip_off": {
+    "texture": "res://assets/ui_kit/pip_off.png",
+    "size": [
+      115,
+      106
+    ],
+    "pivot": [
+      55.8,
+      52.4
+    ]
+  },
+  "pip_on": {
+    "texture": "res://assets/ui_kit/pip_on.png",
+    "size": [
+      114,
+      107
+    ],
+    "pivot": [
+      54.9,
+      53.4
+    ]
+  },
+  "sign": {
+    "texture": "res://assets/ui_kit/sign.png",
+    "size": [
+      337,
+      195
+    ],
+    "pivot": [
+      170.0,
+      96.8
+    ],
+    "nine": [
+      79,
+      64,
+      79,
+      64
+    ]
+  },
+  "tag_cream": {
+    "texture": "res://assets/ui_kit/tag_cream.png",
+    "size": [
+      182,
+      263
+    ],
+    "pivot": [
+      89.8,
+      6.0
+    ]
+  },
+  "tag_light": {
+    "texture": "res://assets/ui_kit/tag_light.png",
+    "size": [
+      180,
+      264
+    ],
+    "pivot": [
+      92.2,
+      6.0
+    ]
+  },
+  "tag_red": {
+    "texture": "res://assets/ui_kit/tag_red.png",
+    "size": [
+      180,
+      258
+    ],
+    "pivot": [
+      92.1,
+      6.0
+    ]
+  },
+  "tags_rope": {
+    "texture": "res://assets/ui_kit/tags_rope.png",
+    "size": [
+      604,
+      336
+    ],
+    "pivot": [
+      301.4,
+      6.0
+    ]
+  }
+}

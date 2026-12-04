@@ -1,42 +1,31 @@
 class_name HangingTag
-extends Control
-## A wooden tag on a rope (menu buttons on Home, tabs in the Crab Shack): it swings in from its pivot at the top of
-## the rope and settles, and the tag itself is a plank button.
+extends PressableButton
+## A wooden tag hanging from its rope knot (menu buttons on Home, tabs in the Crab Shack), cut from the kit's tag
+## string: it swings in from the knot and settles, presses like any wooden button, and the caption sits on the tag.
 
-signal pressed
-
-@export var caption_key: String = ""
-@export var piece: StringName = &"plank_light"
+@export var piece: StringName = &"tag_light"
 @export var swing_on_ready: bool = true
-
-var button := PlankButton.new()
 
 
 func _ready() -> void:
-	var rope_h: float = UiTokens.size(&"tag_rope")
-	var tag := Vector2(UiTokens.size(&"tag_w"), UiTokens.size(&"tag_h"))
-	custom_minimum_size = Vector2(tag.x, rope_h + tag.y)
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var rope: TextureRect = UiArt.icon(&"rope_v", 0.0)
-	rope.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	rope.stretch_mode = TextureRect.STRETCH_TILE
-	rope.size = Vector2(rope.texture.get_width(), rope_h)
-	rope.position = Vector2((tag.x - rope.size.x) * 0.5, 0.0)
-	add_child(rope)
-	button.piece = piece
-	button.caption_key = caption_key
-	button.caption_style = &"InkLabel"
-	button.position = Vector2(0.0, rope_h)
-	button.size = tag
-	button.pressed.connect(pressed.emit)
-	add_child(button)
-	var nail: TextureRect = UiArt.icon(&"nail", UiTokens.size(&"nail"))
-	nail.position = Vector2((tag.x - nail.custom_minimum_size.x) * 0.5, UiTokens.size(&"pad") * 0.5)
-	button.face.add_child(nail)
-	pivot_offset = Vector2(tag.x * 0.5, 0.0)
+	var art: Texture2D = UiArt.texture(piece)
+	var k: float = UiTokens.size(&"tag_w") / art.get_width()
+	custom_minimum_size = art.get_size() * k
+	if caption_style == &"":
+		caption_style = &"InkLabel"
+	super()
+	var knot: float = UiArt.pivot(piece).y * k + custom_minimum_size.x * 0.4
+	caption.offset_top = knot
+	pivot_offset = UiArt.pivot(piece) * k
 	if swing_on_ready:
 		swing_in()
 
 
 func swing_in() -> void:
 	UiMotion.swing_in(self)
+
+
+func _make_art() -> Control:
+	var rect: TextureRect = UiArt.icon(piece, 0.0)
+	rect.stretch_mode = TextureRect.STRETCH_SCALE
+	return rect

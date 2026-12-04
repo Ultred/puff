@@ -3,10 +3,10 @@
 [ext_resource type="Script" path="res://ui/hud/hud.gd" id="1"]
 [ext_resource type="Script" path="res://ui/components/safe_area.gd" id="2"]
 [ext_resource type="PackedScene" path="res://ui/components/plank_panel.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://ui/components/meter_bar.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://ui/components/o2_board.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://ui/components/flow_pips.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://ui/components/pearl_counter.tscn" id="6"]
-[ext_resource type="PackedScene" path="res://ui/components/float_button.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://ui/components/round_button.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://ui/components/status_word.tscn" id="8"]
 
 [node name="Hud" type="CanvasLayer"]
@@ -45,27 +45,9 @@ layout_mode = 2
 size_flags_vertical = 0
 mouse_filter = 2
 
-[node name="O2Board" parent="Root/Safe/Row" instance=ExtResource("3")]
+[node name="O2Board" parent="Root/Safe/Row" instance=ExtResource("4")]
 layout_mode = 2
-
-[node name="Meters" type="VBoxContainer" parent="Root/Safe/Row/O2Board"]
-layout_mode = 2
-alignment = 1
-
-[node name="O2Line" type="HBoxContainer" parent="Root/Safe/Row/O2Board/Meters"]
-layout_mode = 2
-
-[node name="O2Bar" parent="Root/Safe/Row/O2Board/Meters/O2Line" instance=ExtResource("4")]
-layout_mode = 2
-segments = 10
-
-[node name="MegaLine" type="HBoxContainer" parent="Root/Safe/Row/O2Board/Meters"]
-layout_mode = 2
-
-[node name="MegaBar" parent="Root/Safe/Row/O2Board/Meters/MegaLine" instance=ExtResource("4")]
-layout_mode = 2
-bar_style = &"MegaBar"
-height_token = &"mega_bar_h"
+size_flags_vertical = 0
 
 [node name="LeftGap" type="Control" parent="Root/Safe/Row"]
 layout_mode = 2
@@ -74,9 +56,13 @@ mouse_filter = 2
 
 [node name="FlowBoard" parent="Root/Safe/Row" instance=ExtResource("3")]
 layout_mode = 2
+size_flags_vertical = 0
+piece = &"sign"
+scale_token = &"hud_scale"
 
 [node name="FlowPips" parent="Root/Safe/Row/FlowBoard" instance=ExtResource("5")]
 layout_mode = 2
+pip_token = &"hud_pip"
 
 [node name="RightGap" type="Control" parent="Root/Safe/Row"]
 layout_mode = 2
@@ -85,7 +71,10 @@ mouse_filter = 2
 
 [node name="ScoreBoard" parent="Root/Safe/Row" instance=ExtResource("3")]
 layout_mode = 2
-piece = &"plank_red"
+size_flags_vertical = 0
+piece = &"panel"
+scale_token = &"hud_scale"
+inside_nails = true
 
 [node name="ScoreRow" type="HBoxContainer" parent="Root/Safe/Row/ScoreBoard"]
 layout_mode = 2
@@ -103,10 +92,15 @@ text = "0 m"
 
 [node name="Pearls" parent="Root/Safe/Row" instance=ExtResource("6")]
 layout_mode = 2
+size_flags_vertical = 0
+piece = &"sign"
+scale_token = &"hud_scale"
+inside_nails = true
 
 [node name="Pause" parent="Root/Safe/Row" instance=ExtResource("7")]
 layout_mode = 2
-size_flags_vertical = 4
+size_flags_vertical = 0
+piece = &"btn_pause"
 
 [node name="Status" parent="Root" instance=ExtResource("8")]
 layout_mode = 0

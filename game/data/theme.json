@@ -31,9 +31,17 @@
     "shadow": "#3A2320A0"
   },
   "fonts": {
-    "display": {"file": "res://assets/fonts/TitanOne-Regular.ttf"},
-    "body": {"file": "res://assets/fonts/Fredoka-Variable.ttf", "wght": 600},
-    "bold": {"file": "res://assets/fonts/Fredoka-Variable.ttf", "wght": 700}
+    "display": {
+      "file": "res://assets/fonts/TitanOne-Regular.ttf"
+    },
+    "body": {
+      "file": "res://assets/fonts/Fredoka-Variable.ttf",
+      "wght": 600
+    },
+    "bold": {
+      "file": "res://assets/fonts/Fredoka-Variable.ttf",
+      "wght": 700
+    }
   },
   "type": {
     "body": 20,
@@ -44,7 +52,7 @@
     "hud_score": 26,
     "hud_small": 17,
     "hud_label": 20,
-    "status": 22
+    "status": 18
   },
   "outline": {
     "text": 6,
@@ -52,40 +60,34 @@
     "art": 3.5
   },
   "art": {
-    "dir": "res://assets/ui/",
+    "manifest": "res://assets/ui_kit/ui_kit.json",
     "scale": 3,
-    "nine": {
-      "plank_wood": [20, 18, 20, 18],
-      "plank_light": [16, 16, 16, 16],
-      "plank_red": [20, 18, 20, 18],
-      "plank_rope": [28, 18, 28, 18],
-      "bar_track": [10, 10, 10, 10],
-      "bar_water": [7, 7, 7, 7],
-      "bar_warn": [7, 7, 7, 7],
-      "bar_track_thin": [6, 6, 6, 6],
-      "bar_gold": [4, 4, 4, 4]
-    }
+    "hud_scale": 4,
+    "small_scale": 5
   },
   "sizes": {
     "pad": 10,
     "gap": 8,
     "button_h": 64,
-    "plank_content": [16, 8, 16, 9],
+    "plank_content": [
+      16,
+      8,
+      16,
+      9
+    ],
     "life_ring": 160,
-    "float": 56,
-    "float_icon": 24,
-    "tag_w": 120,
-    "tag_h": 52,
-    "tag_rope": 40,
-    "nail": 10,
+    "tag_w": 104,
     "pip": 22,
     "pearl_icon": 26,
-    "bar_icon": 20,
-    "tick_w": 2,
-    "tick_h": 8,
-    "status_h": 38,
+    "status_h": 30,
     "status_tilt_deg": -6,
-    "ring": 120
+    "ring": 120,
+    "round_button": 56,
+    "status_right": 0.5,
+    "status_gap": 6,
+    "ring_w": 4,
+    "buoy": 44,
+    "hud_pip": 24
   },
   "motion": {
     "press_px": 4,
@@ -96,26 +98,26 @@
     "swing_overshoot": 0.08,
     "swing_from_deg": -24,
     "pop_in_s": 0.14,
-    "pop_hold_s": 0.7,
+    "pop_hold_s": 0.6,
     "pop_out_s": 0.25,
-    "pop_drop_px": 18,
     "pip_pop_scale": 1.35,
     "pip_pop_s": 0.2,
     "flash_hz": 4,
     "ring_pulse_hz": 2,
-    "ring_alpha": [0.35, 0.8]
+    "ring_alpha": [
+      0.35,
+      0.8
+    ],
+    "pop_rise_px": 18,
+    "status_repeat_s": 2.0,
+    "fever_glow": 0.35
   },
   "hud": {
-    "o2_board_w": 260,
-    "o2_segments": 10,
-    "o2_bar_h": 20,
-    "mega_bar_h": 12,
-    "flow_board_w": 220,
     "flow_pips": 5,
-    "score_board_w": 200,
-    "pearl_board_w": 110,
-    "board_h": 58,
+    "board_h": 44,
     "edge": 6,
-    "low_o2": 0.25
+    "low_o2": 0.25,
+    "mega_indent": 20,
+    "mega_tuck": 6
   }
 }

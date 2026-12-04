@@ -1,11 +1,10 @@
 class_name PuffTheme
 extends RefCounted
-## Builds the Godot Theme from the tokens at runtime (one source: data/theme.json): Label, Button, Panel,
-## PanelContainer and ProgressBar plus named variations. A screen or the HUD sets `theme = PuffTheme.get_theme()`.
+## Builds the Godot Theme from the tokens at runtime (one source: data/theme.json): Label, Button, Panel and
+## PanelContainer plus named variations, painted with the kit's planks (UiArt).
+## A screen or the HUD sets `theme = PuffTheme.get_theme()`.
 
 const BARE_BUTTON := &"BareButton"
-const O2_BAR := &"O2Bar"
-const MEGA_BAR := &"MegaBar"
 const LABEL_STYLES := {
 	&"TitleLabel": [&"display", &"title", &"text"],
 	&"SignLabel": [&"display", &"sign", &"text"],
@@ -24,11 +23,6 @@ static func get_theme() -> Theme:
 	return _theme
 
 
-## The PanelContainer variation that paints a given plank piece (plank_wood, plank_red, ...).
-static func plank_variation(piece: StringName) -> StringName:
-	return StringName("Plank_" + piece)
-
-
 static func _build() -> Theme:
 	var t := Theme.new()
 	t.default_font = UiTokens.font(&"body")
@@ -36,7 +30,6 @@ static func _build() -> Theme:
 	_labels(t)
 	_buttons(t)
 	_panels(t)
-	_bars(t)
 	return t
 
 
@@ -65,7 +58,7 @@ static func _buttons(t: Theme) -> void:
 	_text_colors(t, &"Button", UiTokens.outline(&"text"))
 	t.set_font(&"font", &"Button", UiTokens.font(&"bold"))
 	t.set_font_size(&"font_size", &"Button", UiTokens.type_size(&"button"))
-	var normal: StyleBoxTexture = _plank_box(&"plank_wood")
+	var normal: StyleBoxTexture = plank_box(&"sign")
 	var pressed: StyleBoxTexture = normal.duplicate()
 	pressed.content_margin_top += UiTokens.motion(&"press_px")
 	pressed.content_margin_bottom -= UiTokens.motion(&"press_px")
@@ -82,41 +75,18 @@ static func _buttons(t: Theme) -> void:
 
 
 static func _panels(t: Theme) -> void:
-	t.set_stylebox(&"panel", &"Panel", _plank_box(&"plank_wood"))
-	t.set_stylebox(&"panel", &"PanelContainer", _plank_box(&"plank_wood"))
-	for key: String in UiTokens.data().table("theme.art.nine"):
-		if key.begins_with("plank_"):
-			var variation: StringName = plank_variation(key)
-			t.set_type_variation(variation, &"PanelContainer")
-			t.set_stylebox(&"panel", variation, _plank_box(key))
+	t.set_stylebox(&"panel", &"Panel", plank_box(&"panel"))
+	t.set_stylebox(&"panel", &"PanelContainer", plank_box(&"panel"))
 
 
-static func _plank_box(piece: StringName) -> StyleBoxTexture:
-	var box: StyleBoxTexture = UiArt.stylebox(piece)
+## A plank as a stylebox whose content sits inside the plank's padding, at a scale; `inside_nails` keeps the
+## content clear of the 9-slice ends (where the nails are) too.
+static func plank_box(piece: StringName, scale: Variant = &"scale", inside_nails: bool = false) -> StyleBoxTexture:
+	var box: StyleBoxTexture = UiArt.stylebox(piece, scale)
 	var pad: Vector4 = UiTokens.margins("sizes.plank_content")
-	box.content_margin_left = pad.x
+	var ends: Vector4 = UiArt.nine(piece, scale) if inside_nails else Vector4.ZERO
+	box.content_margin_left = maxf(pad.x, ends.x)
 	box.content_margin_top = pad.y
-	box.content_margin_right = pad.z
+	box.content_margin_right = maxf(pad.z, ends.z)
 	box.content_margin_bottom = pad.w
-	return box
-
-
-static func _bars(t: Theme) -> void:
-	_bar(t, &"ProgressBar", &"bar_track", &"bar_water")
-	t.set_type_variation(O2_BAR, &"ProgressBar")
-	_bar(t, O2_BAR, &"bar_track", &"bar_water")
-	t.set_type_variation(MEGA_BAR, &"ProgressBar")
-	_bar(t, MEGA_BAR, &"bar_track_thin", &"bar_gold")
-
-
-## The fill sits inside the track's outline: shrink it by the outline width with negative expand margins.
-static func _bar(t: Theme, type: StringName, track: StringName, fill: StringName) -> void:
-	t.set_stylebox(&"background", type, UiArt.stylebox(track))
-	t.set_stylebox(&"fill", type, inset_fill(fill))
-	t.set_font_size(&"font_size", type, UiTokens.type_size(&"small"))
-
-
-static func inset_fill(piece: StringName) -> StyleBoxTexture:
-	var box: StyleBoxTexture = UiArt.stylebox(piece)
-	box.set_expand_margin_all(-UiTokens.num("outline.art"))
 	return box

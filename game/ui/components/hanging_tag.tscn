@@ -2,5 +2,5 @@
 
 [ext_resource type="Script" path="res://ui/components/hanging_tag.gd" id="1"]
 
-[node name="HangingTag" type="Control"]
+[node name="HangingTag" type="Button"]
 script = ExtResource("1")

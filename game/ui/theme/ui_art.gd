@@ -1,32 +1,75 @@
 class_name UiArt
 extends RefCounted
-## The UI art pieces (rasterized at the art scale by tools/raster_ui.gd) as textures that report their size in logic px.
-## Drawing a 3x texture at 1/3 keeps it sharp on 1440p phones; mipmaps keep it clean on small ones.
+## The UI pieces cut from the approved ChatGPT kit (art/ui_kit/cut_ui.py writes them and assets/ui_kit/ui_kit.json)
+## as textures that report their size in logic px. A piece is drawn at 1/scale of its source pixels: the theme's
+## art scale by default, or a larger divisor (art.hud_scale, art.small_scale) where it must sit smaller. Mipmaps keep
+## it clean when it shrinks; the source resolution keeps it sharp on 1440p phones.
 
+static var _manifest: Dictionary = {}
 static var _textures: Dictionary = {}
 
 
-static func texture(piece: StringName) -> Texture2D:
-	if not _textures.has(piece):
-		var source: Texture2D = load(UiTokens.text("art.dir") + piece + ".png")
-		var image: Image = source.get_image()
+## The manifest entry of a piece: texture, size and pivot in source px, nine-slice margins, fill span.
+static func entry(piece: StringName) -> Dictionary:
+	if _manifest.is_empty():
+		var path: String = UiTokens.text("art.manifest")
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		assert(parsed is Dictionary, "%s is missing or not an object: run art/ui_kit/cut_ui.py" % path)
+		_manifest = parsed
+	assert(_manifest.has(String(piece)), "no UI piece %s in the kit manifest" % piece)
+	return _manifest[String(piece)]
+
+
+static func pieces() -> Array:
+	entry(&"panel")
+	return _manifest.keys()
+
+
+## The divisor for a scale: a token (&"scale", &"hud_scale", &"small_scale") or a number of source px per logic px.
+static func divisor(scale: Variant) -> float:
+	return UiTokens.num("art." + String(scale)) if scale is StringName else float(scale)
+
+
+
+static func texture(piece: StringName, scale: Variant = &"scale") -> Texture2D:
+	return _load(String(entry(piece)["texture"]), divisor(scale))
+
+
+static func _load(path: String, div: float) -> Texture2D:
+	var key: String = "%s@%s" % [path, div]
+	if not _textures.has(key):
+		var image: Image = (load(path) as Texture2D).get_image()
 		if not image.has_mipmaps():
 			image.generate_mipmaps()
 		var made := ImageTexture.create_from_image(image)
-		made.set_size_override(Vector2i((Vector2(image.get_size()) / UiTokens.num("art.scale")).round()))
-		_textures[piece] = made
-	return _textures[piece]
+		made.set_size_override(Vector2i((Vector2(image.get_size()) / div).round()))
+		_textures[key] = made
+	return _textures[key]
 
 
-## The 9-slice margins of a piece in logic px (left, top, right, bottom).
-static func nine(piece: StringName) -> Vector4:
-	return UiTokens.margins("art.nine." + piece)
+## The 9-slice margins of a piece in logic px at a scale (left, top, right, bottom).
+static func nine(piece: StringName, scale: Variant = &"scale") -> Vector4:
+	var m: Array = entry(piece).get("nine", [0, 0, 0, 0])
+	return Vector4(m[0], m[1], m[2], m[3]) / divisor(scale)
 
 
-static func stylebox(piece: StringName) -> StyleBoxTexture:
+## The pivot (the rope's top for hanging pieces, else the middle) in logic px at a scale.
+static func pivot(piece: StringName, scale: Variant = &"scale") -> Vector2:
+	var p: Array = entry(piece)["pivot"]
+	return Vector2(p[0], p[1]) / divisor(scale)
+
+
+## Where a meter's fill runs, as UV x from its empty end to its full end.
+static func fill_span(piece: StringName) -> Vector2:
+	var e: Dictionary = entry(piece)
+	var span: Array = e.get("fill", [0, e["size"][0]])
+	return Vector2(span[0], span[1]) / float(e["size"][0])
+
+
+static func stylebox(piece: StringName, scale: Variant = &"scale") -> StyleBoxTexture:
 	var box := StyleBoxTexture.new()
-	box.texture = texture(piece)
-	var m: Vector4 = nine(piece)
+	box.texture = texture(piece, scale)
+	var m: Vector4 = nine(piece, scale)
 	box.texture_margin_left = m.x
 	box.texture_margin_top = m.y
 	box.texture_margin_right = m.z
@@ -34,10 +77,10 @@ static func stylebox(piece: StringName) -> StyleBoxTexture:
 	return box
 
 
-static func patch(piece: StringName) -> NinePatchRect:
+static func patch(piece: StringName, scale: Variant = &"scale") -> NinePatchRect:
 	var rect := NinePatchRect.new()
-	rect.texture = texture(piece)
-	var m: Vector4 = nine(piece)
+	rect.texture = texture(piece, scale)
+	var m: Vector4 = nine(piece, scale)
 	rect.patch_margin_left = int(m.x)
 	rect.patch_margin_top = int(m.y)
 	rect.patch_margin_right = int(m.z)
@@ -46,6 +89,7 @@ static func patch(piece: StringName) -> NinePatchRect:
 	return rect
 
 
+## A piece fitted inside a square of `side` logic px, keeping its shape.
 static func icon(piece: StringName, side: float) -> TextureRect:
 	var rect := TextureRect.new()
 	rect.texture = texture(piece)

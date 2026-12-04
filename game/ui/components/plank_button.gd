@@ -1,8 +1,8 @@
 class_name PlankButton
 extends PressableButton
-## A painted plank button (any plank piece), at least the token button height.
+## A painted plank button (the kit's sign or panel), at least the token button height.
 
-@export var piece: StringName = &"plank_wood"
+@export var piece: StringName = &"sign"
 
 
 func _ready() -> void:

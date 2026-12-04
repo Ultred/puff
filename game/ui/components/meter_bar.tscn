@@ -2,5 +2,5 @@
 
 [ext_resource type="Script" path="res://ui/components/meter_bar.gd" id="1"]
 
-[node name="MeterBar" type="ProgressBar"]
+[node name="MeterBar" type="TextureRect"]
 script = ExtResource("1")

@@ -9,11 +9,12 @@ func _ready() -> void:
 	pressed.set_caption(Tuning.data.text("strings.ui.records"))
 	UiMotion.press.call_deferred(pressed.face, 0.0)
 	($Row/Buttons/Pearls as PearlCounter).set_count(1250)
-	($Row/Buttons/Flow as FlowPips).set_level(5, true)
-	($Row/Bars/O2 as MeterBar).value = 0.64
-	($Row/Bars/Mega as MeterBar).value = 0.42
-	($Row/Bars/Low as MeterBar).value = 0.18
-	($Row/Bars/Low as MeterBar).set_alarm(true)
+	($Row/Bars/Flow as FlowPips).set_level(5, true)
+	($Row/Bars/O2 as O2Board).water.value = 0.64
+	($Row/Bars/O2 as O2Board).mega.value = 0.42
+	($Row/Bars/Low as O2Board).water.value = 0.18
+	($Row/Bars/Low as O2Board).mega.value = 0.0
+	($Row/Bars/Low as O2Board).water.set_alarm(true)
 	Screenshot.capture_if_asked(self, 30)
 
 
