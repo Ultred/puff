@@ -1,0 +1,26 @@
+{
+ "locked": "2026-12-04",
+ "outline": {
+  "color": "#4A2412",
+  "width_logic_px": 3.0,
+  "width_at_3x_px": 9.0,
+  "rule": "every part drawn with this one weight; shown at 0.75-1.0 of drawn size"
+ },
+ "colors": {
+  "ink": "#4A2412",
+  "body": "#FCC220",
+  "body_shade": "#E9A11B",
+  "belly": "#FDDB7C",
+  "spot": "#E3911A",
+  "fin": "#F98A14",
+  "fin_shade": "#DC690F",
+  "spike": "#FCE08E",
+  "spike_shade": "#EFBC50",
+  "eye": "#FFF5DD",
+  "eye_shade": "#EDDCB6",
+  "mouth": "#9A2E1A",
+  "tongue": "#EC6F5A",
+  "tooth": "#FFF8EA",
+  "blush": "#F2873A"
+ }
+}
