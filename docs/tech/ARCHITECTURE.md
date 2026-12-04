@@ -1,0 +1,76 @@
+# Puff architecture (Godot 4.7, typed GDScript)
+
+The prototype is one canvas file; the port splits it into pure rules, data and a view. This file says where every kind of change goes. Keep it to the current structure; details of one system live in that system's folder README.
+
+## Folders
+```
+game/
+  project.godot
+  autoload/        the only globals: Services, Router, Tuning, Strings (one job each, nothing else)
+  core/            pure rules: RefCounted + class_name, no nodes, input, rendering or files
+    shared/        Rng, Events (the event list), Curve and Range helpers, Ids
+    puff/          PuffModel (size, O₂, speed, swim), Boost, Mega, Flow, WarmUp
+    run/           RunState, RunClock (fixed step), SpeedRamp, Generator, Opening, Score
+    hazards/       one file per hazard (shark.gd, moray.gd, ...) + HazardRegistry
+    pickups/       bubbles, power-ups, pearls (trail, clam, buried) + PickupRegistry
+    progress/      Wallet, Upgrades, Skins, Specials, Records (rules only, no saving)
+    rival/         BlitzRace, GreatReefRace
+    bot/           RunBot for the simulator and tests
+  data/            JSON, one file per topic (tuning, hazards, pickups, opening, upgrades,
+                   skins, specials, blitz, lines, strings); read once by autoload/Tuning
+  scenes/
+    run/           the run scene, camera, parallax reef, the core → view event drain
+    actors/        puff_view, one view per hazard and pickup (named like its core file)
+    fx/            particles, hit-stop, shake, squash (one helper each, reused by everyone)
+    story/         the intro beats, one scene per beat + the beat player
+  ui/
+    theme/         the P1.5 direction as tokens (colours, type, spacing, motion); nothing else sets a colour
+    components/    reusable pieces: buttons, meters, chips, speech bubble, dialog, price tag
+    screens/       one folder per screen (home, settings, records, crab_shack, specials, game_over, pause, how_to)
+    hud/
+  platform/        services behind one interface each: save, haptics, audio, ads, billing,
+                   analytics; per-platform code (android/, ios/) and a fake/ for PC and tests
+  assets/          what the game loads, built from art/ and audio/ by tools
+  tests/           GUT: core/ mirrors game/core, data/ checks every JSON against the rules
+  tools/           sim/ (headless runs), probes (frame cost, screenshots)
+art/, audio/       sources and the scripts that build assets/; art/CREDITS.md
+design/            the developer's design doc and prototype (only they change them)
+docs/              game/ (RULES.md), tech/ (this file), research/, art/ (DIRECTION.md from P1.5)
+plan/              PROGRESS, ROADMAP, DECISION-LOG, HISTORY, LATER, tickets/, audits/
+tools/             Python for the repo: rules_check.py (run by check.py), release scripts
+```
+
+## Layers and the one direction of calls
+`data` ← `core` ← `scenes` / `ui` ← `platform` (through `Services`).
+- **Core** reads numbers from a `Tuning` object passed in, takes inputs (`swim_held`, `puff_held`, `dt`) and returns state. It never calls the view, the engine or a platform service. `python check.py` fails if a file in `core/` uses `Node`, `get_tree`, `Input`, `load`, `FileAccess`, `randf`/`randi` or `Time`.
+- **Core → view:** core appends events to `RunState.events` (`Events.add(list, "bonk", {...})`); the run scene drains them each frame and hands each to its handler (sound, haptic, shake, particles). Event names are constants in `core/shared/events.gd`, never strings typed twice.
+- **View → core:** `scenes/run` turns touches into the two held flags (respecting Swap sides) and steps core on a fixed clock. Nothing else writes to core state.
+- **Screens** never call each other: they ask `Router.go(&"crab_shack")`. Screens read and change progress through `Services.save` and `core/progress`, never the save file directly.
+
+## How to add things (no `if id == ...`)
+| Adding | Where | Steps |
+|---|---|---|
+| A hazard | `core/hazards/<name>.gd` extends `Hazard` | Numbers in `data/hazards.json`, one line in `HazardRegistry`, a view in `scenes/actors/`, a GUT test of its answer and warning. The generator, warnings and records pick it up from the registry. |
+| A pickup or power-up | `core/pickups/` extends `Pickup` | Same pattern with `PickupRegistry` and `data/pickups.json`. |
+| An upgrade, skin or Chef's special | `data/upgrades.json`, `skins.json`, `specials.json` | Each effect is a named modifier (`o2_capacity`, `drain`, `mega_time`, `gulp_radius`, `pearl_rate`, ...) that core already reads; a new kind of effect is one handler in `progress/`. |
+| A number | the topic's JSON in `data/` and `docs/game/RULES.md` | Never a literal in code; `tests/data/` checks ranges. |
+| Player-facing text | `data/strings.json` by key | Never a literal string in a scene or script, so the game can be translated later. Character lines are in `data/lines.json`. |
+| A screen | `ui/screens/<name>/` | Built from `ui/components/` and `ui/theme/`; registered in `Router`. |
+| A platform feature | `platform/<service>/` | Add to the interface first, then the Android, iOS and fake versions. Game code only calls `Services.<service>`. |
+| A save field | `platform/save/` | Bump `SAVE_VERSION`, add a migration from the previous version and a test that loads an old save. |
+
+## Future-proof rules
+- **Stable string ids** (`&"moray"`, `&"bigger_lungs"`) for everything saved or counted; never an array index, so reordering data never breaks a save.
+- **Versioned saves** with migrations from day one; an unknown or newer save is kept, not wiped.
+- **Fixed-step core**, so 60, 90 and 120 Hz phones play the same run, and the sim matches the phone.
+- **Resolution-free layout:** 960 × 540 is the design space; the UI anchors to safe areas, never to pixel positions of one phone.
+- **Every platform service has a fake**, so the game runs on PC, in tests and in the sim with no ads, store or phone.
+- **One source per fact:** a number lives in one JSON, a colour in the theme, a string in strings.json, a rule in `docs/game/RULES.md`. Anything needed twice is referenced, not copied.
+
+## No repeats
+- Before writing a function, search for one that does the job (`core/shared/`, `ui/components/`, `scenes/fx/`). If something close exists, extend it with a parameter; don't fork it.
+- The second time logic is needed, move it to a shared helper; there is never a third copy. Shared base classes (`Hazard`, `Pickup`, `Screen`) hold what every member does.
+- `python check.py` fails on any block of 6 or more identical lines (ignoring blank lines and comments) in two places in `game/`. A true exception (rare) is listed with its reason in `tools/dupes_allow.txt`.
+
+## Tests
+GUT in `game/tests/core/test_<name>.gd` for each core class, `game/tests/data/` for the JSON, `game/tests/platform/test_save_migrations.gd` for saves. They test behaviour players would notice; no filler.

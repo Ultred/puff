@@ -1,6 +1,6 @@
 # Puff roadmap
 
-Milestones follow `Puff-Game-Design.md` (v0.9, 2026-12-04); its Phase 1–5 groups are in the second column. Each milestone ends playable on the Redmi; commits are titled `P<N>: …`. P0 (the HTML prototype, puff8) is done and is the spec for mechanics; its UI is being replaced (P1.5).
+Milestones follow `design/Puff-Game-Design.md` (v0.9, 2026-12-04); its Phase 1–5 groups are in the second column. Each milestone ends playable on the Redmi; commits are titled `P<N>: …`. P0 (the HTML prototype, puff8) is done and is the spec for mechanics; its UI is being replaced (P1.5).
 
 | # | Phase | Milestone | Done when | Est. |
 |---|---|---|---|---|

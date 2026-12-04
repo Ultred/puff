@@ -1,6 +1,6 @@
 # Puff rules and numbers
 
-The build spec for the rules and every tuning number, taken from `Puff-Game-Design.md` (the developer's design doc, v0.9, 2026-12-04) and the prototype `Puff_ landscape prototype.html` (puff8). When the design doc changes, re-sync this file first, then `game/data/`, then code. Units are the prototype's: a 960 × 540 play field, pixels, seconds.
+The build spec for the rules and every tuning number, taken from `design/Puff-Game-Design.md` (the developer's design doc, v0.9, 2026-12-04) and the prototype `design/Puff_ landscape prototype.html` (puff8). When the design doc changes, re-sync this file first, then `game/data/`, then code. Units are the prototype's: a 960 × 540 play field, pixels, seconds.
 
 ## Field
 - 960 × 540, Puff fixed at x = 230, water surface at y = 58. The world scrolls past.

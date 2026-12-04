@@ -1,13 +1,17 @@
-"""Runs every check before a commit: data, import, lint, tests. Usage: python check.py"""
+"""Runs every check before a commit: folders and repeats, data, import, lint, tests. Usage: python check.py"""
 import json
 import shutil
 import subprocess
 import sys
+from pathlib import Path
+
+sys.path.insert(0, "tools")
+import rules_check  # noqa: E402
 
 GODOT = shutil.which("godot") or shutil.which("godot.cmd") or "godot"
 STEPS = [
     ("import", [GODOT, "--headless", "--path", "game", "--import"]),
-    ("lint", [sys.executable, "-m", "gdtoolkit.linter", "game/core", "game/scenes", "game/ui", "game/platform", "game/tools"]),
+    ("lint", [sys.executable, "-m", "gdtoolkit.linter", "game/autoload", "game/core", "game/scenes", "game/ui", "game/platform", "game/tools"]),
     ("tests", [GODOT, "--headless", "--path", "game", "-s", "addons/gut/gut_cmdln.gd"]),
 ]
 
@@ -23,7 +27,6 @@ def _no_dupes(pairs: list) -> dict:
 
 def data_ok() -> bool:
     """Godot's JSON keeps the last of two equal keys silently, so a repeated name hides the first entry."""
-    from pathlib import Path
     ok = True
     for f in sorted(Path("game/data").glob("*.json")):
         try:
@@ -35,11 +38,19 @@ def data_ok() -> bool:
 
 
 def main() -> int:
+    print("== rules", flush=True)
+    if not rules_check.run():
+        print("rules: FAILED (see docs/tech/ARCHITECTURE.md)")
+        return 1
+    print("rules: ok")
     print("== data", flush=True)
     if not data_ok():
         print("data: FAILED")
         return 1
     print("data: ok")
+    if not Path("game/project.godot").exists():
+        print("no Godot project yet (P1 creates it): import, lint and tests skipped")
+        return 0
     for name, cmd in STEPS:
         print(f"== {name}", flush=True)
         try:

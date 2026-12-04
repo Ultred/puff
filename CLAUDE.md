@@ -1,26 +1,33 @@
 # Working on Puff
 
-Puff is a landscape endless side-scroller for Android and iOS: a hyper pufferfish escapes a sushi restaurant and races through the reef. Puff up to be big and tough, let go to boost, beat the smug sailfish Blitz. It ships under the studio **Plume & Throttle**; never show the developer's name or handle in anything players see. **At the start of every session, read the "Start here" block in `plan/PROGRESS.md`.** The brief is `PRODUCT.md`, the rules and numbers are `docs/RULES.md`, the plan is `plan/ROADMAP.md`.
+Puff is a landscape endless side-scroller for Android and iOS: a hyper pufferfish escapes a sushi restaurant and races through the reef. Puff up to be big and tough, let go to boost, beat the smug sailfish Blitz. It ships under the studio **Plume & Throttle**; never show the developer's name or handle in anything players see. **At the start of every session, read the "Start here" block in `plan/PROGRESS.md`.** The brief is `PRODUCT.md`, the rules and numbers are `docs/game/RULES.md`, the plan is `plan/ROADMAP.md`.
 
 The workflow is copied from Topple (`C:\topple\CLAUDE.md`), which copied it from Bugshot and Lewis Crawl.
 
-**The developer's design doc is `Puff-Game-Design.md`** (they edit it alongside the prototype). When it changes, re-sync `PRODUCT.md`, `docs/RULES.md` and `plan/ROADMAP.md` to it, and list anything unclear or contradictory as a gap in `docs/RULES.md`. The prototype `Puff_ landscape prototype.html` (canvas, one file; `puff8.html` in the design doc) is the reference for **mechanics and feel only**: port its formulas and constants; don't re-invent them. **Its UI and look are not the spec** (the developer, 2026-12-04: "a very good overhaul"); screens, HUD, menus and art get a new direction in P1.5, signed off before they're built.
+**The developer's design doc is `design/Puff-Game-Design.md`** (they edit it alongside the prototype). When it changes, re-sync `PRODUCT.md`, `docs/game/RULES.md` and `plan/ROADMAP.md` to it, and list anything unclear or contradictory as a gap in `docs/game/RULES.md`. The prototype `design/Puff_ landscape prototype.html` (canvas, one file; `puff8.html` in the design doc) is the reference for **mechanics and feel only**: port its formulas and constants; don't re-invent them. **Its UI and look are not the spec** (the developer, 2026-12-04: "a very good overhaul"); screens, HUD, menus and art get a new direction in P1.5, signed off before they're built.
 
 ## Stack (decided 2026-12-04, see `plan/DECISION-LOG.md`)
 - **Godot 4.7.2, typed GDScript**, 2D, landscape, exported to Android first, iOS through a cloud Mac build (no Mac of our own).
 - The run is deterministic: a seeded generator places obstacles and pickups; Godot physics is never used for gameplay.
 
 ## Where files go
-- **Product brief:** `PRODUCT.md`. **Rules and every number:** `docs/RULES.md`, the single source of truth; change it first, then data and code.
+- **Product brief:** `PRODUCT.md`. **Rules and every number:** `docs/game/RULES.md`, the single source of truth; change it first, then data and code.
 - **Plans:** `plan/`: `PROGRESS.md` (the handoff), `ROADMAP.md` (milestones with "done when"), `DECISION-LOG.md`, `HISTORY.md`, `LATER.md`. A ticket, if needed, goes in `plan/tickets/` titled with its milestone (`p3-obstacles.md`). An audit that isn't one milestone's goes in `plan/audits/YYYY-MM-DD-<kind>-audit.md` and ends with a Follow-up list, each finding owned by a milestone.
-- **Game:** the Godot project in `game/` (`project.godot`).
-  - `game/core/`: pure rules (`PuffModel` for size, O₂, speed, jet and Mega; `Flow`; the run generator and obstacle behaviours; pickups and pearls; shop and upgrades; Blitz races; the run bot). Scripts extend `RefCounted`, never `Node`, and touch no scene, input or rendering, so they run headless.
-  - `game/scenes/`: Puff, obstacles, the reef and parallax, FX, the story intro. `game/ui/`: screens and HUD. `game/platform/`: haptics, save file, ads, billing.
-  - `game/data/`: balance and content as JSON (tuning numbers, obstacle timings, the scripted opening, prices and upgrade levels, character lines). No number inline in code.
-  - `game/tests/`: GUT tests, mirroring `core/`. `game/tools/sim/`: the headless run simulator.
+- **Game:** the Godot project in `game/`. The full tree, the layers and "how to add a hazard, pickup, upgrade, screen, platform feature or save field" are in `docs/tech/ARCHITECTURE.md`; read it before adding a file. In short: `autoload/` (the only globals), `core/` (pure rules), `data/` (every number and string as JSON), `scenes/` (the view), `ui/` (theme, components, screens, HUD), `platform/` (services with a fake), `assets/` (built, never hand-edited), `tests/`, `tools/`.
 - **Art and sound sources:** `art/`, `audio/`; log every third-party asset and font with its licence in `art/CREDITS.md`.
-- **Docs:** `docs/`, one folder per kind (`docs/research/`, `docs/tech/`). Research findings with sources go in `docs/research/`.
-- **Design doc and prototype:** `Puff-Game-Design.md` and `Puff_ landscape prototype.html` stay at the root; only the developer changes them.
+- **Docs:** `docs/`, one folder per kind: `docs/game/` (RULES.md), `docs/tech/` (ARCHITECTURE.md), `docs/research/` (findings with sources), `docs/art/` (the UI and art direction). No loose files in `docs/`.
+- **The developer's files:** `design/Puff-Game-Design.md` (the design doc) and `design/Puff_ landscape prototype.html`; only the developer changes them.
+- **Repo scripts** (not the game): `tools/` (`rules_check.py`, release scripts).
+
+## Code rules: organized, no repeats, future-proof
+`python check.py` enforces the first three; the rest are checked in review and by `qa`.
+- **Organized.** Every file has one home from the tree above, and every main folder has a one-line `README.md` saying what goes in it. The root holds only `CLAUDE.md`, `PRODUCT.md`, `CHANGELOG.md`, `check.py` and the git/lint configs. A new kind of folder is added on purpose (to `docs/tech/ARCHITECTURE.md`, its README and the lists in `tools/rules_check.py`), never by dropping files somewhere.
+- **No repeats.** Before writing a function, search `core/shared/`, `ui/components/` and `scenes/fx/` for one that does the job; extend it with a parameter rather than fork it. The second time logic is needed it becomes a shared helper or base class (`Hazard`, `Pickup`, `Screen`). Any 6 identical code lines in two places fail the check; a real exception goes in `tools/dupes_allow.txt` with its reason.
+- **Pure core.** `game/core/` never touches nodes, the scene tree, input, files, global random or the clock; the check fails if it does.
+- **Content is data.** A new hazard, pickup, upgrade, skin, special, line or string is a data entry plus at most one handler; nothing branches on an id.
+- **One source per fact:** a number in one JSON, a colour or font in `ui/theme/`, player-facing text in `data/strings.json` (ready for translation), a rule in `docs/game/RULES.md`.
+- **Built to last:** stable string ids for anything saved or counted (never array positions); versioned saves with a migration and a test per change, and a newer save is kept, never wiped; a fixed-step core so 60/90/120 Hz phones play the same run; layout anchored to safe areas, never one phone's pixels; every platform service behind an interface with Android, iOS and fake versions, so PC, tests and the sim run with no store or ads.
+- **Before closing a milestone,** a `qa` pass also looks for near-repeats the check can't see (same logic, different names) and anything placed outside its home.
 
 ## Rules
 - **Docs hold the current state, not history.** Edit in place; delete finished tickets and audits. The record is `plan/DECISION-LOG.md`, `plan/HISTORY.md` and `git log`.
@@ -30,10 +37,10 @@ The workflow is copied from Topple (`C:\topple\CLAUDE.md`), which copied it from
 - **Fixed step for the model.** `PuffModel` and the generator step at a fixed rate (`_physics_process`), so a 120 Hz phone plays the same run as a 60 Hz one.
 - **Every balance number goes in `game/data/`**, loaded once; tests and the sim read the same file.
 - **Typed GDScript everywhere** (untyped-declaration warnings set to error in project settings). No `if id == "shark"` branches: each obstacle, power-up, upgrade and Chef's special is one table entry plus one handler.
-- **A file past about 250 lines** gets split by topic the next time it's touched. One job per file; a second copy of logic becomes a shared helper.
+- **A file past about 250 lines** gets split by topic the next time it's touched. One job per file.
 - **Saves carry a version from day one,** with a migration for every format change.
 - **Tests only where they matter:** size/O₂/speed/jet, Mega, FLOW and FEVER, warm-up, each obstacle's answer, the generator's combo limits, pearls, upgrades and prices, Chef's specials, Blitz races, saves, purchases. They would fail if the behaviour broke. No filler.
-- **Fairness rules from `docs/RULES.md` are tested invariants:** every obstacle warns before it can hit, every combo has an answer, no more than about 3 hazards at once.
+- **Fairness rules from `docs/game/RULES.md` are tested invariants:** every obstacle warns before it can hit, every combo has an answer, no more than about 3 hazards at once.
 - **Look:** a new UI and art direction, not the prototype's (teal case, glass HUD card, cards under the canvas). Until `docs/art/DIRECTION.md` is signed off, build with plain placeholders and copy no prototype styling. Comic speech bubbles for the story stay. Never gambling or slot visuals, never AI-looking art. Check fonts' licences and log them in `art/CREDITS.md`.
 - The developer is on **Windows** (PowerShell). Scripts must be cross-platform (GDScript tools or Python), never `.sh`.
 - **Git:** commits as **Ultred** (`95512299+Ultred@users.noreply.github.com`, repo-local config). Work on `master`, push to `origin master` after each commit. No co-author or session trailers.
@@ -41,7 +48,7 @@ The workflow is copied from Topple (`C:\topple\CLAUDE.md`), which copied it from
 - **No secrets** in the repo, a build or chat (keystore passwords, ad IDs, Apple keys go in local files that git ignores, `.secrets/`).
 
 ## Commands
-- Check (before every commit, must pass): `python check.py` (data, import, gdlint, GUT tests). In Git Bash `godot` is the shim `~/bin/godot`; in PowerShell it's `godot.cmd`. Until P1 creates `game/`, there's nothing to check.
+- Check (before every commit, must pass): `python check.py` (folders, repeats and pure core, data, import, gdlint, GUT tests). In Git Bash `godot` is the shim `~/bin/godot`; in PowerShell it's `godot.cmd`. Until P1 creates `game/project.godot`, only the folder, repeat and data checks run.
 - Simulate: `godot --headless --path game -s res://tools/sim/run.gd -- --runs 50 --seed 1` (prints median distance and run length, deaths by obstacle, pearls per run). Always runs the current `game/core` and `game/data`, never a copy.
 - Phone build: `godot --headless --path game --export-debug "Android" ../build/puff-debug.apk`, then `adb install -r build/puff-debug.apk`.
 
@@ -63,7 +70,7 @@ A typical milestone is **plan → build → QA → feel on the phone → commit*
 6. **Build.** `dev` / `dev2` with short briefs that point to ROADMAP or ticket sections and say "don't commit", foreground only, leave nothing running. Sonnet by default, Opus per spawn for `PuffModel`, the swim and puff feel and the generator. At most 2–3 agents at once.
 7. **Grade separately.** `qa` checks the acceptance list and hunts bugs, briefed without the builder's self-report. Speed and balance claims need measured numbers (frame times from logcat, sim output); no numbers, no PASS. Fix must-fixes; stop after 2 failed rounds on one problem and ask. `balance` reads sim results for tuning changes.
 8. **Feel first, on the phone.** Anything whose value is how it feels (the swim, the puff, the boost, the bonk, FLOW) gets a rough version on the Redmi with a short "try this" list before it's hardened. Compare it side by side with the prototype.
-9. **Docs sweep** of only what the milestone changed: `PRODUCT.md`, `docs/RULES.md`, `ROADMAP.md` (tick it), `HISTORY.md` (one row), `PROGRESS.md` (current state only); delete the finished ticket.
+9. **Docs sweep** of only what the milestone changed: `PRODUCT.md`, `docs/game/RULES.md`, `ROADMAP.md` (tick it), `HISTORY.md` (one row), `PROGRESS.md` (current state only); delete the finished ticket.
 10. **Commit once** per finished milestone, titled `P<N>: …`, and push. Then ask the developer to `/clear` and type `continue`.
 
 ## Decision rights

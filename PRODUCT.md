@@ -1,6 +1,6 @@
 # Puff: product brief
 
-**What it is.** A landscape endless side-scroller for phones, played with two thumbs: a hyper little pufferfish escapes a sushi restaurant and races through the reef. Left thumb swims up (let go to drift down); right thumb puffs up (big, tough, slow, burns oxygen), and letting go blasts the air out as a speed boost. Every obstacle asks you to be big or to be small and fast. Beat the smug sailfish Blitz. Working name "Puff" (or "Puff: Reef Rush"), checked on both stores at store prep. The design doc is `Puff-Game-Design.md`; rules and numbers are `docs/RULES.md`.
+**What it is.** A landscape endless side-scroller for phones, played with two thumbs: a hyper little pufferfish escapes a sushi restaurant and races through the reef. Left thumb swims up (let go to drift down); right thumb puffs up (big, tough, slow, burns oxygen), and letting go blasts the air out as a speed boost. Every obstacle asks you to be big or to be small and fast. Beat the smug sailfish Blitz. Working name "Puff" (or "Puff: Reef Rush"), checked on both stores at store prep. The design doc is `design/Puff-Game-Design.md`; rules and numbers are `docs/game/RULES.md`.
 
 **Who it's for.** Players who want a calm-but-fast one-more-run game in short sessions, the Alto's Adventure / Jetpack Joyride / Tiny Wings crowd. All ages; not listed as made for children.
 
