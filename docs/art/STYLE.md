@@ -9,6 +9,9 @@
 - Warm, slightly **muted** palette; colours sit on the paper rather than glowing.
 - Imperfect, hand-made edges; small sketchy accents (motion marks, sparkles, bubbles) drawn with the same pen.
 
+## Depth: far layers are softer (the developer, 2026-12-04)
+The full painted look is for what you play with and what's near: the cast, hazards, pickups, props, the middle and near background layers and the UI. **Far background layers are softer and quieter** (smoother water, hazier silhouettes, less ink and grain) so the foreground reads; `art/approved/bg-shallows-far.png` is the approved example. Keep the palette and the hand-made shapes, but let the far layer fade back.
+
 ## What breaks it (redo the render)
 Clean vector lines, glossy or plastic highlights, airbrushed or smooth gradients, crisp sticker-like outlines, over-saturated neon colour, a digital "too clear" finish.
 
