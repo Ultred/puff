@@ -1,0 +1,640 @@
+{
+  "hazards": {
+    "shark": {
+      "texture": "res://assets/hazards/shark.png",
+      "size": [
+        444,
+        331
+      ],
+      "pivot": [
+        222.3,
+        174.2
+      ],
+      "source_sheet": "art/approved/hazards.png",
+      "source_rect": [
+        8,
+        54,
+        452,
+        385
+      ]
+    },
+    "moray": {
+      "texture": "res://assets/hazards/moray.png",
+      "size": [
+        440,
+        422
+      ],
+      "pivot": [
+        203.8,
+        235.7
+      ],
+      "source_sheet": "art/approved/hazards.png",
+      "source_rect": [
+        441,
+        10,
+        881,
+        432
+      ]
+    },
+    "seagull": {
+      "texture": "res://assets/hazards/seagull.png",
+      "size": [
+        411,
+        327
+      ],
+      "pivot": [
+        221.6,
+        132.7
+      ],
+      "source_sheet": "art/approved/hazards.png",
+      "source_rect": [
+        902,
+        4,
+        1313,
+        331
+      ]
+    },
+    "seagull_shadow": {
+      "texture": "res://assets/hazards/seagull_shadow.png",
+      "size": [
+        365,
+        128
+      ],
+      "pivot": [
+        165.6,
+        63.6
+      ],
+      "source_sheet": "art/approved/hazards.png",
+      "source_rect": [
+        939,
+        308,
+        1304,
+        436
+      ]
+    },
+    "tiger_shark": {
+      "texture": "res://assets/hazards/tiger_shark.png",
+      "size": [
+        447,
+        295
+      ],
+      "pivot": [
+        208.7,
+        145.2
+      ],
+      "source_sheet": "art/approved/hazards.png",
+      "source_rect": [
+        1321,
+        99,
+        1768,
+        394
+      ]
+    },
+    "clam": {
+      "texture": "res://assets/hazards/clam.png",
+      "size": [
+        453,
+        406
+      ],
+      "pivot": [
+        224.1,
+        217.5
+      ],
+      "source_sheet": "art/approved/hazards.png",
+      "source_rect": [
+        0,
+        463,
+        453,
+        869
+      ]
+    },
+    "net": {
+      "texture": "res://assets/hazards/net.png",
+      "size": [
+        439,
+        428
+      ],
+      "pivot": [
+        215.2,
+        228.6
+      ],
+      "source_sheet": "art/approved/hazards.png",
+      "source_rect": [
+        448,
+        445,
+        887,
+        873
+      ]
+    },
+    "jellyfish": {
+      "texture": "res://assets/hazards/jellyfish.png",
+      "size": [
+        347,
+        422
+      ],
+      "pivot": [
+        169.4,
+        184.6
+      ],
+      "source_sheet": "art/approved/hazards.png",
+      "source_rect": [
+        926,
+        452,
+        1273,
+        874
+      ]
+    },
+    "sand_pearl": {
+      "texture": "res://assets/hazards/sand_pearl.png",
+      "size": [
+        451,
+        398
+      ],
+      "pivot": [
+        229.2,
+        245.2
+      ],
+      "source_sheet": "art/approved/hazards.png",
+      "source_rect": [
+        1323,
+        476,
+        1774,
+        874
+      ]
+    }
+  },
+  "pickups": {
+    "bubbles": {
+      "texture": "res://assets/pickups/bubbles.png",
+      "size": [
+        398,
+        388
+      ],
+      "pivot": [
+        195.7,
+        174.3
+      ],
+      "source_sheet": "art/approved/pickups.png",
+      "source_rect": [
+        27,
+        21,
+        425,
+        409
+      ]
+    },
+    "pearl": {
+      "texture": "res://assets/pickups/pearl.png",
+      "size": [
+        266,
+        264
+      ],
+      "pivot": [
+        134.0,
+        131.8
+      ],
+      "source_sheet": "art/approved/pickups.png",
+      "source_rect": [
+        531,
+        94,
+        797,
+        358
+      ]
+    },
+    "pearl_trail": {
+      "texture": "res://assets/pickups/pearl_trail.png",
+      "size": [
+        419,
+        234
+      ],
+      "pivot": [
+        211.9,
+        125.4
+      ],
+      "source_sheet": "art/approved/pickups.png",
+      "source_rect": [
+        892,
+        78,
+        1311,
+        312
+      ]
+    },
+    "o2_tank": {
+      "texture": "res://assets/pickups/o2_tank.png",
+      "size": [
+        408,
+        428
+      ],
+      "pivot": [
+        200.6,
+        219.5
+      ],
+      "source_sheet": "art/approved/pickups.png",
+      "source_rect": [
+        1352,
+        7,
+        1760,
+        435
+      ]
+    },
+    "shield": {
+      "texture": "res://assets/pickups/shield.png",
+      "size": [
+        403,
+        402
+      ],
+      "pivot": [
+        202.1,
+        203.3
+      ],
+      "source_sheet": "art/approved/pickups.png",
+      "source_rect": [
+        19,
+        452,
+        422,
+        854
+      ]
+    },
+    "mega": {
+      "texture": "res://assets/pickups/mega.png",
+      "size": [
+        436,
+        427
+      ],
+      "pivot": [
+        218.2,
+        211.8
+      ],
+      "source_sheet": "art/approved/pickups.png",
+      "source_rect": [
+        446,
+        441,
+        882,
+        868
+      ]
+    },
+    "magnet": {
+      "texture": "res://assets/pickups/magnet.png",
+      "size": [
+        404,
+        404
+      ],
+      "pivot": [
+        201.7,
+        215.9
+      ],
+      "source_sheet": "art/approved/pickups.png",
+      "source_rect": [
+        900,
+        449,
+        1304,
+        853
+      ]
+    },
+    "fortune_cookie": {
+      "texture": "res://assets/pickups/fortune_cookie.png",
+      "size": [
+        440,
+        380
+      ],
+      "pivot": [
+        209.4,
+        190.8
+      ],
+      "source_sheet": "art/approved/pickups.png",
+      "source_rect": [
+        1324,
+        457,
+        1764,
+        837
+      ]
+    }
+  },
+  "vfx": {
+    "bubble_trail": {
+      "texture": "res://assets/vfx/bubble_trail.png",
+      "size": [
+        325,
+        196
+      ],
+      "pivot": [
+        195.1,
+        94.1
+      ],
+      "source_sheet": "art/approved/vfx.png",
+      "source_rect": [
+        16,
+        95,
+        341,
+        291
+      ]
+    },
+    "gulp_burst": {
+      "texture": "res://assets/vfx/gulp_burst.png",
+      "size": [
+        267,
+        302
+      ],
+      "pivot": [
+        130.3,
+        127.5
+      ],
+      "source_sheet": "art/approved/vfx.png",
+      "source_rect": [
+        406,
+        28,
+        673,
+        330
+      ]
+    },
+    "air_jet": {
+      "texture": "res://assets/vfx/air_jet.png",
+      "size": [
+        396,
+        232
+      ],
+      "pivot": [
+        245.7,
+        121.1
+      ],
+      "source_sheet": "art/approved/vfx.png",
+      "source_rect": [
+        675,
+        75,
+        1071,
+        307
+      ]
+    },
+    "splash": {
+      "texture": "res://assets/vfx/splash.png",
+      "size": [
+        355,
+        308
+      ],
+      "pivot": [
+        175.2,
+        186.8
+      ],
+      "source_sheet": "art/approved/vfx.png",
+      "source_rect": [
+        1079,
+        25,
+        1434,
+        333
+      ]
+    },
+    "bonk": {
+      "texture": "res://assets/vfx/bonk.png",
+      "size": [
+        304,
+        261
+      ],
+      "pivot": [
+        156.2,
+        131.4
+      ],
+      "source_sheet": "art/approved/vfx.png",
+      "source_rect": [
+        31,
+        373,
+        335,
+        634
+      ]
+    },
+    "sparkles": {
+      "texture": "res://assets/vfx/sparkles.png",
+      "size": [
+        306,
+        243
+      ],
+      "pivot": [
+        122.6,
+        123.6
+      ],
+      "source_sheet": "art/approved/vfx.png",
+      "source_rect": [
+        395,
+        391,
+        701,
+        634
+      ]
+    },
+    "sand_puff": {
+      "texture": "res://assets/vfx/sand_puff.png",
+      "size": [
+        398,
+        247
+      ],
+      "pivot": [
+        232.4,
+        143.2
+      ],
+      "source_sheet": "art/approved/vfx.png",
+      "source_rect": [
+        627,
+        394,
+        1025,
+        641
+      ]
+    },
+    "fever_aura": {
+      "texture": "res://assets/vfx/fever_aura.png",
+      "size": [
+        412,
+        255
+      ],
+      "pivot": [
+        226.4,
+        133.0
+      ],
+      "source_sheet": "art/approved/vfx.png",
+      "source_rect": [
+        1025,
+        388,
+        1437,
+        643
+      ]
+    },
+    "mega_ring": {
+      "texture": "res://assets/vfx/mega_ring.png",
+      "size": [
+        397,
+        337
+      ],
+      "pivot": [
+        192.5,
+        175.5
+      ],
+      "source_sheet": "art/approved/vfx.png",
+      "source_rect": [
+        0,
+        699,
+        397,
+        1036
+      ]
+    },
+    "shield_shimmer": {
+      "texture": "res://assets/vfx/shield_shimmer.png",
+      "size": [
+        313,
+        300
+      ],
+      "pivot": [
+        154.6,
+        151.0
+      ],
+      "source_sheet": "art/approved/vfx.png",
+      "source_rect": [
+        391,
+        723,
+        704,
+        1023
+      ]
+    },
+    "jelly_zap": {
+      "texture": "res://assets/vfx/jelly_zap.png",
+      "size": [
+        352,
+        320
+      ],
+      "pivot": [
+        189.2,
+        140.9
+      ],
+      "source_sheet": "art/approved/vfx.png",
+      "source_rect": [
+        713,
+        714,
+        1065,
+        1034
+      ]
+    },
+    "dizzy": {
+      "texture": "res://assets/vfx/dizzy.png",
+      "size": [
+        353,
+        292
+      ],
+      "pivot": [
+        175.6,
+        143.7
+      ],
+      "source_sheet": "art/approved/vfx.png",
+      "source_rect": [
+        1082,
+        720,
+        1435,
+        1012
+      ]
+    }
+  },
+  "skins": {
+    "sunny": {
+      "texture": "res://assets/skins/sunny.png",
+      "size": [
+        491,
+        419
+      ],
+      "pivot": [
+        250.6,
+        209.6
+      ],
+      "source_sheet": "art/approved/skins.png",
+      "source_rect": [
+        11,
+        56,
+        502,
+        475
+      ]
+    },
+    "blush": {
+      "texture": "res://assets/skins/blush.png",
+      "size": [
+        492,
+        421
+      ],
+      "pivot": [
+        251.5,
+        209.4
+      ],
+      "source_sheet": "art/approved/skins.png",
+      "source_rect": [
+        516,
+        56,
+        1008,
+        477
+      ]
+    },
+    "lagoon": {
+      "texture": "res://assets/skins/lagoon.png",
+      "size": [
+        492,
+        420
+      ],
+      "pivot": [
+        252.3,
+        209.1
+      ],
+      "source_sheet": "art/approved/skins.png",
+      "source_rect": [
+        1026,
+        56,
+        1518,
+        476
+      ]
+    },
+    "mint": {
+      "texture": "res://assets/skins/mint.png",
+      "size": [
+        494,
+        423
+      ],
+      "pivot": [
+        251.5,
+        212.1
+      ],
+      "source_sheet": "art/approved/skins.png",
+      "source_rect": [
+        10,
+        556,
+        504,
+        979
+      ]
+    },
+    "grape": {
+      "texture": "res://assets/skins/grape.png",
+      "size": [
+        496,
+        421
+      ],
+      "pivot": [
+        252.4,
+        210.9
+      ],
+      "source_sheet": "art/approved/skins.png",
+      "source_rect": [
+        516,
+        558,
+        1012,
+        979
+      ]
+    },
+    "golden": {
+      "texture": "res://assets/skins/golden.png",
+      "size": [
+        504,
+        468
+      ],
+      "pivot": [
+        259.4,
+        248.9
+      ],
+      "source_sheet": "art/approved/skins.png",
+      "source_rect": [
+        1023,
+        511,
+        1527,
+        979
+      ]
+    }
+  }
+}

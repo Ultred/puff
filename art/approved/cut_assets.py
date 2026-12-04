@@ -27,17 +27,20 @@ GAP = 4  # marks closer than this belong to one piece
 # Per sheet: grid (cols, rows), matting settings, and per cell the items cut from it in grid order.
 # An item keeps "all" marks in its cell, only the "main" piece (detached bubbles, sparkles and motion lines dropped),
 # or the pieces nearest the given sheet points. "logic" is the size the game draws it at on the 960 x 540 grid.
-CREAM = {"weak": 6.0, "solid_at": 70.0, "hole_paint": 6.0, "hole_frac": 0.5}
-TEAL = {"weak": 8.0, "solid_at": 110.0, "hole_paint": 30.0, "hole_frac": 0.9}
+# On paper, gaps enclosed by an item that are the paper's own colour are see-through, except at the "fill" points
+# (eye whites, teeth and a fortune slip painted in exactly the paper's colour) and small specks ringed by ink.
+SPECK = 120  # px; paper-coloured specks this small and ringed by ink are paint (tooth tips, highlights)
+CREAM = {"weak": 6.0, "seed": 40.0, "reach": 8, "solid_at": 70.0, "hole_paint": 6.0, "hole_frac": 0.5}
+TEAL = {"weak": 8.0, "seed": 40.0, "reach": 40, "solid_at": 110.0, "hole_paint": 30.0, "hole_frac": 0.9}
 SHEETS = {
     "hazards.png": {"kind": "hazards", "grid": (4, 2), "matte": CREAM, "cells": [
-        [("shark", "main", 110)],
-        [("moray", "main", 200)],
-        [("seagull", [(1180, 200)], 80), ("seagull_shadow", [(1120, 370)], 80, {"soft": True})],
-        [("tiger_shark", "main", 140)],
+        [("shark", "main", 110, {"fill": [(323, 167), (377, 161), (304, 271), (299, 249)]})],
+        [("moray", "main", 200, {"fill": [(760, 215)]})],
+        [("seagull", [(1180, 200)], 80, {"fill": [(1169, 233)]}), ("seagull_shadow", [(1120, 370)], 80, {"soft": True})],
+        [("tiger_shark", "main", 140, {"fill": [(1429, 227), (1375, 226), (1391, 296)]})],
         [("clam", "main", 110)],
         [("net", "main", 120)],
-        [("jellyfish", "main", 70)],
+        [("jellyfish", "main", 70, {"fill": [(1072, 543), (1147, 522)]})],
         [("sand_pearl", "all", None)],
     ]},
     "pickups.png": {"kind": "pickups", "grid": (4, 2), "matte": CREAM, "cells": [
@@ -48,7 +51,7 @@ SHEETS = {
         [("shield", "all", 36)],
         [("mega", "all", 36)],
         [("magnet", "all", 36)],
-        [("fortune_cookie", "all", 36)],
+        [("fortune_cookie", "all", 36, {"fill": [(1602, 598)]})],
     ]},
     "vfx.png": {"kind": "vfx", "grid": (4, 3), "matte": TEAL, "cells": [
         [("bubble_trail", "all", None)],
@@ -65,26 +68,36 @@ SHEETS = {
         [("dizzy", "all", None)],
     ]},
     "skins.png": {"kind": "skins", "grid": (3, 2), "matte": CREAM, "cells": [
-        [("sunny", "main", None)],
-        [("blush", "main", None)],
-        [("lagoon", "main", None)],
-        [("mint", "main", None)],
-        [("grape", "main", None)],
+        [("sunny", "main", None, {"fill": [(312, 193), (400, 175), (396, 267)]})],
+        [("blush", "main", None, {"fill": [(818, 193), (905, 175), (901, 266)]})],
+        [("lagoon", "main", None, {"fill": [(1328, 193), (1416, 175), (1412, 267)]})],
+        [("mint", "main", None, {"fill": [(312, 696), (400, 677), (396, 769)]})],
+        [("grape", "main", None, {"fill": [(818, 697), (905, 678), (902, 770)]})],
         [("golden", "main", None)],
     ]},
 }
 
 
-def pick(cell: np.ndarray, how, gap: int) -> np.ndarray:
+def pick(cell: np.ndarray, d: np.ndarray, how, m: dict) -> np.ndarray:
+    """The item's marks: pieces are found on clear paint (seed), then faint edges and glows within reach of a kept
+    piece join it; faint specks of paper texture farther from every piece are dropped."""
+    strong = cell & (d > m["seed"])
+    lab, n = matting.groups(strong, GAP)
     if how == "all":
-        return cell
-    lab, n = matting.groups(cell, gap)
-    if how == "main":
-        sizes = nd.sum(cell, lab, range(1, n + 1))
-        return lab == int(np.argmax(sizes)) + 1
-    _, (iy, ix) = nd.distance_transform_edt(lab == 0, return_indices=True)
-    keep = {int(lab[iy[y, x], ix[y, x]]) for x, y in how}
-    return np.isin(lab, list(keep))
+        keep = strong
+    elif how == "main":
+        sizes = nd.sum(strong, lab, range(1, n + 1))
+        keep = lab == int(np.argmax(sizes)) + 1
+    else:
+        _, (iy, ix) = nd.distance_transform_edt(lab == 0, return_indices=True)
+        keep = np.isin(lab, [int(lab[iy[y, x], ix[y, x]]) for x, y in how])
+    to_keep = nd.distance_transform_edt(~keep)
+    near = to_keep <= m["reach"]
+    others = strong & ~keep
+    if others.any():
+        # A faint edge pixel nearer a dropped piece than a kept one belongs to the dropped piece.
+        near &= to_keep <= nd.distance_transform_edt(~others)
+    return cell & (near | nd.binary_fill_holes(keep))
 
 
 def cut_sheet(sheet: str, spec: dict) -> list[dict]:
@@ -92,6 +105,7 @@ def cut_sheet(sheet: str, spec: dict) -> list[dict]:
     h, w, _ = a.shape
     m = spec["matte"]
     bg = matting.background(a)
+    d = np.abs(a - bg).max(axis=2)
     lab, n = matting.components(a, bg, m["weak"])
     cols, rows = spec["grid"]
     cents = nd.center_of_mass(np.ones((h, w)), lab, range(1, n + 1))
@@ -105,11 +119,18 @@ def cut_sheet(sheet: str, spec: dict) -> list[dict]:
         for item in items:
             name, how, logic = item[:3]
             opts = item[3] if len(item) > 3 else {}
-            mask = pick(cell, how, GAP)
+            mask = pick(cell, d, how, m)
             ys, xs = np.nonzero(nd.binary_dilation(mask, iterations=PAD + 2))
             t, b, l, r = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+            clear = None
+            if m is CREAM and not opts.get("soft"):
+                _, gaps, info = matting.paper_holes(a[t:b, l:r], bg[t:b, l:r], mask[t:b, l:r], m["solid_at"])
+                # An eye white is often split in two by its pupil, so a fill point takes every gap within 12 px.
+                fill = {int(k) for x, y in opts.get("fill", []) for k in np.unique(gaps[max(y - t - 12, 0):y - t + 13, max(x - l - 12, 0):x - l + 13])} - {0}
+                fill |= {k for k, (area, ring) in info.items() if area < SPECK and ring >= 0.7}
+                clear = (gaps > 0) & ~np.isin(gaps, list(fill))
             sub = matting.matte(a[t:b, l:r], bg[t:b, l:r], mask[t:b, l:r], m["solid_at"], m["hole_paint"], m["hole_frac"],
-                                opts.get("soft", False))
+                                opts.get("soft", False), clear)
             # Nothing of a neighbouring piece leaks in through the dilated zone.
             sub[(lab[t:b, l:r] > 0) & ~mask[t:b, l:r]] = 0
             ys, xs = np.nonzero(sub[..., 3])
