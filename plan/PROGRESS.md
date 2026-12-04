@@ -1,5 +1,12 @@
 # Progress
 
+## While you slept (2026-12-05)
+- Shipped: Godot AI plugin + 6 Godot skills + the character-design skill and our own `puff-character-art` skill; cleaner HUD (one row, text-only score/pearls, ChatGPT O2/Mega/alarm icons); status words as outlined text; Puff face overlays (eyes, mouths, blinks; previews art/faces/preview.gif, blink_*.gif); research docs/research/character-design.md.
+- New ChatGPT sheets to look at: art/approved/sprites/chef_trap.png (the Chef's trap you picked for the closing gap), jelly_swim.png, clam_chomp.png (kept as spare decoration), art/approved/hud-icons.png.
+- Running: the Chef's trap, jellyfish and net animations in the run; the calm, darker, muted world (Puff the brightest thing); research on calm backgrounds (docs/research/calm-backgrounds.md).
+- Your one manual step for Godot AI: Editor Settings → Plugins → godot_ai/mcp_client_scope = project, telemetry off, Godot AI dock → Configure (Claude Code), restart Claude Code in C:\puff and approve.
+- Questions: Blitz is blue on blue water (research says make his sail show in every pose: OK to re-render?); set up ChatGPT saved references (@puff-ref etc.) in your account?
+
 ## While you slept (2026-12-04, night)
 - Shipped overnight: the depth test scene (`godot --path game --resolution 1280x720 res://tools/depth_test.tscn`, keys 1–9, screenshots in build/depth/); idle life by bending the painted Puff (feel test `res://tools/feel_test.tscn`, GIFs in build/feel/: feel_ab.gif, idle_all.gif); near-invisible swap squash. New background renders for your sign-off: art/approved/bg-shallows-mid.png, props-near.png (more coming: seabed, occluders, shadow, light shafts and caustics on black).
 - Question (QA): the net and jellyfish art is drawn ~4x wider than their hit band (hit ±18 px; drawn ±65–71 px), so Puff can overlap the picture a lot before it counts. Slim the art (draw them narrower) or widen the hit area (harder game)? Recommendation: slim the art a little and widen the hit a little so they meet.
