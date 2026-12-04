@@ -2,8 +2,8 @@
 
 These make **reference pictures only**, for choosing a direction; none ship in the game. Each prompt describes the art traits instead of naming another game, so the pictures come out as Puff's own world. Save the picks next to this file as `<screen>-<n>.png` and note which one you liked in `docs/art/DIRECTION.md`.
 
-**Style block** (every prompt starts with it):
-> Mobile game art, landscape 16:9 phone screen. Chunky hand-painted cartoon style: thick soft dark-brown outlines, rounded exaggerated shapes, painted shading with soft texture, warm saturated but earthy colours, goofy expressive faces with big eyes, a handmade toy-like feel. Clean readable UI, flat front view, no photorealism, no glossy 3D render, no neon, no glassmorphism, no text other than what is quoted.
+**Style anchor (the developer, 2026-12-04): the approved hazards sheet (`art/approved/hazards.png`) is the look every new picture must match.** Attach it (or point to it in its chat) in every prompt, and start with:
+> Match EXACTLY the look of the reference hazards sheet: loose hand-inked dark-brown marker lines that vary in thickness and wobble, visible paper grain, gouache/watercolour-like painted fills with visible brush strokes and slight streaks, warm slightly muted palette, soft cream-paper feel, imperfect hand-made edges. NOT clean, NOT vector, NOT glossy, NOT airbrushed, no smooth gradients, no plastic highlights.
 
 ## Characters (do these first: the UI follows the cast)
 1. **Puff:** "Character sheet of Puff, a tiny hyperactive yellow pufferfish with huge excited eyes and a big grin, shown three ways: small and sleek, half puffed, and fully puffed into a round spiky ball with a shocked face. Plain cream background."
