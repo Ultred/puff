@@ -1,0 +1,65 @@
+"""Runs every check before a commit: data, import, lint, tests. Usage: python check.py"""
+import json
+import shutil
+import subprocess
+import sys
+
+GODOT = shutil.which("godot") or shutil.which("godot.cmd") or "godot"
+STEPS = [
+    ("import", [GODOT, "--headless", "--path", "game", "--import"]),
+    ("lint", [sys.executable, "-m", "gdtoolkit.linter", "game/core", "game/scenes", "game/ui", "game/platform", "game/tools"]),
+    ("tests", [GODOT, "--headless", "--path", "game", "-s", "addons/gut/gut_cmdln.gd"]),
+]
+
+
+def _no_dupes(pairs: list) -> dict:
+    seen = {}
+    for k, v in pairs:
+        if k in seen:
+            raise ValueError(f"duplicate key {k!r}")
+        seen[k] = v
+    return seen
+
+
+def data_ok() -> bool:
+    """Godot's JSON keeps the last of two equal keys silently, so a repeated name hides the first entry."""
+    from pathlib import Path
+    ok = True
+    for f in sorted(Path("game/data").glob("*.json")):
+        try:
+            json.loads(f.read_text(encoding="utf-8"), object_pairs_hook=_no_dupes)
+        except ValueError as e:
+            print(f"{f}: {e}")
+            ok = False
+    return ok
+
+
+def main() -> int:
+    print("== data", flush=True)
+    if not data_ok():
+        print("data: FAILED")
+        return 1
+    print("data: ok")
+    for name, cmd in STEPS:
+        print(f"== {name}", flush=True)
+        try:
+            out = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
+        except subprocess.TimeoutExpired:
+            print(f"{name}: timed out")
+            return 1
+        text = out.stdout + out.stderr
+        failed = out.returncode != 0
+        if name == "tests":
+            failed = failed or "All tests passed" not in text
+        if name == "import":
+            failed = failed or "SCRIPT ERROR" in text or "Parse Error" in text
+        if failed:
+            print(text[-4000:])
+            print(f"{name}: FAILED")
+            return 1
+        print(f"{name}: ok")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

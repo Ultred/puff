@@ -1,0 +1,6 @@
+max-line-length: 120
+max-file-lines: 400
+function-arguments-number: 8
+max-public-methods: 30
+max-returns: 8
+disable: []

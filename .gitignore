@@ -1,0 +1,13 @@
+.godot/
+build/
+*.apk
+*.aab
+*.ipa
+*.keystore
+*.p12
+*.mobileprovision
+export_credentials.cfg
+.env*
+__pycache__/
+.secrets/
+game/android/
