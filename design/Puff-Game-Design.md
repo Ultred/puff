@@ -2,7 +2,7 @@
 
 **Version:** 0.9 (prototype stage)  
 **Date:** December 4, 2026  
-**Developer:** Vincent Vinuya  
+**Studio:** Plume & Throttle  
 **Platform:** iOS and Android, landscape  
 **Genre:** Endless side-scroller with a one-thumb-per-side, flowing feel (like Alto's Adventure)  
 **Prototype:** `puff8.html` (single-file HTML5 canvas), published as the "Puff: landscape prototype" artifact

@@ -18,3 +18,4 @@
 | 2026-12-04 | Home is outdoors at sea (dock, Crab Shack, wanted poster, the Chef's boat), so the run start drifts straight down into the water | Home inside the restaurant (Puff has already escaped it; would need a cut) | Developer, 2026-12-04 |
 | 2026-12-04 | **UI direction: A · Painted Planks** (the dock and the sea, painted wooden signs, Titan One + Fredoka), with B's white sticker border on pickups | B · Shoebox Reef; C · Tank Shop (the mock-up's recommendation) | Developer, 2026-12-04 |
 | 2026-12-04 | Test on the PC game window like Topple; the Redmi returns at P8 (frame times, touch) and before store builds | A phone test every milestone | Developer, 2026-12-04 |
+| 2026-12-04 | Bubbles and pearl trails come in many data-driven formations (lines, arcs, zigzags, rings, spirals, hearts, clouds...) picked by the seeded RNG, never the same twice in a row | One fixed 6-bubble sine wave (the prototype's) | Developer, 2026-12-04 |
