@@ -8,5 +8,5 @@ Art sources and the scripts that build game/assets. Every third-party asset is l
 - `hazard_anims/`: the hazards' frame animations and pieces (jellyfish swim, the Chef's trap and its cage, the net pieces, the clam chomp) cut from `approved/sprites/` (`hazard_anims/cut_hazard_anims.py` writes `game/assets/hazards/anim/` and `anims.json`); see `hazard_anims/README.md`.
 - `faces/`: Puff's expressions as eyes and mouth overlays cut from the approved faces and fitted onto each body, plus an underpaint, the blink and idle mouths (`faces/make_faces.py` writes `game/assets/cast/puff_faces/` and `faces.json`); see `faces/README.md`.
 - `approved/`: the approved ChatGPT sheets; `approved/cut_assets.py` cuts hazards, pickups, effects and skins into `game/assets/` and `assets.json`; see `approved/README.md`.
-- `world/`: the world layers (far, mid strip, near props, seabed strips, occluders) cut from the approved background renders (`world/cut_world.py` writes `game/assets/world/<biome>/` and `world.json`); see `world/README.md`.
+- `world/`: the world layers (far, mid strip, near props, sand band, occluders, pearl mounds) cut from the approved background renders (`world/cut_world.py` writes `game/assets/world/<biome>/` and `world.json`); see `world/README.md`.
 - `tools/`: shared Python helpers for the cutting scripts (`tools/matting.py`, `tools/godot_import.py`).

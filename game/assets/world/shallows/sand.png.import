@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dvgesvumhmglo"
-path="res://.godot/imported/sand_3.png-804ad5a162721c87fba86e31e687c438.ctex"
+uid="uid://lscmtuelrain"
+path="res://.godot/imported/sand.png-d4a7d724b5217845c80eed3ad9116cb9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/world/shallows/sand_3.png"
-dest_files=["res://.godot/imported/sand_3.png-804ad5a162721c87fba86e31e687c438.ctex"]
+source_file="res://assets/world/shallows/sand.png"
+dest_files=["res://.godot/imported/sand.png-d4a7d724b5217845c80eed3ad9116cb9.ctex"]
 
 [params]
 

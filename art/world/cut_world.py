@@ -28,11 +28,14 @@ from godot_import import set_import  # noqa: E402
 BIOME = "shallows"
 GAME = ROOT / "game" / "assets" / "world"
 SCRATCH = ROOT / "build" / "world_cut"
-# Soft ends (the sand strips) and out-of-focus edges (the occluders) fade far from the clear paint, so faint marks join
-# a piece from farther away than on the cast sheets.
+# Soft edges (the sand band's wavy top) and out-of-focus edges (the occluders) fade far from the clear paint, so faint
+# marks join a piece from farther away than on the cast sheets.
 SOFT = dict(cut_assets.CREAM, seed=30.0, reach=40)
 BLUR = {"solid_core": 70.0}
 SAND = dict(BLUR, solid_fill=True)
+# The sand band's pale hilltops sit close to the white, but the white around it is flat (2 at most), so a low line
+# keeps the whole body opaque.
+BAND = {"solid_core": 20.0, "solid_fill": True}
 FAR = "bg-shallows-far.png"
 # Per render: grid (cols, rows), matting, and per cell the pieces in grid order (name, how, logic px or None).
 # A biome's pieces go to world/<biome>/ with ids <biome>_<name>; "biome": "" marks pieces every biome shares.
@@ -42,9 +45,7 @@ SHEETS = {
         [("brain_coral", "all", 50)], [("sponge_rock", "all", 50)], [("kelp", "all", 50)],
         [("mossy_rock", "all", 50)], [("sea_fan", "all", 50)], [("starfish_rock", "all", 50)],
     ]},
-    "seabed-strips.png": {"grid": (1, 3), "matte": SOFT, "cells": [
-        [("sand_1", "all", None, SAND)], [("sand_2", "all", None, SAND)], [("sand_3", "all", None, SAND)],
-    ]},
+    "sand_strip.png": {"grid": (1, 1), "matte": SOFT, "bare": (255, 255, 255), "cells": [[("sand", "all", None, BAND)]]},
     "occluders.png": {"grid": (5, 1), "matte": SOFT, "cells": [
         [("occluder_coral", "all", None, BLUR)], [("occluder_kelp", "all", None, BLUR)], [("occluder_rock", "all", None, BLUR)],
         [("occluder_fan", "all", None, BLUR)], [("occluder_grass", "all", None, BLUR)],
@@ -107,7 +108,7 @@ def main() -> None:
         shutil.copy2(src, dest / src.name)
         set_import(dest / f"{src.name}.import")
         entry = {k: e[k] for k in ("texture", "size", "pivot", "source_sheet", "source_rect")}
-        if e["name"].startswith("sand_"):
+        if e["name"] == "sand":
             entry["sand_top"] = sand_top(src)
         group[f"{e['biome']}_{e['name']}" if e["biome"] else e["name"]] = entry
         if e["_logic"] and max(e["_visible"]) < 3 * e["_logic"]:

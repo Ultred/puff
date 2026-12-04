@@ -126,62 +126,24 @@
         1046
       ]
     },
-    "shallows_sand_1": {
-      "texture": "res://assets/world/shallows/sand_1.png",
+    "shallows_sand": {
+      "texture": "res://assets/world/shallows/sand.png",
       "size": [
-        1418,
-        303
+        2172,
+        208
       ],
       "pivot": [
-        699.8,
-        212.4
+        1081.8,
+        113.9
       ],
-      "source_sheet": "art/approved/seabed-strips.png",
+      "source_sheet": "art/approved/sand_strip.png",
       "source_rect": [
-        16,
-        23,
-        1434,
-        326
+        0,
+        516,
+        2172,
+        724
       ],
-      "sand_top": 162
-    },
-    "shallows_sand_2": {
-      "texture": "res://assets/world/shallows/sand_2.png",
-      "size": [
-        1417,
-        291
-      ],
-      "pivot": [
-        699.4,
-        199.0
-      ],
-      "source_sheet": "art/approved/seabed-strips.png",
-      "source_rect": [
-        16,
-        396,
-        1433,
-        687
-      ],
-      "sand_top": 136
-    },
-    "shallows_sand_3": {
-      "texture": "res://assets/world/shallows/sand_3.png",
-      "size": [
-        1421,
-        259
-      ],
-      "pivot": [
-        709.1,
-        175.0
-      ],
-      "source_sheet": "art/approved/seabed-strips.png",
-      "source_rect": [
-        16,
-        783,
-        1437,
-        1042
-      ],
-      "sand_top": 124
+      "sand_top": 23
     },
     "shallows_occluder_coral": {
       "texture": "res://assets/world/shallows/occluder_coral.png",

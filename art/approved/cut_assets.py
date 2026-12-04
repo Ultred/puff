@@ -105,7 +105,8 @@ def cut_sheet(sheet: str, spec: dict) -> list[dict]:
     a = np.asarray(Image.open(HERE / sheet).convert("RGB")).astype(np.float32)
     h, w, _ = a.shape
     m = spec["matte"]
-    bg = matting.background(a)
+    # A sheet whose corners are painted (a band running off its edges) names its bare background colour.
+    bg = matting.background(a, med=np.array(spec["bare"], np.float32) if "bare" in spec else None)
     d = np.abs(a - bg).max(axis=2)
     lab, n = matting.components(a, bg, m["weak"])
     cols, rows = spec["grid"]
