@@ -1,6 +1,6 @@
 extends GutTest
 ## The hazards' cut animations: a frame loop plays at one scale on its registered pivots; the Chef's trap puts its
-## teeth on the core's live gap edges and its cage reaches the surface and the floor; the net bulges where Puff meets
+## teeth on the core's live gap edges and its cage reaches the surface and the floor; the net bows where Puff meets
 ## it and springs back; the jellyfish squashes on contact.
 
 const Kit := preload("res://tests/core/hazards/hazard_kit.gd")
@@ -83,27 +83,23 @@ func test_the_trap_snaps_shut_then_bounces_then_holds() -> void:
 	assert_eq(snaps[0].position.y, 0.0, "the bite is on the gap's middle")
 
 
-func test_the_net_bulges_where_puff_meets_it_and_springs_back() -> void:
+func test_the_net_bows_away_from_puff_and_springs_back() -> void:
 	var field: HazardField = Kit.field()
 	var puff: PuffModel = Kit.puff(MIDDLE)
 	var net: FishingNet = Kit.place(field, &"net", puff, 300.0, {"variant": "full"}) as FishingNet
-	var view: HazardView = _view(FishingNetView, net)
-	var bulge: Sprite2D = view.get("_bulge")
+	var view: FishingNetView = _view(FishingNetView, net) as FishingNetView
 	view.call("_animate", DT)
-	assert_false(bulge.visible, "no bulge before Puff meets it")
+	assert_eq(view.bowed(), 0.0, "still before Puff meets it")
 	net.touched = true
 	net.touch_y = MIDDLE
 	var peak: float = 0.0
 	for _i: int in 30:
 		view.call("_animate", DT)
-		if bulge.visible:
-			peak = maxf(peak, bulge.modulate.a)
-			var middle: float = bulge.position.y + bulge.region_rect.size.y * bulge.scale.y * 0.5
-			assert_almost_eq(middle, MIDDLE - net.y, (view.get("_mesh") as TileColumn).period(), "the bulge is at Puff")
-	assert_gt(peak, 0.8, "the bulge shows nearly whole")
+		peak = maxf(peak, view.bowed())
+	assert_gt(peak, view.look("bow.push_px") * 0.6, "it bows away from Puff (his way, to the right)")
 	for _i: int in 240:
 		view.call("_animate", DT)
-	assert_lt(bulge.modulate.a, 0.05, "and springs back")
+	assert_almost_eq(view.bowed(), 0.0, 0.3, "and springs back")
 
 
 func test_the_nets_mesh_is_whole_tiles_between_its_top_and_bottom() -> void:

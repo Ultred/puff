@@ -46,10 +46,16 @@ func _build() -> void:
 		_snaps[-1].visible = false
 
 
-## A piece hung on its centre across and the row `row` names.
+## A piece hung on its centre across and the row `row` names; one with a rope down the cage's side is shifted so its
+## rope runs on from the sections' rope.
 func _piece(key: String, logic_per_px: float, row: String) -> Sprite2D:
 	var entry: Dictionary = _trap[key]
-	return add_piece(entry, logic_per_px, Vector2(float(entry["centre_x"]), float(entry[row])), _rig)
+	var sprite: Sprite2D = add_piece(entry, logic_per_px, Vector2(float(entry["centre_x"]), float(entry[row])), _rig)
+	if entry.has("rope_x") and _trap.has("section"):
+		var section: Dictionary = _trap["section"]
+		var rope: float = (float(section["rope_x"]) - float(section["centre_x"])) * _cage
+		sprite.position.x = rope - (float(entry["rope_x"]) - float(entry["centre_x"])) * logic_per_px
+	return sprite
 
 
 func _animate(dt: float) -> void:
@@ -84,7 +90,7 @@ func _show_snap(dt: float) -> Vector2:
 	_bottom.visible = false
 	for i: int in _snaps.size():
 		_snaps[i].visible = i == pick
-	_snaps[pick].position.x = shake
+	_snaps[pick].offset.x = -float(_trap[_trap["snap"][pick]]["centre_x"]) + shake / _jaw
 	var entry: Dictionary = _trap[_trap["snap"][pick]]
 	var bite: float = float(entry["bite_y"])
 	return Vector2((float(entry["top_join"]) - bite) * _jaw, (float(entry["bottom_join"]) - bite) * _jaw)
@@ -104,8 +110,10 @@ func _show_cage(joins: Vector2) -> void:
 	var ends: Vector2 = _show_cap_and_foot()
 	# The sections run a little under the jaws, cap and foot, so no gap opens at a join.
 	var tuck: float = look("overlap_px")
-	_top_cage.show_band(ends.x - tuck, joins.x + tuck, joins.x)
-	_bottom_cage.show_band(joins.y - tuck, ends.y + tuck, joins.y)
+	# Each join sits under a slat: the tile's slat-foot outline lands on the jaw's.
+	var outline: float = float(_trap["section"]["outline_row"]) * _cage
+	_top_cage.show_band(ends.x - tuck, joins.x + tuck, joins.x - outline)
+	_bottom_cage.show_band(joins.y - tuck, ends.y + tuck, joins.y - outline)
 
 
 func _draw() -> void:

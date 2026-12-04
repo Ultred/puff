@@ -16,7 +16,7 @@
       "contact_shadow": false,
       "body": { "art": "hazards.moray", "size_px": [140, 0], "flip": true, "pivot_at": [0.55, 0.985] },
       "rest_x": 0.9, "lunge_x": 1.35, "lunge_y": 1.08, "lunge_turn_deg": 6,
-      "zone": "warn", "zone_alpha": 0.32, "zone_pad_px": 22
+      "zone": "warn", "zone_alpha": 0.42, "zone_pad_px": 22, "zone_feather_px": 26, "zone_top_share": 0.35
     },
     "seabird": {
       "contact_shadow": false,
@@ -38,12 +38,12 @@
     "net": {
       "contact_shadow": false,
       "pieces": "hazards.net_pieces", "width_px": 130, "overlap_px": 3,
-      "bulge": { "freq": 9, "damping": 0.3, "kick": 14 },
+      "bow": { "freq": 9, "damping": 0.3, "kick": 9, "push_px": 16, "reach_px": 80 },
       "float_bob_px": 2, "float_bob_hz": 0.7
     },
     "jelly": {
       "contact_shadow": false,
-      "body": { "anim": "hazards.jelly_swim" }, "fps": 10,
+      "body": { "anim": "hazards.jelly_swim" }, "fps": 10, "grade": { "saturation": 0.7, "value": 0.78 },
       "bob_px": 3, "bob_hz": 0.6, "sway_deg": 4, "sway_hz": 0.5
     }
   },

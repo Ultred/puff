@@ -1,7 +1,8 @@
 class_name MorayView
 extends HazardView
-## The moray in its rock: while it warns, a red zone shows how far it reaches; then the eel-and-rock piece lunges by
-## stretching toward Puff (its extension from core) and settles back. The art is one piece, so the rock stretches too.
+## The moray in its rock: while it warns, a soft red glow (feathered at its edges, thinning toward the tip) shows how
+## far it reaches; then the eel-and-rock piece lunges by stretching toward Puff (its extension from core) and settles
+## back. The art is one piece, so the rock stretches too.
 
 var moray: Moray:
 	get:
@@ -26,5 +27,4 @@ func _draw() -> void:
 	var pad: float = look("zone_pad_px")
 	var reach := Rect2(Vector2(-moray.num("head_dx") - pad, -moray.num("length") - pad),
 		Vector2(moray.num("head_dx") + pad * 2.0, moray.num("length") + pad))
-	draw_rect(reach, tint("zone", look("zone_alpha")))
-	draw_rect(reach, tint("zone"), false, outline())
+	draw_soft_rect(reach, tint("zone", look("zone_alpha")), look("zone_feather_px"), look("zone_top_share"))

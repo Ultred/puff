@@ -59,3 +59,22 @@ func add_column(entry: Dictionary, logic_per_px: float, origin_x: float, parent:
 	column.show_behind_parent = true
 	parent.add_child(column)
 	return column
+
+
+## A warning glow over `rect`: `color` inside, fading to nothing over `feather` px past its edges (no hard edge),
+## and toward its top to `top_share` of its strength (a reach that thins out toward its tip).
+func draw_soft_rect(rect: Rect2, color: Color, feather: float, top_share: float = 1.0) -> void:
+	var outer: Rect2 = rect.grow(feather)
+	var xs: Array[float] = [outer.position.x, rect.position.x, rect.end.x, outer.end.x]
+	var ys: Array[float] = [outer.position.y, rect.position.y, rect.end.y, outer.end.y]
+	var clear := Color(color, 0.0)
+	for i: int in 3:
+		for j: int in 3:
+			var points := PackedVector2Array()
+			var colors := PackedColorArray()
+			for corner: Vector2i in [Vector2i(i, j), Vector2i(i + 1, j), Vector2i(i + 1, j + 1), Vector2i(i, j + 1)]:
+				points.append(Vector2(xs[corner.x], ys[corner.y]))
+				var inside: bool = corner.x in [1, 2] and corner.y in [1, 2]
+				var strength: Color = Color(color, color.a * (top_share if corner.y == 1 else 1.0))
+				colors.append(strength if inside else clear)
+			draw_polygon(points, colors)

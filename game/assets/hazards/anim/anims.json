@@ -235,49 +235,6 @@
     ],
     "fps": 12,
     "loop": false,
-    "top_jaw": {
-      "texture": "res://assets/hazards/anim/chef_trap/top_jaw.png",
-      "size": [
-        379,
-        302
-      ],
-      "teeth_y": 266,
-      "join_y": 116,
-      "centre_x": 180.0
-    },
-    "bottom_jaw": {
-      "texture": "res://assets/hazards/anim/chef_trap/bottom_jaw.png",
-      "size": [
-        393,
-        147
-      ],
-      "teeth_y": 34,
-      "join_y": 146,
-      "centre_x": 183.0,
-      "width": 330
-    },
-    "snap_3": {
-      "texture": "res://assets/hazards/anim/chef_trap/snap_3.png",
-      "size": [
-        473,
-        326
-      ],
-      "top_join": 180,
-      "bottom_join": 325,
-      "bite_y": 228.0,
-      "centre_x": 240.9
-    },
-    "snap_4": {
-      "texture": "res://assets/hazards/anim/chef_trap/snap_4.png",
-      "size": [
-        395,
-        409
-      ],
-      "top_join": 108,
-      "bottom_join": 408,
-      "bite_y": 264.0,
-      "centre_x": 188.8
-    },
     "section": {
       "texture": "res://assets/hazards/anim/chef_trap/section.png",
       "size": [
@@ -287,30 +244,80 @@
       "period": 170,
       "seam_diff": 0.036,
       "source_row": 301,
+      "outline_row": 168,
       "centre_x": 247.5,
-      "scale": 0.679
+      "scale": 0.6239,
+      "rope_x": 129.0
     },
     "cap": {
       "texture": "res://assets/hazards/anim/chef_trap/cap.png",
       "size": [
         626,
-        471
+        374
       ],
-      "surface_y": 332.5,
-      "join_y": 458,
-      "centre_x": 292.5,
-      "scale": 0.679
+      "surface_y": 317.5,
+      "join_y": 364,
+      "centre_x": 294.5,
+      "scale": 0.6239
     },
     "foot": {
       "texture": "res://assets/hazards/anim/chef_trap/foot.png",
       "size": [
         686,
-        254
+        203
       ],
-      "join_y": 6,
-      "floor_y": 236,
+      "join_y": 5,
+      "floor_y": 202,
       "centre_x": 349.0,
-      "scale": 0.679
+      "scale": 0.6239,
+      "rope_x": 208.0
+    },
+    "top_jaw": {
+      "texture": "res://assets/hazards/anim/chef_trap/top_jaw.png",
+      "size": [
+        379,
+        302
+      ],
+      "teeth_y": 266,
+      "join_y": 97,
+      "centre_x": 180.0,
+      "rope_x": 99.0
+    },
+    "bottom_jaw": {
+      "texture": "res://assets/hazards/anim/chef_trap/bottom_jaw.png",
+      "size": [
+        393,
+        134
+      ],
+      "teeth_y": 34,
+      "join_y": 128,
+      "centre_x": 183.0,
+      "width": 330,
+      "rope_x": 117.0
+    },
+    "snap_3": {
+      "texture": "res://assets/hazards/anim/chef_trap/snap_3.png",
+      "size": [
+        473,
+        292
+      ],
+      "top_join": 103,
+      "bottom_join": 286,
+      "bite_y": 229.0,
+      "centre_x": 240.9,
+      "rope_x": 154.0
+    },
+    "snap_4": {
+      "texture": "res://assets/hazards/anim/chef_trap/snap_4.png",
+      "size": [
+        395,
+        374
+      ],
+      "top_join": 95,
+      "bottom_join": 368,
+      "bite_y": 272.0,
+      "centre_x": 188.8,
+      "rope_x": 113.0
     },
     "snap": [
       "snap_3",
