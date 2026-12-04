@@ -22,7 +22,7 @@ Puff's world after the escape: **the dock outside the sushi bar and the sea belo
 
 ## HUD (from the research, not from PvZ)
 - The left half swims and the right half puffs, so the playfield has no buttons; thumbs rest in the bottom corners and sweep the outer edges, nothing goes there.
-- Everything sits on the **sky strip above the waterline** (top ~44 px of 390): **O₂ + Mega top-left** above Puff, **FLOW** in the strip, **score, distance, pearls** on a small plank to the right, **pause** a 44 px wooden float in the top-right corner inside the safe area.
+- Everything sits on the **sky strip above the waterline** (top ~44 px of 390): **O₂ + Mega top-left** above Puff, **FLOW** in the strip, **score, distance, pearls** as clean text (no plank: Titan One with a dark outline and shadow, the pearl icon beside its count) to the right, **pause** a 44 px wooden float in the top-right corner inside the safe area.
 - O₂ is a long bar with 10 ticks (bright water fill on a dark wood track); Mega is a separate thinner gold bar; FLOW is 5 pips, not a number.
 - Status words (BOOST, FAST, slow, shield, BONK) pop above Puff for a moment; one word at a time.
 - Low O₂: the bar flashes red and a red ring sits round Puff; no full-screen tint.
