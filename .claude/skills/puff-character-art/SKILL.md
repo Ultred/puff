@@ -12,6 +12,7 @@ Rules: `CLAUDE.md` (art), `docs/art/STYLE.md`, `docs/art/CHARACTERS.md`. Researc
 - Saved references (ChatGPT Images 2.6): `@style-anchor`, `@puff-ref`, `@crab-ref`, `@chef-ref`, `@blitz-ref` when set up; otherwise point at "the FIRST image in this chat".
 
 ## Prompt shape
+0. ALWAYS attach the approved picture itself (the developer, 2026-12-05: renders from chat memory alone drift). Composite the cut pose on white into the scratchpad (`ref_puff_<body>.png`) and upload it with the prompt; say "Use the ATTACHED image as the exact reference".
 1. "Create an image." first (or it may only answer in text; if it stalls: "Please generate that ... image now.").
 2. Name the reference and what to keep: "EXACTLY the X from the FIRST image in this chat (same colours, hand-painted style, ink and texture; not smoother)".
 3. Restate the character's fixed details every time (Puff: yellow, few orange-brown spots, orange fins, one buck tooth, curled tail, huge eyes).
