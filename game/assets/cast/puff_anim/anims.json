@@ -1,0 +1,345 @@
+{
+  "puffup": {
+    "frames": [
+      {
+        "texture": "res://assets/cast/puff_anim/puffup/0.png",
+        "size": [
+          297,
+          189
+        ],
+        "pivot": [
+          188.0,
+          105.0
+        ],
+        "radius": 77.2,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "source_frame": 1,
+        "source_rect": [
+          32,
+          258,
+          329,
+          447
+        ],
+        "size_range": [
+          0.0,
+          0.152
+        ],
+        "model_radius": 14.0
+      },
+      {
+        "texture": "res://assets/cast/puff_anim/puffup/1.png",
+        "size": [
+          297,
+          224
+        ],
+        "pivot": [
+          172.0,
+          121.0
+        ],
+        "radius": 97.0,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "source_frame": 2,
+        "source_rect": [
+          384,
+          243,
+          681,
+          467
+        ],
+        "size_range": [
+          0.152,
+          0.452
+        ],
+        "model_radius": 27.3
+      },
+      {
+        "texture": "res://assets/cast/puff_anim/puffup/2.png",
+        "size": [
+          322,
+          260
+        ],
+        "pivot": [
+          185.0,
+          136.0
+        ],
+        "radius": 116.4,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "source_frame": 3,
+        "source_rect": [
+          725,
+          227,
+          1047,
+          487
+        ],
+        "size_range": [
+          0.452,
+          0.665
+        ],
+        "model_radius": 40.4
+      },
+      {
+        "texture": "res://assets/cast/puff_anim/puffup/3.png",
+        "size": [
+          326,
+          291
+        ],
+        "pivot": [
+          177.0,
+          146.0
+        ],
+        "radius": 124.8,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "source_frame": 4,
+        "source_rect": [
+          1073,
+          212,
+          1399,
+          503
+        ],
+        "size_range": [
+          0.665,
+          0.864
+        ],
+        "model_radius": 46.1
+      },
+      {
+        "texture": "res://assets/cast/puff_anim/puffup/4.png",
+        "size": [
+          354,
+          377
+        ],
+        "pivot": [
+          180.0,
+          194.0
+        ],
+        "radius": 142.5,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "source_frame": 6,
+        "source_rect": [
+          1797,
+          161,
+          2151,
+          538
+        ],
+        "size_range": [
+          0.864,
+          1.0
+        ],
+        "model_radius": 58.0
+      }
+    ],
+    "fps": null,
+    "loop": false,
+    "source": "art/approved/sprites/puff_puffup.png",
+    "dropped_frames": {
+      "5": "the same surprised face and stage as frame 6 with its spikes at other angles, so the swap pops the spikes instead of growing them; frame 6 is the one full drawing"
+    }
+  },
+  "swim": {
+    "frames": [
+      {
+        "texture": "res://assets/cast/puff_anim/swim/0.png",
+        "size": [
+          253,
+          183
+        ],
+        "pivot": [
+          147.0,
+          101.0
+        ],
+        "radius": 74.7,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "source_frame": 1,
+        "source_rect": [
+          15,
+          267,
+          268,
+          450
+        ]
+      },
+      {
+        "texture": "res://assets/cast/puff_anim/swim/1.png",
+        "size": [
+          253,
+          186
+        ],
+        "pivot": [
+          146.0,
+          99.1
+        ],
+        "radius": 76.3,
+        "offset": [
+          1.6,
+          0.8
+        ],
+        "source_frame": 2,
+        "source_rect": [
+          284,
+          264,
+          537,
+          450
+        ]
+      },
+      {
+        "texture": "res://assets/cast/puff_anim/swim/2.png",
+        "size": [
+          252,
+          197
+        ],
+        "pivot": [
+          145.4,
+          99.5
+        ],
+        "radius": 80.0,
+        "offset": [
+          3.0,
+          0.6
+        ],
+        "source_frame": 3,
+        "source_rect": [
+          554,
+          246,
+          806,
+          443
+        ]
+      },
+      {
+        "texture": "res://assets/cast/puff_anim/swim/3.png",
+        "size": [
+          253,
+          197
+        ],
+        "pivot": [
+          145.3,
+          97.5
+        ],
+        "radius": 80.5,
+        "offset": [
+          1.3,
+          0.1
+        ],
+        "source_frame": 4,
+        "source_rect": [
+          823,
+          235,
+          1076,
+          432
+        ]
+      },
+      {
+        "texture": "res://assets/cast/puff_anim/swim/4.png",
+        "size": [
+          254,
+          198
+        ],
+        "pivot": [
+          146.8,
+          99.2
+        ],
+        "radius": 79.9,
+        "offset": [
+          1.1,
+          -1.0
+        ],
+        "source_frame": 5,
+        "source_rect": [
+          1091,
+          255,
+          1345,
+          453
+        ]
+      },
+      {
+        "texture": "res://assets/cast/puff_anim/swim/5.png",
+        "size": [
+          254,
+          189
+        ],
+        "pivot": [
+          147.3,
+          100.4
+        ],
+        "radius": 76.8,
+        "offset": [
+          1.4,
+          0.6
+        ],
+        "source_frame": 6,
+        "source_rect": [
+          1362,
+          267,
+          1616,
+          456
+        ]
+      },
+      {
+        "texture": "res://assets/cast/puff_anim/swim/6.png",
+        "size": [
+          255,
+          184
+        ],
+        "pivot": [
+          147.3,
+          100.5
+        ],
+        "radius": 75.7,
+        "offset": [
+          3.2,
+          1.0
+        ],
+        "source_frame": 7,
+        "source_rect": [
+          1633,
+          271,
+          1888,
+          455
+        ]
+      },
+      {
+        "texture": "res://assets/cast/puff_anim/swim/7.png",
+        "size": [
+          256,
+          181
+        ],
+        "pivot": [
+          148.6,
+          99.1
+        ],
+        "radius": 74.6,
+        "offset": [
+          -0.0,
+          1.3
+        ],
+        "source_frame": 8,
+        "source_rect": [
+          1904,
+          274,
+          2160,
+          455
+        ]
+      }
+    ],
+    "fps": 12,
+    "loop": true,
+    "radius": 76.6,
+    "source": "art/approved/sprites/puff_swim.png",
+    "dropped_frames": {}
+  }
+}

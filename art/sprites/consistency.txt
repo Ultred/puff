@@ -1,0 +1,59 @@
+Consistency of the cut frames (source frames numbered 1.., in sheet px; written by cut_sprites.py)
+
+== puffup  (median ball radius 120.6 px, median line 7.1 px)
+frame  ball r  size      area px  line px  body colour (RGB)  dE vs mean  eyes offset   kept
+    1    77.2  297x189     34164      7.2  (253, 201, 38)            0.2  [0.0, 0.0]    yes
+    2    97.0  297x224     41259      7.0  (253, 200, 37)            0.2  [0.0, 0.0]    yes
+    3   116.4  322x260     52716      7.0  (253, 201, 37)            0.2  [0.0, 0.0]    yes
+    4   124.8  326x291     58732      7.0  (253, 201, 39)            0.2  [0.0, 0.0]    yes
+    5   133.5  348x328     69828      7.2  (253, 200, 39)            0.2  [0.0, 0.0]    dropped
+    6   142.5  354x377     82429      7.5  (253, 200, 40)            0.2  [0.0, 0.0]    yes
+outline width on screen when each kept frame is scaled to its model radius (logic px at 1x): 1: 1.31  2: 1.97  3: 2.43  4: 2.59  6: 3.05
+neighbour differences, all source frames (scaled to the same ball, aligned on the pivot):
+  pair    r ratio  shape 1-IoU  luma change
+  1->2     1.256        0.260        0.254
+  2->3     1.200        0.127        0.218
+  3->4     1.072        0.116        0.168
+  4->5     1.070        0.112        0.188
+  5->6     1.067        0.168        0.199
+neighbour differences, kept frames (scaled to the same ball, aligned on the pivot):
+  pair    r ratio  shape 1-IoU  luma change
+  1->2     1.256        0.260        0.254
+  2->3     1.200        0.127        0.218
+  3->4     1.072        0.116        0.168
+  4->6     1.142        0.160        0.220
+
+== swim  (median ball radius 76.6 px, median line 7.0 px)
+frame  ball r  size      area px  line px  body colour (RGB)  dE vs mean  eyes offset   kept
+    1    74.7  253x183     28769      7.0  (253, 198, 7)             0.2  [0.0, 0.0]    yes
+    2    76.3  253x186     28992      7.0  (253, 199, 7)             0.0  [1.6, 0.8]    yes
+    3    80.0  252x197     30435      7.0  (253, 200, 9)             0.3  [3.0, 0.6]    yes
+    4    80.5  253x197     30462      7.0  (253, 198, 8)             0.4  [1.3, 0.1]    yes
+    5    79.9  254x198     30439      7.0  (253, 199, 8)             0.0  [1.1, -1.0]   yes
+    6    76.8  254x189     29768      7.0  (253, 199, 9)             0.0  [1.4, 0.6]    yes
+    7    75.7  255x184     29544      7.0  (253, 200, 9)             0.3  [3.2, 1.0]    yes
+    8    74.6  256x181     28830      7.0  (253, 199, 9)             0.0  [-0.0, 1.3]   yes
+ball centre vs face-registered pivot (how far the body moves under the aligned face), px:
+  1:(+0.0,+0.0)  2:(+0.0,+1.9)  3:(+0.6,+6.5)  4:(+2.7,+7.5)  5:(+2.2,+6.8)  6:(-0.3,+1.6)  7:(+3.7,+1.5)  8:(+0.4,-0.1)
+drawn bob (ball centre height in the sheet vs frame 1), px: +0 -3 -16 -28 -7 +1 +5 +5
+neighbour differences, all source frames (scaled to the same ball, aligned on the pivot):
+  pair    r ratio  shape 1-IoU  luma change
+  1->2     1.022        0.052        0.102
+  2->3     1.048        0.107        0.169
+  3->4     1.006        0.060        0.117
+  4->5     0.992        0.036        0.098
+  5->6     0.962        0.091        0.157
+  6->7     0.985        0.062        0.104
+  7->8     0.986        0.042        0.097
+  8->1     1.001        0.057        0.113
+neighbour differences, kept frames (scaled to the same ball, aligned on the pivot):
+  pair    r ratio  shape 1-IoU  luma change
+  1->2     1.022        0.052        0.102
+  2->3     1.048        0.107        0.169
+  3->4     1.006        0.060        0.117
+  4->5     0.992        0.036        0.098
+  5->6     0.962        0.091        0.157
+  6->7     0.985        0.062        0.104
+  7->8     0.986        0.042        0.097
+  8->1     1.001        0.057        0.113
+

@@ -1,0 +1,36 @@
+# Puff's animation frames
+
+Puff's frame animations cut straight out of the approved ChatGPT sprite sheets in `art/approved/sprites/` (white background, one row each). Never redraw, smooth or regenerate a frame here; only re-cut. Built by `cut_sprites.py`; edit the code and re-run, never the PNGs by hand.
+
+```
+python art/sprites/cut_sprites.py
+```
+
+Needs Pillow, numpy, scipy and scikit-image (about 15 s). It writes:
+
+- `frames/<anim>/<n>.png`: the kept frames, numbered from 0 in play order, full source resolution, 3 px of clear border.
+- `game/assets/cast/puff_anim/<anim>/<n>.png`, imported lossless with mipmaps (`art/tools/godot_import.py`), and the manifest `game/assets/cast/puff_anim/anims.json`.
+- `consistency.txt`: per frame size, body colour, line weight and drift, and how much each frame differs from the next.
+- `preview_puffup.gif` (ping-pong, slow), `preview_swim.gif` (12 fps loop), each at 1x (the 960 x 540 logic grid) and 2x on the game's water; `preview_puffup_compare.gif`: the same puff up and let go at the game's inflate and deflate rates (`game/data/puff.json`), these frames vs the rig's small/half/full swap with its hysteresis (`game/data/puff_rig.json`), at 2x.
+- `contact.png`: every source frame (dropped ones marked x) with its pivot and ball circle, and an onion skin of the kept frames on their pivot.
+
+## Animations
+
+- `puffup` (`puff_puffup.png`, 6 drawings, small torpedo to full spiky ball). Source frame 5 is left out: it has the same surprised face and stage as frame 6 with the spikes at other angles, so swapping 5 and 6 pops the spikes instead of growing them. Frame 6 is the one full drawing. The size drives the frame (no fps).
+- `swim` (`puff_swim.png`, 8 drawings of small Puff), a 12 fps loop. All 8 are kept: no two neighbours are near copies (see `consistency.txt`).
+
+## How a frame is cut
+
+1. **Frames.** The sheet's white is estimated at every pixel (`art/tools/matting.py`). The `count` largest pieces of strong paint, left to right, are the frames. Each keeps only its body's connected paint, so detached marks (dashes, specks) are dropped, and only the solid paint and ink with everything inside it, plus a 2 px soft rim. Without that, pale specks the render's sharpening left near the outline would be filled in as opaque white.
+2. **Alpha.** `matting.matte`: everything inside the outlines is opaque and keeps its exact source pixels (eye whites and teeth are paper white); the edge is unmixed from the white.
+3. **Ball.** The largest circle inside the body (`ball` from `art/cast_raster/cut_poses.py`, as for the cast poses).
+4. **Alignment.** `puffup`: the pivot is the ball centre. `swim`: every frame is registered to frame 1 by phase correlation on the face (eyes, brow, mouth, with the tail and back fin left out), so the face holds still while the fins, tail and body move under it. The eye whites' centre is then measured on its own as a check, and its leftover offset against frame 1 is the frame's `offset`.
+
+## Manifest (`anims.json`)
+
+`{ "<anim>": { "frames": [ ... ], "fps", "loop", ... } }`. Pixel positions are in the frame's texture (origin top-left, y down).
+
+- Per frame: `texture`, `size`, `pivot` (draw the frame with this point on Puff's position), `radius` (the ball's, texture px), `offset` (the eye check's leftover misalignment against frame 1, px; 0 for `puffup`), `source_frame` (1-based in the sheet), `source_rect`.
+- `puffup` frames also have `size_range` (the model size a, 0..1, the frame is shown for) and `model_radius` (the radius it stands for). Each frame stands for the a its ball radius draws (first frame a = 0, last a = 1, linear in radius between) and covers a halfway to each neighbour. Scale a frame by the model's radius over its `radius`, so the ball matches the model whatever frame shows.
+- `swim` has `fps` 12, `loop` true and `radius`, the loop's median ball radius: scale every frame by the model radius over this one number, not per frame, or the drawings' own small size changes boil.
+- `dropped_frames`: source frames left out and why.

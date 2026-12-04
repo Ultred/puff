@@ -4,7 +4,6 @@ Usage: python art/cast_raster/cut_poses.py   (needs Pillow, numpy, scipy)
 
 Only cuts: the painted pixels are kept as they are, and each pose gets an alpha matte against the sheet's own cream.
 """
-import importlib.util
 import json
 import shutil
 import sys
@@ -13,6 +12,10 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+from godot_import import set_import  # noqa: E402
+from matting import groups  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 SRC = HERE / "approved"
@@ -28,6 +31,7 @@ RIM = 6  # px from the opaque core where alpha also follows the nearest solid pa
 MIN_ALPHA = 0.02
 MERGE = 160  # marks farther than this from every pose are stray specks and dropped
 PAD = 3
+MAIN_GAP = 0  # with main_only, marks within this many px of Puff's body stay with it (sharpening specks at the edge)
 MODEL_RADIUS = {"small": 17, "half": 33, "full": 58}
 # A squashed pose has no round ball to measure, so it is sized by its body's area at the half pose's area-to-ball ratio.
 AREA_TO_BALL: dict[str, float] = {}
@@ -35,13 +39,15 @@ AREA_TO_BALL: dict[str, float] = {}
 # Per sheet, the poses in grid order (rows top to bottom, left to right). Per pose: facing, with_prop, and for Puff
 # the stage, a point inside his ball (sheet px) where the ball is measured, and the angle: the body's heading in the
 # drawing, degrees clockwise (nose down) from level, measured by eye (the rig turns it back so a swap keeps the heading).
+# main_only: keep only the piece holding the ball, so detached marks (stars, sweat, dashes, speed lines, sparkles) are
+# dropped and the game draws its own effects; poses with a prop keep everything.
 SHEETS = {
-    "puff-base.png": {"char": "puff", "grid": (3, 1), "poses": [
+    "puff-base.png": {"char": "puff", "grid": (3, 1), "main_only": True, "poses": [
         ("small", {"stage": "small", "ball": (300, 515), "angle": -5}),
         ("half", {"stage": "half", "ball": (790, 500)}),
         ("full", {"stage": "full", "ball": (1340, 470)}),
     ]},
-    "puff-actions.png": {"char": "puff", "grid": (4, 2), "poses": [
+    "puff-actions.png": {"char": "puff", "grid": (4, 2), "main_only": True, "poses": [
         ("swim_up", {"stage": "half", "ball": (270, 230), "angle": -40}),
         ("drift", {"stage": "half", "ball": (615, 270), "angle": 30}),
         ("gulp", {"stage": "half", "ball": (1060, 270), "facing": "left"}),
@@ -52,7 +58,7 @@ SHEETS = {
         # Belly up with the face on the right: a left-facing body rolled over.
         ("faint", {"stage": "half", "ball": (1460, 740), "facing": "left", "angle": 180}),
     ]},
-    "puff-story.png": {"char": "puff", "grid": (4, 2), "assign": [((440, 700, 860, 880), "story_flight")],
+    "puff-story.png": {"char": "puff", "grid": (4, 2), "main_only": True, "assign": [((440, 700, 860, 880), "story_flight")],
                          "marks": [((1182, 482), "story_splash"), ((1137, 514), "story_splash"), ((1001, 521), "story_splash"),
                                    ((920, 547), "story_splash"), ((398, 745), "story_crack_puff")], "poses": [
         ("story_tank_bonk", {"stage": "small", "ball": (300, 290), "with_prop": "tank", "clip": 110}),
@@ -236,15 +242,17 @@ def ball(a: np.ndarray, rgba: np.ndarray, hint: tuple, clip: int = 400) -> tuple
     return (float(x), float(y)), float(edt[y, x]), float(np.sqrt(body.sum() / np.pi))
 
 
-def set_import(path: Path) -> None:
-    """The same lossless, mipmapped import as Puff's raster parts (cut_parts.set_import)."""
-    spec = importlib.util.spec_from_file_location("cut_parts", HERE.parent / "puff_raster" / "cut_parts.py")
-    mod = importlib.util.module_from_spec(spec)
-    sys.dont_write_bytecode = True
-    spec.loader.exec_module(mod)
-    mod.set_import(path)
-    text = path.read_text(encoding="utf-8")
-    assert "compress/mode=0" in text and "mipmaps/generate=true" in text, path
+def main_piece(mask: np.ndarray, hint: tuple, name: str) -> np.ndarray:
+    """The piece of the pose's marks that holds the ball at hint; every detached mark is dropped (and logged)."""
+    lab, _ = groups(mask, MAIN_GAP)
+    ys, xs = np.nonzero(mask)
+    k = lab[ys[np.argmin((ys - hint[1]) ** 2 + (xs - hint[0]) ** 2)], xs[np.argmin((ys - hint[1]) ** 2 + (xs - hint[0]) ** 2)]]
+    keep = lab == k
+    gone, n = nd.label(mask & ~keep)
+    big = [int(s) for s in nd.sum(np.ones_like(gone), gone, range(1, n + 1)) if s > 40]
+    if big:
+        print(f"  {name}: dropped {len(big)} detached marks ({', '.join(map(str, sorted(big, reverse=True)))} px)")
+    return keep
 
 
 def cut_sheet(sheet: str, spec: dict) -> list[dict]:
@@ -256,10 +264,12 @@ def cut_sheet(sheet: str, spec: dict) -> list[dict]:
     out = []
     for i, (name, opts) in enumerate(spec["poses"], 1):
         mask = labels == i
+        if spec.get("main_only") and not opts.get("with_prop"):
+            mask = main_piece(mask, opts["ball"], f"{spec['char']}/{name}")
         full = np.zeros(a.shape[:2] + (4,), np.uint8)
         ys, xs = np.nonzero(nd.binary_dilation(mask, iterations=PAD + 2))
         t, b, l, r = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
-        others = (labels[t:b, l:r] > 0) & (labels[t:b, l:r] != i)
+        others = (labels[t:b, l:r] > 0) & ~mask[t:b, l:r]
         sub = matte(a[t:b, l:r], bg[t:b, l:r], mask[t:b, l:r], opts.get("panel", False))
         sub[others] = 0
         full[t:b, l:r] = sub
@@ -292,7 +302,7 @@ def cut_sheet(sheet: str, spec: dict) -> list[dict]:
         # Reconstruction on the sheet's own cream must give back the sheet's pixels.
         al = full[t:b, l:r, 3:4] / 255.0
         back = full[t:b, l:r, :3] * al + bg[t:b, l:r] * (1 - al)
-        orig = np.where((labels[t:b, l:r] == i)[..., None] | (al > 0), a[t:b, l:r], bg[t:b, l:r])
+        orig = np.where(mask[t:b, l:r, None] | (al > 0), a[t:b, l:r], bg[t:b, l:r])
         err = np.abs(back - orig).max(axis=2)
         entry["_err"] = (float(np.percentile(err, 99.9)), float(err.max()))
         print(f"{rel}: {img.size} err99.9={entry['_err'][0]:.1f} max={entry['_err'][1]:.1f}" +
@@ -357,8 +367,9 @@ def main() -> None:
         manifest.setdefault(e.pop("char"), {})[e.pop("name")] = e
     (HERE / "poses.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     contact([{**v, "char": c, "name": n} for c, ps in manifest.items() for n, v in ps.items()])
-    if GAME.exists():
-        for old in GAME.rglob("*.png"):
+    # Only the characters cut here: game/assets/cast/ also holds other tools' folders (puff_anim, bend).
+    for char in manifest:
+        for old in (GAME / char).glob("*.png") if (GAME / char).exists() else []:
             if not (OUT / old.relative_to(GAME)).exists():
                 old.unlink()
                 Path(f"{old}.import").unlink(missing_ok=True)

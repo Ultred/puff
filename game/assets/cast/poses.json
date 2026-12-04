@@ -3,21 +3,21 @@
     "small": {
       "texture": "res://assets/cast/puff/small.png",
       "size": [
-        481,
-        387
+        421,
+        280
       ],
       "facing": "right",
       "with_prop": null,
       "source": "puff-base.png",
       "source_rect": [
-        17,
-        302,
-        498,
-        689
+        61,
+        384,
+        482,
+        664
       ],
       "pivot": [
-        290.0,
-        223.0
+        246.0,
+        141.0
       ],
       "radius": 112.2,
       "stage": "small",
@@ -54,20 +54,20 @@
       "texture": "res://assets/cast/puff/full.png",
       "size": [
         631,
-        680
+        674
       ],
       "facing": "right",
       "with_prop": null,
       "source": "puff-base.png",
       "source_rect": [
         1022,
-        121,
+        127,
         1653,
         801
       ],
       "pivot": [
         317.0,
-        354.0
+        348.0
       ],
       "radius": 259.1,
       "stage": "full",
@@ -78,20 +78,20 @@
     "swim_up": {
       "texture": "res://assets/cast/puff/swim_up.png",
       "size": [
-        382,
-        400
+        372,
+        296
       ],
       "facing": "right",
       "with_prop": null,
       "source": "puff-actions.png",
       "source_rect": [
-        34,
+        44,
         65,
         416,
-        465
+        361
       ],
       "pivot": [
-        239.0,
+        229.0,
         125.0
       ],
       "radius": 102.9,
@@ -103,21 +103,21 @@
     "drift": {
       "texture": "res://assets/cast/puff/drift.png",
       "size": [
-        297,
-        364
+        271,
+        327
       ],
       "facing": "right",
       "with_prop": null,
       "source": "puff-actions.png",
       "source_rect": [
-        456,
-        52,
+        482,
+        89,
         753,
         416
       ],
       "pivot": [
-        167.0,
-        220.0
+        141.0,
+        183.0
       ],
       "radius": 106.7,
       "stage": "half",
@@ -129,20 +129,20 @@
       "texture": "res://assets/cast/puff/gulp.png",
       "size": [
         420,
-        342
+        303
       ],
       "facing": "left",
       "with_prop": null,
       "source": "puff-actions.png",
       "source_rect": [
         794,
-        74,
+        113,
         1214,
         416
       ],
       "pivot": [
         212.0,
-        188.0
+        149.0
       ],
       "radius": 123.3,
       "stage": "half",
@@ -154,7 +154,7 @@
       "texture": "res://assets/cast/puff/boost.png",
       "size": [
         447,
-        337
+        308
       ],
       "facing": "right",
       "with_prop": null,
@@ -163,7 +163,7 @@
         1208,
         94,
         1655,
-        431
+        402
       ],
       "pivot": [
         306.0,
@@ -179,20 +179,20 @@
       "texture": "res://assets/cast/puff/bonk.png",
       "size": [
         387,
-        346
+        238
       ],
       "facing": "right",
       "with_prop": null,
       "source": "puff-actions.png",
       "source_rect": [
         7,
-        541,
+        649,
         394,
         887
       ],
       "pivot": [
         199.0,
-        251.0
+        143.0
       ],
       "radius": 111.1,
       "stage": "half",
@@ -228,20 +228,20 @@
     "fever": {
       "texture": "res://assets/cast/puff/fever.png",
       "size": [
-        461,
+        460,
         352
       ],
       "facing": "right",
       "with_prop": null,
       "source": "puff-actions.png",
       "source_rect": [
-        814,
+        815,
         521,
         1275,
         873
       ],
       "pivot": [
-        303.0,
+        302.0,
         184.0
       ],
       "radius": 127.1,
@@ -253,21 +253,21 @@
     "faint": {
       "texture": "res://assets/cast/puff/faint.png",
       "size": [
-        399,
-        433
+        384,
+        277
       ],
       "facing": "left",
       "with_prop": null,
       "source": "puff-actions.png",
       "source_rect": [
         1273,
-        508,
-        1672,
-        941
+        595,
+        1657,
+        872
       ],
       "pivot": [
         186.0,
-        232.0
+        145.0
       ],
       "radius": 120.7,
       "stage": "half",
@@ -303,21 +303,21 @@
     "story_star_eyes": {
       "texture": "res://assets/cast/puff/story_star_eyes.png",
       "size": [
-        395,
-        405
+        372,
+        371
       ],
       "facing": "right",
       "with_prop": null,
       "source": "puff-story.png",
       "source_rect": [
         483,
-        7,
-        878,
+        41,
+        855,
         412
       ],
       "pivot": [
         213.0,
-        247.0
+        213.0
       ],
       "radius": 130.4,
       "stage": "half",
@@ -328,21 +328,21 @@
     "story_cape_dream": {
       "texture": "res://assets/cast/puff/story_cape_dream.png",
       "size": [
-        493,
-        507
+        463,
+        352
       ],
       "facing": "right",
       "with_prop": null,
       "source": "puff-story.png",
       "source_rect": [
         860,
-        14,
-        1353,
-        521
+        61,
+        1323,
+        413
       ],
       "pivot": [
         260.0,
-        230.0
+        183.0
       ],
       "radius": 126.7,
       "stage": "half",
@@ -353,20 +353,20 @@
     "story_scream": {
       "texture": "res://assets/cast/puff/story_scream.png",
       "size": [
-        425,
-        479
+        372,
+        388
       ],
       "facing": "right",
       "with_prop": null,
       "source": "puff-story.png",
       "source_rect": [
-        1340,
+        1381,
         14,
-        1765,
-        493
+        1753,
+        402
       ],
       "pivot": [
-        229.0,
+        188.0,
         230.0
       ],
       "radius": 122.7,
@@ -453,21 +453,21 @@
     "story_rage": {
       "texture": "res://assets/cast/puff/story_rage.png",
       "size": [
-        440,
-        440
+        431,
+        344
       ],
       "facing": "right",
       "with_prop": null,
       "source": "puff-story.png",
       "source_rect": [
         1334,
-        447,
-        1774,
-        887
+        512,
+        1765,
+        856
       ],
       "pivot": [
         227.0,
-        240.0
+        175.0
       ],
       "radius": 135.6,
       "stage": "full",

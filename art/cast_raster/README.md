@@ -20,12 +20,13 @@ Lossless PNG originals on a cream background (see `docs/art/CHARACTERS.md` for t
 python art/cast_raster/cut_poses.py
 ```
 
-Needs Pillow, numpy and scipy (about 30 s). It writes `poses/<char>/<pose>.png`, `poses.json` and `poses_contact.png`, then copies the PNGs and `poses.json` into `game/assets/cast/` and sets each texture's import to lossless with mipmaps (`set_import` from `art/puff_raster/cut_parts.py`; the project's default filter is Linear Mipmap).
+Needs Pillow, numpy and scipy (about 30 s). It writes `poses/<char>/<pose>.png`, `poses.json` and `poses_contact.png`, then copies the PNGs and `poses.json` into `game/assets/cast/` and sets each texture's import to lossless with mipmaps (`art/tools/godot_import.py`; the project's default filter is Linear Mipmap). It only replaces the folders of the characters it cuts (`puff`, `crab`, `chef`, `blitz`), so other tools' folders in `game/assets/cast/` (`puff_anim`, `bend`) are left alone.
 
 How a pose is cut:
 
 1. **Paper.** The sheet's cream is estimated at every pixel from the bare paper (the sheets are a little uneven, blue channel 219–237).
 2. **Poses.** Strong paint is labelled; per grid cell the largest piece is that pose's seed. Every other painted piece (stars, sweat, "!" marks, sparkles, motion lines, flames, splashes, confetti) goes to the pose it touches through paint, else the nearest pose. Exceptions are listed per sheet in `SHEETS`: `assign` (a prop drawn apart from its pose, the sushi conveyor) and `marks` (a mark nearer a neighbour: the splash drops under the cape, a crack spark, the chef's net swoosh).
+   Puff's sheets are `main_only`: a Puff pose without a prop keeps only the piece of paint that holds his ball, so detached marks (shock dashes over his head, speed lines, sparkles, stars, sweat) are dropped and the game draws its own effects; the dropped marks are logged. Poses with a prop keep everything.
 3. **Alpha.** Everything enclosed by the ink outlines is opaque and keeps its exact source pixels, except gaps of plain paper ringed by ink (the tail curl, between legs). Outside it, alpha is unmixed from the local cream: edge pixels next to paint take that paint's colour (no cream halo), soft glows (Mega, Crab's "oh no") stay translucent in their own colour. Only paint darker than the paper counts, so the light ring the renders' sharpening left around the ink is dropped (it showed as a white fringe on dark). On the cream the cut reproduces the sheet within a few levels except that ring.
 4. Full source resolution, trimmed with 3 px of clear border.
 

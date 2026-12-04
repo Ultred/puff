@@ -1,0 +1,232 @@
+"""Cuts Puff's animation frames out of the approved ChatGPT sprite sheets, aligns them and writes frames/, the game copies,
+game/assets/cast/puff_anim/anims.json, the consistency report and the previews.
+
+Usage: python art/sprites/cut_sprites.py   (needs Pillow, numpy, scipy, scikit-image)
+
+Only cuts: the painted pixels are kept as they are, and each frame gets an alpha matte against the sheet's own white.
+"""
+import json
+import shutil
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+from scipy import ndimage as nd
+from skimage.registration import phase_cross_correlation
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT / "art" / "tools"))
+sys.path.insert(0, str(ROOT / "art" / "cast_raster"))
+import matting  # noqa: E402
+from cut_poses import ball  # noqa: E402
+from godot_import import set_import  # noqa: E402
+
+SRC = ROOT / "art" / "approved" / "sprites"
+OUT = HERE / "frames"
+GAME = ROOT / "game" / "assets" / "cast" / "puff_anim"
+PUFF = json.loads((ROOT / "game" / "data" / "puff.json").read_text(encoding="utf-8"))["size"]
+
+WEAK = 6.0  # a pixel this far from the local white (max channel) is painted
+SEED = 40.0  # each frame's body is found at this strength
+SOLID = 70.0  # paint this strong (or dark ink) is opaque, as is everything inside the outlines
+GAP = 3  # marks within this many px of each other are one piece when finding which piece is the body
+PAD = 3
+RIM = 2  # px of soft edge kept outside the solid body
+
+# Per animation: the sheet, its frame count (one row), playback, how frames are aligned, and the source frames left
+# out (1-based) with the measured reason. Frames are written 0.. in the order kept.
+ANIMS = {
+    "puffup": {"sheet": "puff_puffup.png", "count": 6, "fps": None, "loop": False, "align": "ball",
+               "drop": {5: "the same surprised face and stage as frame 6 with its spikes at other angles, so the swap "
+                           "pops the spikes instead of growing them; frame 6 is the one full drawing"}},
+    "swim": {"sheet": "puff_swim.png", "count": 8, "fps": 12, "loop": True, "align": "face", "drop": {}},
+}
+
+
+def find_frames(a: np.ndarray, bg: np.ndarray, count: int) -> tuple[list[np.ndarray], list[str]]:
+    """Each frame's mask, left to right: the body's piece only, so detached marks (dashes, specks) are dropped."""
+    d = np.abs(a - bg).max(axis=2)
+    strong, n = nd.label(d > SEED)
+    sizes = nd.sum(np.ones_like(d), strong, range(1, n + 1))
+    top = list(np.argsort(sizes)[::-1][:count] + 1)
+    top.sort(key=lambda k: nd.center_of_mass(strong == k)[1])
+    pieces, _ = matting.groups(d > WEAK, GAP)
+    masks, dropped = [], []
+    for k in top:
+        piece = np.bincount(pieces[strong == k]).argmax()
+        # Only the body's own connected paint: the pale specks the render's sharpening left near the outline are
+        # separate pieces, and as pieces of their own they would turn opaque.
+        lab, _ = nd.label(pieces == piece)
+        masks.append(lab == np.bincount(lab[strong == k]).argmax())
+    kept = np.any(masks, axis=0)
+    gone, gn = nd.label((pieces > 0) & ~kept)
+    for j, sl in enumerate(nd.find_objects(gone), 1):
+        px = int((gone[sl] == j).sum())
+        if px > 40:
+            dropped.append(f"{px} px at {(sl[1].start, sl[0].start)}")
+    return masks, dropped
+
+
+def cut(a: np.ndarray, bg: np.ndarray, mask: np.ndarray) -> tuple[np.ndarray, tuple[int, int]]:
+    """The frame's RGBA trimmed with PAD px of clear border, and its top-left in the sheet."""
+    ys, xs = np.nonzero(nd.binary_dilation(mask, iterations=PAD + 2))
+    t, b, l, r = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    aa, bb, mm = a[t:b, l:r], bg[t:b, l:r], mask[t:b, l:r]
+    # The body is its solid paint and ink with everything inside filled, plus a thin rim for the soft edge; pale
+    # sharpening specks that touch the outline through faint haze would otherwise be filled in as opaque white.
+    solid = mm & (matting.ink(aa, bb) | (np.abs(aa - bb).max(axis=2) > SOLID))
+    body = nd.binary_fill_holes(nd.binary_closing(solid, iterations=2))
+    sub = matting.matte(aa, bb, mm & nd.binary_dilation(body, iterations=RIM), SOLID, 0.0, 0.0)
+    ys, xs = np.nonzero(sub[..., 3])
+    t2, l2 = max(ys.min() - PAD, 0), max(xs.min() - PAD, 0)
+    return sub[t2:ys.max() + PAD + 1, l2:xs.max() + PAD + 1], (int(l + l2), int(t + t2))
+
+
+def grey(rgba: np.ndarray) -> np.ndarray:
+    """Luma over mid-grey, so the registration sees the drawing, not the cut edge."""
+    al = rgba[..., 3:4] / 255.0
+    return ((rgba[..., :3] * al + 128.0 * (1 - al)) @ matting.LUMA).astype(np.float32)
+
+
+def window(img: np.ndarray, centre: tuple[float, float], box: tuple[int, int, int, int]) -> np.ndarray:
+    """img[centre + box] (x0, y0, x1, y1 relative to the centre), mid-grey where it runs off the texture."""
+    cx, cy = int(round(centre[0])), int(round(centre[1]))
+    x0, y0, x1, y1 = box
+    out = np.full((y1 - y0, x1 - x0), 128.0, np.float32)
+    sy, sx = slice(max(cy + y0, 0), min(cy + y1, img.shape[0])), slice(max(cx + x0, 0), min(cx + x1, img.shape[1]))
+    out[sy.start - (cy + y0):sy.stop - (cy + y0), sx.start - (cx + x0):sx.stop - (cx + x0)] = img[sy, sx]
+    return out
+
+
+def face_box(r: float) -> tuple[int, int, int, int]:
+    """The face and front of the body around the ball centre (eyes, brow, mouth); leaves out the tail and back fin."""
+    return int(-0.2 * r), int(-1.05 * r), int(1.35 * r), int(0.75 * r)
+
+
+def eyes(rgba: np.ndarray) -> tuple[float, float] | None:
+    """The centre of the two eye whites (an independent landmark to check the registration by)."""
+    c = rgba[..., :3].astype(np.float32)
+    white = (rgba[..., 3] == 255) & (c @ matting.LUMA > 215) & (c.max(axis=2) - c.min(axis=2) < 45)
+    lab, n = nd.label(white)
+    if n < 2:
+        return None
+    sizes = nd.sum(white, lab, range(1, n + 1))
+    two = np.argsort(sizes)[::-1][:2] + 1
+    cy, cx = nd.center_of_mass(np.isin(lab, two))
+    return float(cx), float(cy)
+
+
+def register(frames: list[dict]) -> None:
+    """Moves every frame's pivot onto the point that matches frame 1's ball centre, by phase correlation on the face,
+    then measures the eye whites' residual offset against frame 1 after that alignment."""
+    ref = frames[0]
+    box = face_box(ref["radius"])
+    hann = np.outer(np.hanning(box[3] - box[1]), np.hanning(box[2] - box[0]))
+    ref_win = window(grey(ref["rgba"]), ref["pivot"], box) * hann
+    ref_eye = eyes(ref["rgba"])
+    for f in frames:
+        start = (round(f["pivot"][0]), round(f["pivot"][1]))
+        shift, _, _ = phase_cross_correlation(ref_win, window(grey(f["rgba"]), start, box) * hann, upsample_factor=20)
+        f["ball_centre"] = f["pivot"]
+        f["pivot"] = (start[0] - float(shift[1]), start[1] - float(shift[0]))
+        e = eyes(f["rgba"])
+        f["offset"] = [0.0, 0.0] if e is None or ref_eye is None else [
+            round((e[0] - f["pivot"][0]) - (ref_eye[0] - ref["pivot"][0]), 1),
+            round((e[1] - f["pivot"][1]) - (ref_eye[1] - ref["pivot"][1]), 1)]
+
+
+def size_ranges(frames: list[dict]) -> None:
+    """Puff-up: each frame stands for the model size a its ball radius draws (first frame a=0, last a=1, linear in
+    radius between), and covers a up to halfway to each neighbour."""
+    r0, r1 = frames[0]["radius"], frames[-1]["radius"]
+    for f in frames:
+        f["a"] = (f["radius"] - r0) / (r1 - r0)
+    for i, f in enumerate(frames):
+        lo = 0.0 if i == 0 else (frames[i - 1]["a"] + f["a"]) / 2
+        hi = 1.0 if i == len(frames) - 1 else (f["a"] + frames[i + 1]["a"]) / 2
+        f["size_range"] = [round(lo, 3), round(hi, 3)]
+        f["model_radius"] = round(PUFF["radius_min"] + (PUFF["radius_max"] - PUFF["radius_min"]) * f["a"], 1)
+
+
+def cut_anim(name: str, spec: dict) -> list[dict]:
+    a = np.asarray(Image.open(SRC / spec["sheet"]).convert("RGB")).astype(np.float32)
+    bg = matting.background(a)
+    masks, dropped = find_frames(a, bg, spec["count"])
+    for msg in dropped:
+        print(f"  {name}: dropped a loose mark of {msg}")
+    frames = []
+    for n, mask in enumerate(masks, 1):
+        rgba, (l, t) = cut(a, bg, mask)
+        cy, cx = nd.center_of_mass(mask)
+        full = np.zeros(a.shape[:2] + (4,), np.uint8)
+        full[t:t + rgba.shape[0], l:l + rgba.shape[1]] = rgba
+        (bx, by), rad, _ = ball(a, full, (int(cx), int(cy)), 300)
+        frames.append({"source_frame": n, "rgba": rgba, "pivot": (bx - l, by - t), "radius": rad,
+                       "source_rect": [l, t, l + rgba.shape[1], t + rgba.shape[0]], "sheet_ball": (bx, by)})
+    if spec["align"] == "face":
+        register(frames)
+    else:
+        for f in frames:
+            f["offset"] = [0.0, 0.0]
+    return frames
+
+
+def write(name: str, spec: dict, frames: list[dict]) -> dict:
+    """Saves the kept frames as frames/<anim>/<n>.png and returns the anim's manifest entry."""
+    (OUT / name).mkdir(parents=True, exist_ok=True)
+    entry = {"frames": [], "fps": spec["fps"], "loop": spec["loop"]}
+    for n, f in enumerate(frames):
+        Image.fromarray(f["rgba"], "RGBA").save(OUT / name / f"{n}.png", optimize=True)
+        item = {"texture": f"res://assets/cast/puff_anim/{name}/{n}.png", "size": [f["rgba"].shape[1], f["rgba"].shape[0]],
+                "pivot": [round(f["pivot"][0], 1), round(f["pivot"][1], 1)], "radius": round(f["radius"], 1),
+                "offset": f["offset"], "source_frame": f["source_frame"], "source_rect": f["source_rect"]}
+        if "size_range" in f:
+            item.update({"size_range": f["size_range"], "model_radius": f["model_radius"]})
+        entry["frames"].append(item)
+    if spec["loop"]:
+        # One scale for the whole loop, so the drawings' own small size changes don't boil on screen.
+        entry["radius"] = round(float(np.median([f["radius"] for f in frames])), 1)
+    entry["source"] = f"art/approved/sprites/{spec['sheet']}"
+    entry["dropped_frames"] = {str(k): v for k, v in spec["drop"].items()}
+    return entry
+
+
+def copy_to_game(manifest: dict) -> None:
+    for name in manifest:
+        dest = GAME / name
+        dest.mkdir(parents=True, exist_ok=True)
+        for old in dest.glob("*.png"):
+            if not (OUT / name / old.name).exists():
+                old.unlink()
+                Path(f"{old}.import").unlink(missing_ok=True)
+        for f in sorted((OUT / name).glob("*.png")):
+            shutil.copy2(f, dest / f.name)
+            set_import(dest / f"{f.name}.import")
+    (GAME / "anims.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+
+
+def main() -> None:
+    import sprite_previews
+    import sprite_report
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    manifest, every, kept = {}, {}, {}
+    for name, spec in ANIMS.items():
+        frames = cut_anim(name, spec)
+        every[name] = frames
+        kept[name] = [f for f in frames if f["source_frame"] not in spec["drop"]]
+        if name == "puffup":
+            size_ranges(kept[name])
+        manifest[name] = write(name, spec, kept[name])
+    copy_to_game(manifest)
+    report = sprite_report.report(every, kept, ANIMS)
+    (HERE / "consistency.txt").write_text(report, encoding="utf-8")
+    print(report)
+    sprite_previews.previews(every, kept, manifest, PUFF)
+
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(HERE))
+    main()
