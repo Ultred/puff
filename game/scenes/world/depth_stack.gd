@@ -1,0 +1,47 @@
+class_name DepthStack
+extends Node2D
+## A run of depth layers (data/depth.json "layers" behind the play layer, "front" in front of it), each wrapped in
+## a Node2D so the back layers can zoom 1-3% around Puff's point as speed rises while their Parallax2D scrolls.
+## Toggles are by effect id: a layer whose "effect" is off hides; "speeds", "haze" and "drift" change every layer.
+
+var layers: Array[DepthLayer] = []
+
+var _wraps: Array[Node2D] = []
+var _camera: Dictionary
+
+
+func build(specs: Array, art: DepthArt, depth: Dictionary) -> void:
+	_camera = depth["camera"]
+	for layer_spec: Dictionary in specs:
+		var wrap := Node2D.new()
+		var layer := DepthLayer.new()
+		wrap.add_child(layer)
+		add_child(wrap)
+		layer.setup(layer_spec, art, depth["haze"])
+		layers.append(layer)
+		_wraps.append(wrap)
+
+
+## speed_share: 0 at run speed, 1 at full boost. puff_y is the centre of Puff on the field.
+func show_at(distance: float, speed_share: float, puff_y: float, t: float, on: Dictionary) -> void:
+	var rise: float = puff_y - float(_camera["drift_ref_y"]) if on["drift"] else 0.0
+	var zoom: float = 1.0 + float(_camera["zoom_max"]) * clampf(speed_share, 0.0, 1.0) if on["drift"] else 1.0
+	var pivot := Vector2(float(_camera["pivot"][0]), float(_camera["pivot"][1]))
+	for i: int in layers.size():
+		var layer: DepthLayer = layers[i]
+		var shown: bool = layer.effect == "" or bool(on[layer.effect])
+		layer.visible = shown
+		if not shown:
+			continue
+		var z: float = zoom if layer.spec["zoom"] else 1.0
+		_wraps[i].scale = Vector2.ONE * z
+		_wraps[i].position = pivot * (1.0 - z)
+		layer.set_haze(on["haze"])
+		layer.show_at(distance, not on["speeds"], rise, t)
+
+
+## Fades the pieces of every layer marked "fade_over_play" that overlap target (Puff's box).
+func fade_over(target: Rect2, fade: Dictionary, dt: float) -> void:
+	for layer: DepthLayer in layers:
+		if layer.spec.get("fade_over_play", false):
+			layer.fade_over(target, float(fade["alpha"]), float(fade["per_s"]) * dt)
