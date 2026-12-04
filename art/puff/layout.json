@@ -7,35 +7,414 @@
    "R": 18.0,
    "a": 22.68,
    "b": 14.4,
-   "roundness": 0.0
+   "roundness": 0.0,
+   "cheek": 0.0,
+   "anchors": {
+    "eye_near": [
+     0.3,
+     -0.72
+    ],
+    "eye_far": [
+     0.84,
+     -0.68
+    ],
+    "mouth": [
+     0.55,
+     0.16
+    ],
+    "blush_near": [
+     0.3,
+     -0.12
+    ],
+    "blush_far": [
+     0.92,
+     -0.16
+    ],
+    "fin_front": [
+     -0.08,
+     0.52
+    ],
+    "fin_back": [
+     0.3,
+     0.84
+    ],
+    "fin_dorsal": [
+     -0.22,
+     -0.84
+    ],
+    "tail": [
+     -0.9,
+     -0.02
+    ]
+   }
   },
   {
    "id": "body_k2",
-   "R": 25.0,
-   "a": 28.9,
-   "b": 22.0,
-   "roundness": 0.4
+   "R": 21.0,
+   "a": 25.37,
+   "b": 17.64,
+   "roundness": 0.2,
+   "cheek": 0.0,
+   "anchors": {
+    "eye_near": [
+     0.3,
+     -0.6257
+    ],
+    "eye_far": [
+     0.8143,
+     -0.5814
+    ],
+    "mouth": [
+     0.5714,
+     0.1643
+    ],
+    "blush_near": [
+     0.2829,
+     -0.0257
+    ],
+    "blush_far": [
+     0.9114,
+     -0.0743
+    ],
+    "fin_front": [
+     -0.1057,
+     0.49
+    ],
+    "fin_back": [
+     0.4543,
+     0.7629
+    ],
+    "fin_dorsal": [
+     -0.22,
+     -0.8571
+    ],
+    "tail": [
+     -0.9,
+     -0.02
+    ]
+   }
   },
   {
    "id": "body_k3",
-   "R": 33.0,
-   "a": 35.4,
-   "b": 31.15,
-   "roundness": 0.72
+   "R": 25.0,
+   "a": 28.9,
+   "b": 22.0,
+   "roundness": 0.4,
+   "cheek": 0.3,
+   "anchors": {
+    "eye_near": [
+     0.3,
+     -0.5
+    ],
+    "eye_far": [
+     0.78,
+     -0.45
+    ],
+    "mouth": [
+     0.6,
+     0.17
+    ],
+    "blush_near": [
+     0.26,
+     0.1
+    ],
+    "blush_far": [
+     0.9,
+     0.04
+    ],
+    "fin_front": [
+     -0.14,
+     0.45
+    ],
+    "fin_back": [
+     0.66,
+     0.66
+    ],
+    "fin_dorsal": [
+     -0.22,
+     -0.88
+    ],
+    "tail": [
+     -0.9,
+     -0.02
+    ]
+   }
   },
   {
    "id": "body_k4",
-   "R": 44.0,
-   "a": 45.14,
-   "b": 43.12,
-   "roundness": 0.9
+   "R": 29.0,
+   "a": 32.17,
+   "b": 26.56,
+   "roundness": 0.58,
+   "cheek": 0.7,
+   "anchors": {
+    "eye_near": [
+     0.27,
+     -0.435
+    ],
+    "eye_far": [
+     0.72,
+     -0.395
+    ],
+    "mouth": [
+     0.56,
+     0.19
+    ],
+    "blush_near": [
+     0.21,
+     0.11
+    ],
+    "blush_far": [
+     0.87,
+     0.055
+    ],
+    "fin_front": [
+     -0.19,
+     0.405
+    ],
+    "fin_back": [
+     0.78,
+     0.54
+    ],
+    "fin_dorsal": [
+     -0.24,
+     -0.89
+    ],
+    "tail": [
+     -0.905,
+     -0.01
+    ]
+   }
   },
   {
    "id": "body_k5",
+   "R": 33.0,
+   "a": 35.4,
+   "b": 31.15,
+   "roundness": 0.72,
+   "cheek": 1.0,
+   "anchors": {
+    "eye_near": [
+     0.24,
+     -0.37
+    ],
+    "eye_far": [
+     0.66,
+     -0.34
+    ],
+    "mouth": [
+     0.52,
+     0.21
+    ],
+    "blush_near": [
+     0.16,
+     0.12
+    ],
+    "blush_far": [
+     0.84,
+     0.07
+    ],
+    "fin_front": [
+     -0.24,
+     0.36
+    ],
+    "fin_back": [
+     0.9,
+     0.42
+    ],
+    "fin_dorsal": [
+     -0.26,
+     -0.9
+    ],
+    "tail": [
+     -0.91,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "body_k6",
+   "R": 38.0,
+   "a": 39.78,
+   "b": 36.63,
+   "roundness": 0.82,
+   "cheek": 0.7,
+   "anchors": {
+    "eye_near": [
+     0.2536,
+     -0.3473
+    ],
+    "eye_far": [
+     0.6645,
+     -0.3218
+    ],
+    "mouth": [
+     0.5155,
+     0.2236
+    ],
+    "blush_near": [
+     0.16,
+     0.12
+    ],
+    "blush_far": [
+     0.84,
+     0.07
+    ],
+    "fin_front": [
+     -0.2673,
+     0.3327
+    ],
+    "fin_back": [
+     0.9182,
+     0.3836
+    ],
+    "fin_dorsal": [
+     -0.2782,
+     -0.9091
+    ],
+    "tail": [
+     -0.9236,
+     0.0091
+    ]
+   }
+  },
+  {
+   "id": "body_k7",
+   "R": 44.0,
+   "a": 45.14,
+   "b": 43.12,
+   "roundness": 0.9,
+   "cheek": 0.35,
+   "anchors": {
+    "eye_near": [
+     0.27,
+     -0.32
+    ],
+    "eye_far": [
+     0.67,
+     -0.3
+    ],
+    "mouth": [
+     0.51,
+     0.24
+    ],
+    "blush_near": [
+     0.16,
+     0.12
+    ],
+    "blush_far": [
+     0.84,
+     0.07
+    ],
+    "fin_front": [
+     -0.3,
+     0.3
+    ],
+    "fin_back": [
+     0.94,
+     0.34
+    ],
+    "fin_dorsal": [
+     -0.3,
+     -0.92
+    ],
+    "tail": [
+     -0.94,
+     0.02
+    ]
+   }
+  },
+  {
+   "id": "body_k8",
+   "R": 51.0,
+   "a": 51.53,
+   "b": 50.59,
+   "roundness": 0.96,
+   "cheek": 0.1,
+   "anchors": {
+    "eye_near": [
+     0.27,
+     -0.305
+    ],
+    "eye_far": [
+     0.67,
+     -0.285
+    ],
+    "mouth": [
+     0.505,
+     0.25
+    ],
+    "blush_near": [
+     0.165,
+     0.12
+    ],
+    "blush_far": [
+     0.84,
+     0.07
+    ],
+    "fin_front": [
+     -0.325,
+     0.275
+    ],
+    "fin_back": [
+     0.95,
+     0.32
+    ],
+    "fin_dorsal": [
+     -0.3,
+     -0.92
+    ],
+    "tail": [
+     -0.955,
+     0.035
+    ]
+   }
+  },
+  {
+   "id": "body_k9",
    "R": 58.0,
    "a": 58.0,
    "b": 58.0,
-   "roundness": 1.0
+   "roundness": 1.0,
+   "cheek": 0.0,
+   "anchors": {
+    "eye_near": [
+     0.27,
+     -0.29
+    ],
+    "eye_far": [
+     0.67,
+     -0.27
+    ],
+    "mouth": [
+     0.5,
+     0.26
+    ],
+    "blush_near": [
+     0.17,
+     0.12
+    ],
+    "blush_far": [
+     0.84,
+     0.07
+    ],
+    "fin_front": [
+     -0.35,
+     0.25
+    ],
+    "fin_back": [
+     0.96,
+     0.3
+    ],
+    "fin_dorsal": [
+     -0.3,
+     -0.92
+    ],
+    "tail": [
+     -0.97,
+     0.05
+    ]
+   }
   }
  ],
  "size_keys": {
@@ -43,209 +422,9 @@
   "md": 0.75,
   "sm": 0.5625
  },
- "face_scale": "f = 0.3 + 0.7 * r / 58",
+ "face_scale": "f = 0.25 + 0.75 * r / 58",
  "attach_scale": "g = 0.5 + 0.5 * r / 58",
- "anchors_note": "each anchor is [u, v] per body key: position = (u * a, v * b) of that key scaled by r / R; lerp between keys by r",
- "anchors": {
-  "eye_near": [
-   [
-    0.3,
-    -0.7
-   ],
-   [
-    0.3,
-    -0.48
-   ],
-   [
-    0.25,
-    -0.36
-   ],
-   [
-    0.28,
-    -0.32
-   ],
-   [
-    0.3,
-    -0.3
-   ]
-  ],
-  "eye_far": [
-   [
-    0.84,
-    -0.62
-   ],
-   [
-    0.79,
-    -0.43
-   ],
-   [
-    0.68,
-    -0.33
-   ],
-   [
-    0.7,
-    -0.3
-   ],
-   [
-    0.72,
-    -0.28
-   ]
-  ],
-  "mouth": [
-   [
-    0.62,
-    0.02
-   ],
-   [
-    0.6,
-    0.17
-   ],
-   [
-    0.52,
-    0.2
-   ],
-   [
-    0.51,
-    0.24
-   ],
-   [
-    0.5,
-    0.26
-   ]
-  ],
-  "blush_near": [
-   [
-    0.3,
-    -0.12
-   ],
-   [
-    0.26,
-    0.1
-   ],
-   [
-    0.16,
-    0.12
-   ],
-   [
-    0.16,
-    0.12
-   ],
-   [
-    0.17,
-    0.12
-   ]
-  ],
-  "blush_far": [
-   [
-    0.95,
-    -0.14
-   ],
-   [
-    0.92,
-    0.04
-   ],
-   [
-    0.86,
-    0.07
-   ],
-   [
-    0.85,
-    0.07
-   ],
-   [
-    0.85,
-    0.07
-   ]
-  ],
-  "fin_front": [
-   [
-    -0.08,
-    0.52
-   ],
-   [
-    -0.14,
-    0.45
-   ],
-   [
-    -0.24,
-    0.36
-   ],
-   [
-    -0.3,
-    0.3
-   ],
-   [
-    -0.35,
-    0.25
-   ]
-  ],
-  "fin_back": [
-   [
-    0.3,
-    0.84
-   ],
-   [
-    0.66,
-    0.66
-   ],
-   [
-    0.88,
-    0.42
-   ],
-   [
-    0.94,
-    0.34
-   ],
-   [
-    0.96,
-    0.3
-   ]
-  ],
-  "fin_dorsal": [
-   [
-    -0.22,
-    -0.82
-   ],
-   [
-    -0.22,
-    -0.86
-   ],
-   [
-    -0.26,
-    -0.88
-   ],
-   [
-    -0.3,
-    -0.9
-   ],
-   [
-    -0.3,
-    -0.9
-   ]
-  ],
-  "tail": [
-   [
-    -0.92,
-    -0.04
-   ],
-   [
-    -0.92,
-    -0.03
-   ],
-   [
-    -0.93,
-    -0.02
-   ],
-   [
-    -0.94,
-    0.0
-   ],
-   [
-    -0.95,
-    0.02
-   ]
-  ]
- },
+ "anchors_note": "body_keys[i].anchors: [u, v] per part; position = (u * a, v * b) of that key scaled by r / R; lerp between keys by r",
  "spots": [
   [
    -0.42,
@@ -284,35 +463,105 @@
   ],
   "brow_raised": [
    1,
-   -24
+   -23
   ],
-  "cheek_near": [
-   -17,
-   7
-  ],
-  "cheek_far": [
-   19,
-   2
-  ]
+  "far_brow_inset": 3
  },
  "spikes": {
-  "angles_deg": [
-   -152,
-   -124,
-   -96,
-   -68,
-   -40,
-   -12,
-   40,
-   68,
-   96,
-   124,
-   152
+  "ring": [
+   [
+    -156.7,
+    "erect_b"
+   ],
+   [
+    -133.2,
+    "erect_a"
+   ],
+   [
+    -115.4,
+    "erect_a"
+   ],
+   [
+    -92.8,
+    "erect_c"
+   ],
+   [
+    -69.7,
+    "erect_a"
+   ],
+   [
+    -48.9,
+    "erect_c"
+   ],
+   [
+    -26.7,
+    "erect_a"
+   ],
+   [
+    -0.4,
+    "erect_a"
+   ],
+   [
+    19.4,
+    "erect_a"
+   ],
+   [
+    41.8,
+    "erect_b"
+   ],
+   [
+    71.8,
+    "erect_a"
+   ],
+   [
+    95.1,
+    "erect_b"
+   ],
+   [
+    113.2,
+    "erect_c"
+   ],
+   [
+    134.7,
+    "erect_b"
+   ],
+   [
+    156.1,
+    "erect_b"
+   ]
   ],
   "ring_folded": 0.8,
   "ring_erect": 0.93,
   "show_from_a": 0.45,
   "erect_at_a": 0.7
+ },
+ "skins": {
+  "mega": {
+   "#FCC220": "#FFCF2E",
+   "#EBA41D": "#F0A815",
+   "#D4861A": "#CF8410",
+   "#FFE9A6": "#FFF6C9",
+   "#FDDB7C": "#FFE99A",
+   "#E3911A": "#DE9A12",
+   "#F98A14": "#F7B21E",
+   "#DC690F": "#D58A12",
+   "#FCE08E": "#FFF1B5",
+   "#EFBC50": "#F5C844",
+   "#F2873A": "#F5A23A"
+  },
+  "rage": {
+   "#FCC220": "#EE6A48",
+   "#EBA41D": "#D85238",
+   "#D4861A": "#B63C2A",
+   "#FFE9A6": "#FFB59C",
+   "#FDDB7C": "#F6977A",
+   "#E3911A": "#BF4128",
+   "#F98A14": "#E1512E",
+   "#DC690F": "#B73B22",
+   "#FCE08E": "#F7B39A",
+   "#EFBC50": "#E08466",
+   "#F2873A": "#C8382A"
+  }
  },
  "z_order": [
   "tail",
@@ -323,10 +572,9 @@
   "spots",
   "blush_far",
   "fin_front",
-  "eye_far (white, pupil, lid, brow)",
-  "eye_near (white, pupil, lid, brow)",
+  "eye_far (white, pupil or special eye, lid, brow)",
+  "eye_near (same)",
   "blush_near",
-  "cheek_bulges",
   "mouth",
   "tooth"
  ],
@@ -350,6 +598,22 @@
   "body_k2": {
    "file": "parts/body_k2.svg",
    "size": [
+    58,
+    42
+   ],
+   "pivot_px": [
+    30,
+    21
+   ],
+   "offset": [
+    -30,
+    -21
+   ],
+   "note": "body key 2, drawn at radius 21; pivot = body centre"
+  },
+  "body_k3": {
+   "file": "parts/body_k3.svg",
+   "size": [
     65,
     50
    ],
@@ -361,12 +625,28 @@
     -33,
     -25
    ],
-   "note": "body key 2, drawn at radius 25; pivot = body centre"
+   "note": "body key 3, drawn at radius 25; pivot = body centre"
   },
-  "body_k3": {
-   "file": "parts/body_k3.svg",
+  "body_k4": {
+   "file": "parts/body_k4.svg",
    "size": [
-    77,
+    71,
+    60
+   ],
+   "pivot_px": [
+    35,
+    30
+   ],
+   "offset": [
+    -35,
+    -30
+   ],
+   "note": "body key 4, drawn at radius 29; pivot = body centre"
+  },
+  "body_k5": {
+   "file": "parts/body_k5.svg",
+   "size": [
+    80,
     68
    ],
    "pivot_px": [
@@ -377,12 +657,28 @@
     -39,
     -34
    ],
-   "note": "body key 3, drawn at radius 33; pivot = body centre"
+   "note": "body key 5, drawn at radius 33; pivot = body centre"
   },
-  "body_k4": {
-   "file": "parts/body_k4.svg",
+  "body_k6": {
+   "file": "parts/body_k6.svg",
    "size": [
-    96,
+    88,
+    80
+   ],
+   "pivot_px": [
+    43,
+    40
+   ],
+   "offset": [
+    -43,
+    -40
+   ],
+   "note": "body key 6, drawn at radius 38; pivot = body centre"
+  },
+  "body_k7": {
+   "file": "parts/body_k7.svg",
+   "size": [
+    97,
     92
    ],
    "pivot_px": [
@@ -393,10 +689,26 @@
     -48,
     -46
    ],
-   "note": "body key 4, drawn at radius 44; pivot = body centre"
+   "note": "body key 7, drawn at radius 44; pivot = body centre"
   },
-  "body_k5": {
-   "file": "parts/body_k5.svg",
+  "body_k8": {
+   "file": "parts/body_k8.svg",
+   "size": [
+    110,
+    107
+   ],
+   "pivot_px": [
+    55,
+    54
+   ],
+   "offset": [
+    -55,
+    -54
+   ],
+   "note": "body key 8, drawn at radius 51; pivot = body centre"
+  },
+  "body_k9": {
+   "file": "parts/body_k9.svg",
    "size": [
     122,
     122
@@ -409,29 +721,45 @@
     -61,
     -61
    ],
-   "note": "body key 5, drawn at radius 58; pivot = body centre"
+   "note": "body key 9, drawn at radius 58; pivot = body centre"
   },
   "eye_white_lg": {
    "file": "parts/eye_white_lg.svg",
    "size": [
-    36,
-    36
+    32,
+    38
    ],
    "pivot_px": [
-    18,
-    18
+    16,
+    19
    ],
    "offset": [
-    -18,
-    -18
+    -16,
+    -19
    ],
    "note": "eye white; pivot = eye centre"
   },
   "lid_25_lg": {
    "file": "parts/lid_25_lg.svg",
    "size": [
+    28,
+    17
+   ],
+   "pivot_px": [
+    14,
+    19
+   ],
+   "offset": [
+    -14,
+    -19
+   ],
+   "note": "upper lid 25% closed; pivot = eye centre"
+  },
+  "lid_50_lg": {
+   "file": "parts/lid_50_lg.svg",
+   "size": [
     32,
-    16
+    23
    ],
    "pivot_px": [
     16,
@@ -441,36 +769,20 @@
     -16,
     -18
    ],
-   "note": "upper lid 25% closed; pivot = eye centre"
-  },
-  "lid_50_lg": {
-   "file": "parts/lid_50_lg.svg",
-   "size": [
-    36,
-    23
-   ],
-   "pivot_px": [
-    18,
-    18
-   ],
-   "offset": [
-    -18,
-    -18
-   ],
    "note": "upper lid 50% closed; pivot = eye centre"
   },
   "lid_75_lg": {
    "file": "parts/lid_75_lg.svg",
    "size": [
-    36,
+    32,
     31
    ],
    "pivot_px": [
-    18,
+    16,
     18
    ],
    "offset": [
-    -18,
+    -16,
     -18
    ],
    "note": "upper lid 75% closed; pivot = eye centre"
@@ -478,23 +790,87 @@
   "lid_100_lg": {
    "file": "parts/lid_100_lg.svg",
    "size": [
-    36,
-    36
+    32,
+    38
    ],
    "pivot_px": [
-    18,
-    18
+    16,
+    19
    ],
    "offset": [
-    -18,
-    -18
+    -16,
+    -19
    ],
    "note": "upper lid 100% closed; pivot = eye centre"
+  },
+  "eye_star_lg": {
+   "file": "parts/eye_star_lg.svg",
+   "size": [
+    22,
+    21
+   ],
+   "pivot_px": [
+    11,
+    11
+   ],
+   "offset": [
+    -11,
+    -11
+   ],
+   "note": "special eye drawn over the eye white in place of the pupil; pivot = eye centre"
+  },
+  "eye_spiral_lg": {
+   "file": "parts/eye_spiral_lg.svg",
+   "size": [
+    19,
+    23
+   ],
+   "pivot_px": [
+    9,
+    11
+   ],
+   "offset": [
+    -9,
+    -11
+   ],
+   "note": "special eye drawn over the eye white in place of the pupil; pivot = eye centre"
+  },
+  "eye_x_lg": {
+   "file": "parts/eye_x_lg.svg",
+   "size": [
+    16,
+    16
+   ],
+   "pivot_px": [
+    8,
+    8
+   ],
+   "offset": [
+    -8,
+    -8
+   ],
+   "note": "special eye drawn over the eye white in place of the pupil; pivot = eye centre"
+  },
+  "eye_flame_lg": {
+   "file": "parts/eye_flame_lg.svg",
+   "size": [
+    19,
+    26
+   ],
+   "pivot_px": [
+    9,
+    15
+   ],
+   "offset": [
+    -9,
+    -15
+   ],
+   "note": "special eye drawn over the eye white in place of the pupil; pivot = eye centre"
   },
   "brow_arch_lg": {
    "file": "parts/brow_arch_lg.svg",
    "size": [
-    26,
+    27,
     12
    ],
    "pivot_px": [
@@ -526,16 +902,16 @@
   "brow_raised_lg": {
    "file": "parts/brow_raised_lg.svg",
    "size": [
-    25,
-    13
+    24,
+    12
    ],
    "pivot_px": [
     12,
-    10
+    9
    ],
    "offset": [
     -12,
-    -10
+    -9
    ],
    "note": "brow; pivot = brow centre; mirror x for the far eye"
   },
@@ -622,16 +998,16 @@
   "mouth_tongue_lg": {
    "file": "parts/mouth_tongue_lg.svg",
    "size": [
-    28,
-    23
+    27,
+    22
    ],
    "pivot_px": [
     14,
-    8
+    7
    ],
    "offset": [
     -14,
-    -8
+    -7
    ],
    "note": "mouth; pivot = top-lip centre (tooth anchor)"
   },
@@ -651,66 +1027,50 @@
    ],
    "note": "buck tooth; pivot = top centre, at the mouth pivot"
   },
-  "cheek_bulge_lg": {
-   "file": "parts/cheek_bulge_lg.svg",
-   "size": [
-    29,
-    27
-   ],
-   "pivot_px": [
-    15,
-    13
-   ],
-   "offset": [
-    -15,
-    -13
-   ],
-   "note": "cheek bulge, ink on the lower outer side; pivot = centre; mirror x for the far cheek"
-  },
   "fin_front_lg": {
    "file": "parts/fin_front_lg.svg",
    "size": [
-    28,
-    27
+    29,
+    24
    ],
    "pivot_px": [
-    25,
-    11
+    26,
+    9
    ],
    "offset": [
-    -25,
-    -11
+    -26,
+    -9
    ],
    "note": "fin; pivot = root where it joins the body"
   },
   "fin_back_lg": {
    "file": "parts/fin_back_lg.svg",
    "size": [
-    24,
-    22
+    23,
+    18
    ],
    "pivot_px": [
     3,
-    11
+    9
    ],
    "offset": [
     -3,
-    -11
+    -9
    ],
    "note": "fin; pivot = root where it joins the body"
   },
   "fin_dorsal_lg": {
    "file": "parts/fin_dorsal_lg.svg",
    "size": [
-    25,
-    22
+    19,
+    20
    ],
    "pivot_px": [
-    16,
+    14,
     17
    ],
    "offset": [
-    -16,
+    -14,
     -17
    ],
    "note": "fin; pivot = root where it joins the body"
@@ -718,98 +1078,162 @@
   "tail_lg": {
    "file": "parts/tail_lg.svg",
    "size": [
-    33,
-    28
+    27,
+    32
    ],
    "pivot_px": [
-    29,
-    15
+    24,
+    24
    ],
    "offset": [
-    -29,
-    -15
+    -24,
+    -24
    ],
    "note": "curled tail; pivot = root where it joins the body"
   },
   "eye_white_md": {
    "file": "parts/eye_white_md.svg",
    "size": [
-    28,
-    28
+    26,
+    30
    ],
    "pivot_px": [
-    14,
-    14
+    13,
+    15
    ],
    "offset": [
-    -14,
-    -14
+    -13,
+    -15
    ],
    "note": "eye white; pivot = eye centre"
   },
   "lid_25_md": {
    "file": "parts/lid_25_md.svg",
    "size": [
-    25,
-    13
-   ],
-   "pivot_px": [
-    13,
+    22,
     14
    ],
+   "pivot_px": [
+    11,
+    15
+   ],
    "offset": [
-    -13,
-    -14
+    -11,
+    -15
    ],
    "note": "upper lid 25% closed; pivot = eye centre"
   },
   "lid_50_md": {
    "file": "parts/lid_50_md.svg",
    "size": [
-    28,
-    19
+    26,
+    20
    ],
    "pivot_px": [
-    14,
-    14
+    13,
+    15
    ],
    "offset": [
-    -14,
-    -14
+    -13,
+    -15
    ],
    "note": "upper lid 50% closed; pivot = eye centre"
   },
   "lid_75_md": {
    "file": "parts/lid_75_md.svg",
    "size": [
-    28,
-    24
+    26,
+    26
    ],
    "pivot_px": [
-    14,
-    14
+    13,
+    15
    ],
    "offset": [
-    -14,
-    -14
+    -13,
+    -15
    ],
    "note": "upper lid 75% closed; pivot = eye centre"
   },
   "lid_100_md": {
    "file": "parts/lid_100_md.svg",
    "size": [
-    28,
-    28
+    26,
+    30
    ],
    "pivot_px": [
-    14,
-    14
+    13,
+    15
    ],
    "offset": [
-    -14,
-    -14
+    -13,
+    -15
    ],
    "note": "upper lid 100% closed; pivot = eye centre"
+  },
+  "eye_star_md": {
+   "file": "parts/eye_star_md.svg",
+   "size": [
+    18,
+    17
+   ],
+   "pivot_px": [
+    9,
+    9
+   ],
+   "offset": [
+    -9,
+    -9
+   ],
+   "note": "special eye drawn over the eye white in place of the pupil; pivot = eye centre"
+  },
+  "eye_spiral_md": {
+   "file": "parts/eye_spiral_md.svg",
+   "size": [
+    15,
+    19
+   ],
+   "pivot_px": [
+    7,
+    9
+   ],
+   "offset": [
+    -7,
+    -9
+   ],
+   "note": "special eye drawn over the eye white in place of the pupil; pivot = eye centre"
+  },
+  "eye_x_md": {
+   "file": "parts/eye_x_md.svg",
+   "size": [
+    12,
+    12
+   ],
+   "pivot_px": [
+    6,
+    6
+   ],
+   "offset": [
+    -6,
+    -6
+   ],
+   "note": "special eye drawn over the eye white in place of the pupil; pivot = eye centre"
+  },
+  "eye_flame_md": {
+   "file": "parts/eye_flame_md.svg",
+   "size": [
+    16,
+    21
+   ],
+   "pivot_px": [
+    8,
+    12
+   ],
+   "offset": [
+    -8,
+    -12
+   ],
+   "note": "special eye drawn over the eye white in place of the pupil; pivot = eye centre"
   },
   "brow_arch_md": {
    "file": "parts/brow_arch_md.svg",
@@ -971,66 +1395,50 @@
    ],
    "note": "buck tooth; pivot = top centre, at the mouth pivot"
   },
-  "cheek_bulge_md": {
-   "file": "parts/cheek_bulge_md.svg",
-   "size": [
-    22,
-    21
-   ],
-   "pivot_px": [
-    12,
-    10
-   ],
-   "offset": [
-    -12,
-    -10
-   ],
-   "note": "cheek bulge, ink on the lower outer side; pivot = centre; mirror x for the far cheek"
-  },
   "fin_front_md": {
    "file": "parts/fin_front_md.svg",
    "size": [
-    23,
-    22
+    24,
+    20
    ],
    "pivot_px": [
-    20,
-    9
+    21,
+    8
    ],
    "offset": [
-    -20,
-    -9
+    -21,
+    -8
    ],
    "note": "fin; pivot = root where it joins the body"
   },
   "fin_back_md": {
    "file": "parts/fin_back_md.svg",
    "size": [
-    20,
-    18
+    19,
+    16
    ],
    "pivot_px": [
     3,
-    9
+    8
    ],
    "offset": [
     -3,
-    -9
+    -8
    ],
    "note": "fin; pivot = root where it joins the body"
   },
   "fin_dorsal_md": {
    "file": "parts/fin_dorsal_md.svg",
    "size": [
-    21,
-    17
+    15,
+    16
    ],
    "pivot_px": [
-    13,
+    11,
     13
    ],
    "offset": [
-    -13,
+    -11,
     -13
    ],
    "note": "fin; pivot = root where it joins the body"
@@ -1038,98 +1446,162 @@
   "tail_md": {
    "file": "parts/tail_md.svg",
    "size": [
-    27,
-    22
+    22,
+    26
    ],
    "pivot_px": [
-    23,
-    12
+    19,
+    19
    ],
    "offset": [
-    -23,
-    -12
+    -19,
+    -19
    ],
    "note": "curled tail; pivot = root where it joins the body"
   },
   "eye_white_sm": {
    "file": "parts/eye_white_sm.svg",
    "size": [
-    22,
-    23
+    20,
+    24
    ],
    "pivot_px": [
-    11,
-    11
+    10,
+    12
    ],
    "offset": [
-    -11,
-    -11
+    -10,
+    -12
    ],
    "note": "eye white; pivot = eye centre"
   },
   "lid_25_sm": {
    "file": "parts/lid_25_sm.svg",
    "size": [
-    20,
-    11
+    18,
+    12
    ],
    "pivot_px": [
-    10,
-    11
+    9,
+    12
    ],
    "offset": [
-    -10,
-    -11
+    -9,
+    -12
    ],
    "note": "upper lid 25% closed; pivot = eye centre"
   },
   "lid_50_sm": {
    "file": "parts/lid_50_sm.svg",
    "size": [
-    22,
-    15
+    20,
+    16
    ],
    "pivot_px": [
-    11,
-    11
+    10,
+    12
    ],
    "offset": [
-    -11,
-    -11
+    -10,
+    -12
    ],
    "note": "upper lid 50% closed; pivot = eye centre"
   },
   "lid_75_sm": {
    "file": "parts/lid_75_sm.svg",
    "size": [
-    22,
-    19
+    20,
+    21
    ],
    "pivot_px": [
-    11,
-    11
+    10,
+    12
    ],
    "offset": [
-    -11,
-    -11
+    -10,
+    -12
    ],
    "note": "upper lid 75% closed; pivot = eye centre"
   },
   "lid_100_sm": {
    "file": "parts/lid_100_sm.svg",
    "size": [
-    22,
-    23
+    20,
+    24
    ],
    "pivot_px": [
-    11,
-    11
+    10,
+    12
    ],
    "offset": [
-    -11,
-    -11
+    -10,
+    -12
    ],
    "note": "upper lid 100% closed; pivot = eye centre"
+  },
+  "eye_star_sm": {
+   "file": "parts/eye_star_sm.svg",
+   "size": [
+    15,
+    14
+   ],
+   "pivot_px": [
+    7,
+    7
+   ],
+   "offset": [
+    -7,
+    -7
+   ],
+   "note": "special eye drawn over the eye white in place of the pupil; pivot = eye centre"
+  },
+  "eye_spiral_sm": {
+   "file": "parts/eye_spiral_sm.svg",
+   "size": [
+    13,
+    15
+   ],
+   "pivot_px": [
+    6,
+    7
+   ],
+   "offset": [
+    -6,
+    -7
+   ],
+   "note": "special eye drawn over the eye white in place of the pupil; pivot = eye centre"
+  },
+  "eye_x_sm": {
+   "file": "parts/eye_x_sm.svg",
+   "size": [
+    10,
+    10
+   ],
+   "pivot_px": [
+    5,
+    5
+   ],
+   "offset": [
+    -5,
+    -5
+   ],
+   "note": "special eye drawn over the eye white in place of the pupil; pivot = eye centre"
+  },
+  "eye_flame_sm": {
+   "file": "parts/eye_flame_sm.svg",
+   "size": [
+    14,
+    17
+   ],
+   "pivot_px": [
+    7,
+    9
+   ],
+   "offset": [
+    -7,
+    -9
+   ],
+   "note": "special eye drawn over the eye white in place of the pupil; pivot = eye centre"
   },
   "brow_arch_sm": {
    "file": "parts/brow_arch_sm.svg",
@@ -1151,15 +1623,15 @@
    "file": "parts/brow_determined_sm.svg",
    "size": [
     18,
-    11
+    12
    ],
    "pivot_px": [
     9,
-    6
+    7
    ],
    "offset": [
     -9,
-    -6
+    -7
    ],
    "note": "brow; pivot = brow centre; mirror x for the far eye"
   },
@@ -1262,15 +1734,15 @@
   "mouth_tongue_sm": {
    "file": "parts/mouth_tongue_sm.svg",
    "size": [
-    17,
+    16,
     14
    ],
    "pivot_px": [
-    9,
+    8,
     5
    ],
    "offset": [
-    -9,
+    -8,
     -5
    ],
    "note": "mouth; pivot = top-lip centre (tooth anchor)"
@@ -1291,35 +1763,19 @@
    ],
    "note": "buck tooth; pivot = top centre, at the mouth pivot"
   },
-  "cheek_bulge_sm": {
-   "file": "parts/cheek_bulge_sm.svg",
-   "size": [
-    18,
-    17
-   ],
-   "pivot_px": [
-    10,
-    8
-   ],
-   "offset": [
-    -10,
-    -8
-   ],
-   "note": "cheek bulge, ink on the lower outer side; pivot = centre; mirror x for the far cheek"
-  },
   "fin_front_sm": {
    "file": "parts/fin_front_sm.svg",
    "size": [
-    18,
-    18
+    19,
+    17
    ],
    "pivot_px": [
-    15,
-    8
+    16,
+    7
    ],
    "offset": [
-    -15,
-    -8
+    -16,
+    -7
    ],
    "note": "fin; pivot = root where it joins the body"
   },
@@ -1327,30 +1783,30 @@
    "file": "parts/fin_back_sm.svg",
    "size": [
     16,
-    16
+    13
    ],
    "pivot_px": [
     3,
-    8
+    6
    ],
    "offset": [
     -3,
-    -8
+    -6
    ],
    "note": "fin; pivot = root where it joins the body"
   },
   "fin_dorsal_sm": {
    "file": "parts/fin_dorsal_sm.svg",
    "size": [
-    16,
-    15
+    13,
+    14
    ],
    "pivot_px": [
-    10,
+    9,
     11
    ],
    "offset": [
-    -10,
+    -9,
     -11
    ],
    "note": "fin; pivot = root where it joins the body"
@@ -1358,50 +1814,82 @@
   "tail_sm": {
    "file": "parts/tail_sm.svg",
    "size": [
-    22,
-    19
+    18,
+    21
    ],
    "pivot_px": [
-    18,
-    10
+    15,
+    15
    ],
    "offset": [
-    -18,
-    -10
+    -15,
+    -15
    ],
    "note": "curled tail; pivot = root where it joins the body"
   },
-  "spike_erect": {
-   "file": "parts/spike_erect.svg",
+  "spike_erect_a": {
+   "file": "parts/spike_erect_a.svg",
    "size": [
-    28,
-    37
+    26,
+    36
    ],
    "pivot_px": [
-    14,
+    13,
     28
    ],
    "offset": [
-    -14,
+    -13,
     -28
    ],
-   "note": "spike pointing up; pivot = base centre (tucked under the body edge)"
+   "note": "spike pointing up, tip swept to local -x; pivot = base centre (tucked under the body edge)"
+  },
+  "spike_erect_b": {
+   "file": "parts/spike_erect_b.svg",
+   "size": [
+    24,
+    31
+   ],
+   "pivot_px": [
+    12,
+    23
+   ],
+   "offset": [
+    -12,
+    -23
+   ],
+   "note": "spike pointing up, tip swept to local -x; pivot = base centre (tucked under the body edge)"
+  },
+  "spike_erect_c": {
+   "file": "parts/spike_erect_c.svg",
+   "size": [
+    26,
+    41
+   ],
+   "pivot_px": [
+    13,
+    33
+   ],
+   "offset": [
+    -13,
+    -33
+   ],
+   "note": "spike pointing up, tip swept to local -x; pivot = base centre (tucked under the body edge)"
   },
   "spike_half": {
    "file": "parts/spike_half.svg",
    "size": [
-    26,
+    24,
     27
    ],
    "pivot_px": [
-    13,
+    12,
     19
    ],
    "offset": [
-    -13,
+    -12,
     -19
    ],
-   "note": "spike pointing up; pivot = base centre (tucked under the body edge)"
+   "note": "spike pointing up, tip swept to local -x; pivot = base centre (tucked under the body edge)"
   },
   "spike_folded": {
    "file": "parts/spike_folded.svg",
@@ -1417,13 +1905,13 @@
     -11,
     -11
    ],
-   "note": "spike pointing up; pivot = base centre (tucked under the body edge)"
+   "note": "spike pointing up, tip swept to local -x; pivot = base centre (tucked under the body edge)"
   },
   "pupil": {
    "file": "parts/pupil.svg",
    "size": [
     16,
-    16
+    17
    ],
    "pivot_px": [
     8,
