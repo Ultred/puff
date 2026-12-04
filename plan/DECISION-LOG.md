@@ -16,3 +16,4 @@
 | 2026-12-04 | Every run opens with "The Chef is back!" (~2.5 s chase: net, BOING, WHOOSH as the first boost) | Starting runs cold; replaying the intro | Developer, 2026-12-04 |
 | 2026-12-04 | Story intro and run start are real in-engine animation with the rigged cast; comic only as a light touch (pop-up sound words, short speech bubbles) | Comic-panel cutscenes with speech-bubble dialogue (design doc 6.2) | Developer, 2026-12-04 |
 | 2026-12-04 | Home is outdoors at sea (dock, Crab Shack, wanted poster, the Chef's boat), so the run start drifts straight down into the water | Home inside the restaurant (Puff has already escaped it; would need a cut) | Developer, 2026-12-04 |
+| 2026-12-04 | **UI direction: A · Painted Planks** (the dock and the sea, painted wooden signs, Titan One + Fredoka), with B's white sticker border on pickups | B · Shoebox Reef; C · Tank Shop (the mock-up's recommendation) | Developer, 2026-12-04 |

@@ -4,3 +4,5 @@ Every third-party asset and font in the game, with its licence. Add a row before
 
 | Asset | Source | Licence | Used for |
 |---|---|---|---|
+| Titan One | Google Fonts (fonts.google.com/specimen/Titan+One) | SIL Open Font License 1.1 | Display: titles, big numbers |
+| Fredoka | Google Fonts (fonts.google.com/specimen/Fredoka) | SIL Open Font License 1.1 | Labels, body, small numbers |
