@@ -1,0 +1,223 @@
+"""Cuts the hazards, pickups, effects and skins out of the approved ChatGPT sheets here and writes cut/, the game copies,
+game/assets/assets.json and cut_contact.png.
+
+Usage: python art/approved/cut_assets.py   (needs Pillow, numpy, scipy)
+
+Only cuts: the painted pixels are kept as they are, and each item gets an alpha matte against its sheet's own background.
+"""
+import json
+import shutil
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy import ndimage as nd
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT / "art" / "tools"))
+import matting  # noqa: E402
+
+OUT = HERE / "cut"
+GAME = ROOT / "game" / "assets"
+PAD = 3
+GAP = 4  # marks closer than this belong to one piece
+
+# Per sheet: grid (cols, rows), matting settings, and per cell the items cut from it in grid order.
+# An item keeps "all" marks in its cell, only the "main" piece (detached bubbles, sparkles and motion lines dropped),
+# or the pieces nearest the given sheet points. "logic" is the size the game draws it at on the 960 x 540 grid.
+CREAM = {"weak": 6.0, "solid_at": 70.0, "hole_paint": 6.0, "hole_frac": 0.5}
+TEAL = {"weak": 8.0, "solid_at": 110.0, "hole_paint": 30.0, "hole_frac": 0.9}
+SHEETS = {
+    "hazards.png": {"kind": "hazards", "grid": (4, 2), "matte": CREAM, "cells": [
+        [("shark", "main", 110)],
+        [("moray", "main", 200)],
+        [("seagull", [(1180, 200)], 80), ("seagull_shadow", [(1120, 370)], 80, {"soft": True})],
+        [("tiger_shark", "main", 140)],
+        [("clam", "main", 110)],
+        [("net", "main", 120)],
+        [("jellyfish", "main", 70)],
+        [("sand_pearl", "all", None)],
+    ]},
+    "pickups.png": {"kind": "pickups", "grid": (4, 2), "matte": CREAM, "cells": [
+        [("bubbles", "all", 22)],
+        [("pearl", "main", 14)],
+        [("pearl_trail", "main", None)],
+        [("o2_tank", "all", 36)],
+        [("shield", "all", 36)],
+        [("mega", "all", 36)],
+        [("magnet", "all", 36)],
+        [("fortune_cookie", "all", 36)],
+    ]},
+    "vfx.png": {"kind": "vfx", "grid": (4, 3), "matte": TEAL, "cells": [
+        [("bubble_trail", "all", None)],
+        [("gulp_burst", "all", None)],
+        [("air_jet", "all", None)],
+        [("splash", "all", None)],
+        [("bonk", "all", None)],
+        [("sparkles", "all", None)],
+        [("sand_puff", "all", None)],
+        [("fever_aura", "all", None)],
+        [("mega_ring", "all", None)],
+        [("shield_shimmer", "all", None)],
+        [("jelly_zap", "all", None)],
+        [("dizzy", "all", None)],
+    ]},
+    "skins.png": {"kind": "skins", "grid": (3, 2), "matte": CREAM, "cells": [
+        [("sunny", "main", None)],
+        [("blush", "main", None)],
+        [("lagoon", "main", None)],
+        [("mint", "main", None)],
+        [("grape", "main", None)],
+        [("golden", "main", None)],
+    ]},
+}
+
+
+def pick(cell: np.ndarray, how, gap: int) -> np.ndarray:
+    if how == "all":
+        return cell
+    lab, n = matting.groups(cell, gap)
+    if how == "main":
+        sizes = nd.sum(cell, lab, range(1, n + 1))
+        return lab == int(np.argmax(sizes)) + 1
+    _, (iy, ix) = nd.distance_transform_edt(lab == 0, return_indices=True)
+    keep = {int(lab[iy[y, x], ix[y, x]]) for x, y in how}
+    return np.isin(lab, list(keep))
+
+
+def cut_sheet(sheet: str, spec: dict) -> list[dict]:
+    a = np.asarray(Image.open(HERE / sheet).convert("RGB")).astype(np.float32)
+    h, w, _ = a.shape
+    m = spec["matte"]
+    bg = matting.background(a)
+    lab, n = matting.components(a, bg, m["weak"])
+    cols, rows = spec["grid"]
+    cents = nd.center_of_mass(np.ones((h, w)), lab, range(1, n + 1))
+    cell_of = np.zeros(n + 1, np.int32)
+    for i, (cy, cx) in enumerate(cents, 1):
+        cell_of[i] = min(int(cy * rows / h), rows - 1) * cols + min(int(cx * cols / w), cols - 1) + 1
+    owner = cell_of[lab] * (lab > 0)
+    out = []
+    for c, items in enumerate(spec["cells"], 1):
+        cell = owner == c
+        for item in items:
+            name, how, logic = item[:3]
+            opts = item[3] if len(item) > 3 else {}
+            mask = pick(cell, how, GAP)
+            ys, xs = np.nonzero(nd.binary_dilation(mask, iterations=PAD + 2))
+            t, b, l, r = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+            sub = matting.matte(a[t:b, l:r], bg[t:b, l:r], mask[t:b, l:r], m["solid_at"], m["hole_paint"], m["hole_frac"],
+                                opts.get("soft", False))
+            # Nothing of a neighbouring piece leaks in through the dilated zone.
+            sub[(lab[t:b, l:r] > 0) & ~mask[t:b, l:r]] = 0
+            ys, xs = np.nonzero(sub[..., 3])
+            t2, b2, l2, r2 = max(ys.min() - PAD, 0), min(ys.max() + PAD + 1, sub.shape[0]), max(xs.min() - PAD, 0), min(xs.max() + PAD + 1, sub.shape[1])
+            rgba = sub[t2:b2, l2:r2]
+            img = Image.fromarray(rgba, "RGBA")
+            rel = f"{spec['kind']}/{name}.png"
+            (OUT / spec["kind"]).mkdir(parents=True, exist_ok=True)
+            img.save(OUT / rel, optimize=True)
+            al = rgba[..., 3].astype(np.float32)
+            cy, cx = nd.center_of_mass(al)
+            body = al > 128 if (al > 128).any() else al > 0
+            bys, bxs = np.nonzero(body)
+            visible = [int(bxs.max() - bxs.min() + 1), int(bys.max() - bys.min() + 1)]
+            # Reconstruction on the sheet's own background must give back the sheet's pixels.
+            a3 = (al / 255.0)[..., None]
+            back = rgba[..., :3] * a3 + bg[t:b, l:r][t2:b2, l2:r2] * (1 - a3)
+            orig = np.where(mask[t:b, l:r][t2:b2, l2:r2][..., None] | (a3 > 0), a[t:b, l:r][t2:b2, l2:r2], bg[t:b, l:r][t2:b2, l2:r2])
+            err = np.abs(back - orig).max(axis=2)
+            out.append({"kind": spec["kind"], "name": name, "texture": f"res://assets/{rel}", "size": list(img.size),
+                        "pivot": [round(float(cx), 1), round(float(cy), 1)], "source_sheet": f"art/approved/{sheet}",
+                        "source_rect": [int(l + l2), int(t + t2), int(l + r2), int(t + b2)],
+                        "_visible": visible, "_logic": logic, "_err": float(np.percentile(err, 99.9))})
+            e = out[-1]
+            need = f" need {3 * logic}" if logic else ""
+            print(f"{rel}: {img.size} visible {visible}{need} recon err99.9={e['_err']:.1f}")
+    return out
+
+
+BLUE = (58, 110, 165, 255)
+DARK = (24, 22, 30, 255)
+WHITE = (255, 255, 255, 255)
+CROPS = ["shark", "seagull_shadow", "net", "jellyfish", "bubbles", "o2_tank", "fever_aura", "mega_ring", "shield_shimmer", "air_jet", "golden", "pearl"]
+
+
+def contact(entries: list[dict]) -> None:
+    """Every item on mid-blue with its name and pivot, then 100% crops of edges on dark, mid-blue and white."""
+    thumb, gap, label, cols, cw = 260, 12, 16, 8, 200
+    rows = -(-len(entries) // cols)
+    crops = [e for e in entries if e["name"] in CROPS]
+    w = cols * (thumb + gap) + gap
+    h = rows * (thumb + label + gap) + gap + 30 + len(crops) // 6 * 3 * (cw + gap) + 3 * (cw + gap) * (len(crops) % 6 > 0)
+    sheet = Image.new("RGBA", (w, h), BLUE)
+    d = ImageDraw.Draw(sheet)
+    for n, e in enumerate(entries):
+        img = Image.open(OUT / f"{e['kind']}/{e['name']}.png")
+        k = min(thumb / img.width, thumb / img.height, 1.0)
+        t = img.resize((max(1, round(img.width * k)), max(1, round(img.height * k))), Image.LANCZOS)
+        x, y = gap + (n % cols) * (thumb + gap), gap + (n // cols) * (thumb + label + gap)
+        ox, oy = x + (thumb - t.width) // 2, y + (thumb - t.height) // 2
+        sheet.alpha_composite(t, (ox, oy))
+        px, py = ox + e["pivot"][0] * k, oy + e["pivot"][1] * k
+        d.line((px - 5, py, px + 5, py), fill=WHITE)
+        d.line((px, py - 5, px, py + 5), fill=WHITE)
+        d.text((x, y + thumb + 2), f"{e['kind']}/{e['name']} {e['size'][0]}x{e['size'][1]}", fill=WHITE)
+    y0 = gap + rows * (thumb + label + gap) + 8
+    d.text((gap, y0), "100% crops of edges on dark, mid-blue and white:", fill=WHITE)
+    y0 += 20
+    for n, e in enumerate(crops):
+        img = Image.open(OUT / f"{e['kind']}/{e['name']}.png")
+        box = (max(0, img.width // 4 - cw // 2), max(0, img.height // 3 - cw // 2))
+        crop = img.crop((box[0], box[1], box[0] + cw, box[1] + cw))
+        for j, colour in enumerate((DARK, BLUE, WHITE)):
+            tile = Image.new("RGBA", (cw, cw), colour)
+            tile.alpha_composite(crop)
+            sheet.alpha_composite(tile, (gap + (n % 6) * (cw + gap), y0 + ((n // 6) * 3 + j) * (cw + gap)))
+        d.text((gap + (n % 6) * (cw + gap) + 4, y0 + (n // 6) * 3 * (cw + gap) + 4), e["name"], fill=WHITE)
+    sheet.convert("RGB").save(HERE / "cut_contact.png", optimize=True)
+
+
+def set_import(path: Path) -> None:
+    """Lossless with mipmaps, like the cast and Puff's parts; Godot fills in the rest on import."""
+    if path.exists():
+        text = path.read_text(encoding="utf-8")
+        text = text.replace("mipmaps/generate=false", "mipmaps/generate=true").replace("compress/mode=1", "compress/mode=0")
+    else:
+        text = '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[params]\n\ncompress/mode=0\nmipmaps/generate=true\n'
+    path.write_text(text, encoding="utf-8")
+    assert "compress/mode=0" in text and "mipmaps/generate=true" in text, path
+
+
+def main() -> None:
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    entries = []
+    for sheet, spec in SHEETS.items():
+        entries += cut_sheet(sheet, spec)
+    contact(entries)
+    manifest = {}
+    for e in entries:
+        manifest.setdefault(e["kind"], {})[e["name"]] = {k: e[k] for k in ("texture", "size", "pivot", "source_sheet", "source_rect")}
+    for kind in manifest:
+        dest = GAME / kind
+        dest.mkdir(parents=True, exist_ok=True)
+        for old in dest.glob("*.png"):
+            if old.stem not in manifest[kind]:
+                old.unlink()
+                Path(f"{old}.import").unlink(missing_ok=True)
+        for f in (OUT / kind).glob("*.png"):
+            shutil.copy2(f, dest / f.name)
+            set_import(dest / f"{f.name}.import")
+    (GAME / "assets.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    print("\nsize check (visible px vs 3x logic):")
+    for e in entries:
+        if e["_logic"]:
+            long = max(e["_visible"])
+            print(f"  {e['kind']}/{e['name']}: {long} px vs {3 * e['_logic']} -> {'ok' if long >= 3 * e['_logic'] else 'SHORT'} ({long / e['_logic']:.1f}x)")
+
+
+if __name__ == "__main__":
+    main()

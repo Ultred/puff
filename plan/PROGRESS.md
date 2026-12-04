@@ -1,15 +1,18 @@
 # Progress
 
 ## Start here
-- **Now (2026-12-04):** P1 (engine) and P2 (Puff's mechanics, ported from the prototype and wired into a placeholder run with bubbles) are built and QA-passed; `python check.py` passes (72+ tests). Testing is on the PC now (developer, 2026-12-04); the PC feel test of P2 is with the developer.
-- **Art:** the cast, actions, story poses, hazards, pickups, skins, environments, story backgrounds, every main screen and the run start are concept pictures in `docs/art/references/` (ChatGPT, references only). Locked designs: `docs/art/CHARACTERS.md`. Puff's vector rig parts are being drawn in `art/puff/` (research: `docs/research/character-animation.md`).
-- **UI direction (P1.5):** A · Painted Planks, picked 2026-12-04 (`docs/art/DIRECTION.md`).
+- **Now (2026-12-04):** P0, P1 and P2 are done on the PC (the P2 feel test is with the developer). P1.5's direction (A · Painted Planks) is done; its art pipeline is in progress (`plan/tickets/p1.5-art-pipeline.md`). P3's core is committed (d7c4a7a): hazards, generator, encounter cap, opening, pickups, formations, score and stats.
+- **Running now (other agents, uncommitted):** P3's QA must-fixes (double bubbles, the clam pearl's link, the first-warning flag, `pass_px` from one source) and the wiring into the run with the real HUD, game over and the posed Puff; art cutting in `art/`. Check `git status` before touching `game/` or `art/`.
 - **Next:**
-  1. Developer's PC feel test of P2 side by side with the prototype.
-  2. Theme tokens from `docs/art/DIRECTION.md` into `game/ui/theme/`.
-  3. Puff's rig in Godot from the vector parts, with the "pop test" (research R1–R14), replacing the placeholder circle.
-  4. P3: obstacles and the run.
+  1. Finish and QA the P3 wiring; the developer's PC feel test of P2 and P3 together, side by side with the prototype.
+  2. Run bot + `tools/sim` (median distance, deaths by obstacle, pearls per run); `balance` reads it.
+  3. Cut hazards, pickups and the UI kit from `art/approved/`, replacing the placeholder views and SVG stand-ins.
+  4. Prompts for the missing art (Game over, Crab Shack, Chef's Specials, full-size biome layers, story backgrounds, app icon); the developer renders them.
+  5. Close P3 (`plan/tickets/p3-obstacles-run.md`), then P4.
 
-## Open
-- The gaps in `docs/game/RULES.md` (developer to decide).
-- Ships under Plume & Throttle like Topple? Assumed yes.
+## Open (the developer decides)
+- **Jellyfish:** a small Puff slips past its tentacles, kept from the prototype. Keep it?
+- **Chef's Specials before every run vs the Chef chasing Puff** at the run start: buying from the man who's about to net you needs a joke (he sells from his boat?) or a different seller; and should Specials show only once the player can afford one (RULES gaps 7–8)?
+- **Studio:** ships under Plume & Throttle like Topple; assumed yes.
+- **Art:** environments and story backgrounds need full-size renders; `art/approved/app-icons.png` is really the props sheet (no app icon yet); see the art ticket's known gaps.
+- The other gaps in `docs/game/RULES.md`.

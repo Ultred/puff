@@ -1,6 +1,6 @@
 # Puff's cast: the locked designs
 
-The concept sheets were made in ChatGPT on 2026-12-04 (one chat, "Create Character Sheet", so the cast shares one style). They are **concepts only**: production art is redrawn as clean layered parts (see `docs/research/character-animation.md`). Sheets in `docs/art/references/`: `puff-base.jpg` (the locked look; `puff-base-v1.jpg` was the first try), `puff-actions.jpg`, `puff-story.jpg`, `crab.jpg`, `chef.jpg`, `blitz.jpg`.
+The concept sheets were made in ChatGPT on 2026-12-04 (one chat, "Create Character Sheet", so the cast shares one style). They are **the production art**: each pose is cut whole out of the lossless approved sheets in `art/cast_raster/approved/` (`puff-base.png`, `puff-actions.png`, `puff-story.png`, `crab.png`, `chef.png`, `blitz.png`) by `art/cast_raster/cut_poses.py`, alpha matting only, never redrawn; the rig blends between poses (`docs/research/character-animation.md`). JPEG copies for reading are in `docs/art/references/`.
 
 ## Shared style (every character, every picture)
 - Chunky hand-inked cartoon: thick, slightly wobbly dark-brown outlines (never black), rounded exaggerated shapes, flat painted shading with a soft brush texture, warm saturated but earthy colours.
@@ -28,7 +28,6 @@ The concept sheets were made in ChatGPT on 2026-12-04 (one chat, "Create Charact
 - Blue sailfish, long sleek body, **huge tall sail fin like a cape**, pointy bill, sunglasses pushed up on his head, **gold champion medal**, cocky half-lidded smile.
 - Poses: smug side view; rocketing past, winking, fin finger-guns (beat 2); inside an old TV frame winking with a teeth sparkle (2); crying a river (Puff's daydream, 3); laughing and pointing (game-over taunts); gliding by over his shoulder, "see you at the reef" (8).
 
-## Next art steps
-1. Fix Crab's claw sizes; then turnarounds (front, side, three-quarter) for Puff, the in-game view (side).
-2. Puff's rig parts list from `docs/research/character-animation.md`: body at 5 size keys, spikes, fins, tail, eyes, pupils, lids, brows, mouths (by shape), tooth, cheeks.
-3. Redraw the parts as clean layered art with one outline weight and a locked palette (who draws them is the developer's call).
+## Open
+- Crab's big claw is near the same size as the small one on the approved sheet; fixing it means a new render in the same chat and a re-cut (the developer's call).
+- Missing poses (run start, Blitz racing, the Chef in his boat): `plan/tickets/p1.5-art-pipeline.md`.
