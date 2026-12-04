@@ -63,7 +63,7 @@ The workflow is copied from Topple (`C:\topple\CLAUDE.md`), which copied it from
 6. Subagents follow the same rules; put them in every brief that runs Godot, an export or the phone.
 
 ## How every milestone runs
-A typical milestone is **plan → build → QA → feel on the phone → commit**. The `/milestone` skill is the checklist.
+A typical milestone is **plan → build → QA → feel on the PC → commit**. The `/milestone` skill is the checklist.
 1. **Orient.** Read `plan/PROGRESS.md` and `plan/DECISION-LOG.md`, then the milestone in `plan/ROADMAP.md`.
 2. **Research only what's new.** Grep `docs/research/` headings first; save new findings with sources there.
 3. **Ticket** (only when the milestone needs more than its ROADMAP entry): goal, steps with one owner each, acceptance list, risks. Check the idea against `PRODUCT.md`'s pillars first.
@@ -71,7 +71,7 @@ A typical milestone is **plan → build → QA → feel on the phone → commit*
 5. **Ask once.** Every decision that's the developer's goes in one `AskUserQuestion` round, the recommendation first. Nothing gets built before approval.
 6. **Build.** `dev` / `dev2` with short briefs that point to ROADMAP or ticket sections and say "don't commit", foreground only, leave nothing running. Sonnet by default, Opus per spawn for `PuffModel`, the swim and puff feel and the generator. At most 2–3 agents at once.
 7. **Grade separately.** `qa` checks the acceptance list and hunts bugs, briefed without the builder's self-report. Speed and balance claims need measured numbers (frame times from logcat, sim output); no numbers, no PASS. Fix must-fixes; stop after 2 failed rounds on one problem and ask. `balance` reads sim results for tuning changes.
-8. **Feel first, on the phone.** Anything whose value is how it feels (the swim, the puff, the boost, the bonk, FLOW) gets a rough version on the Redmi with a short "try this" list before it's hardened. Compare it side by side with the prototype.
+8. **Feel first, on the PC** (the developer, 2026-12-04, like Topple): anything whose value is how it feels (the swim, the puff, the boost, the bonk, FLOW) gets a rough version in the PC game window (`godot --path game --resolution 1280x720`; Up = swim, Space = puff) with a short "try this" list before it's hardened. Compare it side by side with the prototype. The phone (Redmi) comes back for frame times and touch at P8 and before store builds.
 9. **Docs sweep** of only what the milestone changed: `PRODUCT.md`, `docs/game/RULES.md`, `ROADMAP.md` (tick it), `HISTORY.md` (one row), `PROGRESS.md` (current state only); delete the finished ticket.
 10. **Commit once** per finished milestone, titled `P<N>: …`, and push. Then ask the developer to `/clear` and type `continue`.
 
