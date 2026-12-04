@@ -14,7 +14,7 @@ func _ready() -> void:
 	($Row/Bars/O2 as O2Board).mega.value = 0.42
 	($Row/Bars/Low as O2Board).water.value = 0.18
 	($Row/Bars/Low as O2Board).mega.value = 0.0
-	($Row/Bars/Low as O2Board).water.set_alarm(true)
+	($Row/Bars/Low as O2Board).set_alarm(true)
 	Screenshot.capture_if_asked(self, 30)
 
 

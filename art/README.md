@@ -5,5 +5,6 @@ Art sources and the scripts that build game/assets. Every third-party asset is l
 - `puff_raster/`: Puff's raster rig parts cut from the approved ChatGPT renders (`puff_raster/cut_parts.py` writes `game/assets/puff_raster/` and `parts.json`); see `puff_raster/README.md`.
 - `cast_raster/`: every cast pose (Puff, Crab, Chef, Blitz) cut from the approved ChatGPT character sheets in `cast_raster/approved/` (`cast_raster/cut_poses.py` writes `game/assets/cast/` and `poses.json`); see `cast_raster/README.md`.
 - `sprites/`: Puff's frame animations (puff-up, swim loop) cut and aligned from the approved sprite sheets in `approved/sprites/` (`sprites/cut_sprites.py` writes `game/assets/cast/puff_anim/` and `anims.json`, the consistency report and preview GIFs); see `sprites/README.md`.
+- `faces/`: Puff's expressions as eyes and mouth overlays cut from the approved faces and fitted onto each body, plus an underpaint, the blink and idle mouths (`faces/make_faces.py` writes `game/assets/cast/puff_faces/` and `faces.json`); see `faces/README.md`.
 - `approved/`: the approved ChatGPT sheets; `approved/cut_assets.py` cuts hazards, pickups, effects and skins into `game/assets/` and `assets.json`; see `approved/README.md`.
 - `tools/`: shared Python helpers for the cutting scripts (`tools/matting.py`, `tools/godot_import.py`).

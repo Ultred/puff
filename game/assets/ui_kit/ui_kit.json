@@ -195,6 +195,39 @@
       6.0
     ]
   },
+  "icon_o2": {
+    "texture": "res://assets/ui_kit/icon_o2.png",
+    "size": [
+      709,
+      655
+    ],
+    "pivot": [
+      341.7,
+      316.1
+    ]
+  },
+  "icon_o2_low": {
+    "texture": "res://assets/ui_kit/icon_o2_low.png",
+    "size": [
+      719,
+      664
+    ],
+    "pivot": [
+      345.1,
+      322.3
+    ]
+  },
+  "icon_star": {
+    "texture": "res://assets/ui_kit/icon_star.png",
+    "size": [
+      670,
+      636
+    ],
+    "pivot": [
+      331.4,
+      343.0
+    ]
+  },
   "life_ring": {
     "texture": "res://assets/ui_kit/life_ring.png",
     "size": [

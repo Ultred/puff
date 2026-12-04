@@ -30,7 +30,8 @@
     "warn": "#E8402A",
     "shadow": "#3A2320A0",
     "hud_shade": "#0B162244",
-    "cream_soft": "#F2E2C2"
+    "cream_soft": "#F2E2C2",
+    "fever_orange": "#FF9F45"
   },
   "fonts": {
     "display": {
@@ -54,13 +55,14 @@
     "hud_score": 34,
     "hud_small": 20,
     "hud_label": 18,
-    "status": 18
+    "status": 38
   },
   "outline": {
     "text": 6,
     "text_small": 4,
     "art": 3.5,
-    "shadow": 3
+    "shadow": 3,
+    "status": 11
   },
   "art": {
     "manifest": "res://assets/ui_kit/ui_kit.json",
@@ -82,8 +84,6 @@
     "tag_w": 104,
     "pip": 22,
     "pearl_icon": 32,
-    "status_h": 30,
-    "status_tilt_deg": -6,
     "ring": 120,
     "round_button": 56,
     "status_right": 0.5,
@@ -116,7 +116,10 @@
     ],
     "pop_rise_px": 18,
     "status_repeat_s": 2.0,
-    "fever_glow": 0.35
+    "fever_glow": 0.35,
+    "status_wobble_deg": 4,
+    "status_wobble_n": 3,
+    "icon_fade_s": 0.25
   },
   "hud": {
     "flow_pips": 5,
@@ -126,6 +129,40 @@
     "mega_tuck": 6,
     "gap": 10,
     "shade_extra": 44,
-    "mega_span": 0.8
+    "mega_span": 0.8,
+    "o2_icon": 40,
+    "mega_icon": 22
+  },
+  "status": {
+    "words": {
+      "boost": {
+        "color": "gold_shine",
+        "tilt": -7
+      },
+      "fast": {
+        "color": "cream",
+        "tilt": -4
+      },
+      "slow": {
+        "color": "cream_soft",
+        "tilt": 3
+      },
+      "shield": {
+        "color": "water_shine",
+        "tilt": -5
+      },
+      "bonk": {
+        "color": "cream",
+        "tilt": 6
+      },
+      "fever": {
+        "color": "fever_orange",
+        "tilt": -8
+      }
+    },
+    "default": {
+      "color": "cream",
+      "tilt": -6
+    }
   }
 }

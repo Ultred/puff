@@ -11,7 +11,7 @@ const LABEL_STYLES := {
 	&"HudNumber": [&"display", &"hud_score", &"text"],
 	&"HudSmall": [&"bold", &"hud_small", &"text_small"],
 	&"HudLabel": [&"display", &"hud_label", &"text_small"],
-	&"StatusLabel": [&"display", &"status", &"text_small"],
+	&"StatusLabel": [&"display", &"status", &"status"],
 }
 
 ## Styles drawn over the scene get a soft drop shadow under their outline so they read on any background.

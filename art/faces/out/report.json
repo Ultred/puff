@@ -1,0 +1,1271 @@
+{
+ "small": {
+  "grin": {
+   "turn": 0.0,
+   "eyes_fit": {
+    "scale": [
+     1.0
+    ],
+    "peek_px": 614,
+    "colour": [],
+    "outside_px": 0
+   },
+   "mouth_fit": {
+    "scale": 1.0,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "clipped_px": 0
+   }
+  },
+  "determined": {
+   "turn": -6.9,
+   "eyes_fit": {
+    "scale": [
+     0.862
+    ],
+    "peek_px": 728,
+    "colour": [
+     {
+      "gain": [
+       1.04,
+       1.0,
+       0.7
+      ]
+     }
+    ],
+    "outside_px": 168
+   },
+   "mouth_fit": {
+    "scale": 0.813,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.05,
+      1.06,
+      1.09
+     ]
+    },
+    "clipped_px": 0
+   }
+  },
+  "shocked": {
+   "turn": -10.9,
+   "eyes_fit": {
+    "scale": [
+     0.649
+    ],
+    "peek_px": 802,
+    "colour": [
+     {
+      "gain": [
+       1.02,
+       0.95,
+       0.44
+      ]
+     }
+    ],
+    "outside_px": 686
+   },
+   "mouth_fit": {
+    "scale": 0.612,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.04,
+      1.06,
+      1.24
+     ]
+    },
+    "clipped_px": 0
+   }
+  },
+  "eager": {
+   "turn": 8.0,
+   "eyes_fit": {
+    "scale": [
+     1.102
+    ],
+    "peek_px": 1042,
+    "colour": [
+     {
+      "gain": [
+       1.12,
+       1.11,
+       0.89
+      ]
+     }
+    ],
+    "outside_px": 4
+   },
+   "mouth_fit": {
+    "scale": 1.04,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.07,
+      1.01,
+      0.57
+     ]
+    },
+    "clipped_px": 0
+   }
+  },
+  "sleepy": {
+   "turn": -27.5,
+   "eyes_fit": {
+    "scale": [
+     0.98
+    ],
+    "peek_px": 934,
+    "colour": [
+     {
+      "gain": [
+       1.05,
+       1.02,
+       0.69
+      ]
+     }
+    ],
+    "outside_px": 143
+   },
+   "mouth_fit": {
+    "scale": 0.925,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.23,
+      1.23,
+      0.7
+     ]
+    },
+    "clipped_px": 0
+   }
+  },
+  "ecstatic": {
+   "turn": -1.8,
+   "eyes_fit": {
+    "scale": [
+     1.303
+    ],
+    "peek_px": 957,
+    "colour": [
+     {
+      "gain": [
+       1.18,
+       1.1,
+       0.33
+      ]
+     }
+    ],
+    "outside_px": 9
+   },
+   "mouth_fit": {
+    "scale": 1.229,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.08,
+      0.99,
+      0.53
+     ]
+    },
+    "clipped_px": 2482
+   }
+  },
+  "dizzy": {
+   "turn": -5.6,
+   "eyes_fit": {
+    "scale": [
+     1.095
+    ],
+    "peek_px": 894,
+    "colour": [
+     {
+      "gain": [
+       1.05,
+       0.98,
+       0.47
+      ]
+     }
+    ],
+    "outside_px": 412
+   }
+  },
+  "fierce": {
+   "turn": -24.7,
+   "eyes_fit": {
+    "scale": [
+     1.407
+    ],
+    "peek_px": 802,
+    "colour": [
+     {
+      "gain": [
+       1.14,
+       1.03,
+       0.52
+      ]
+     }
+    ],
+    "outside_px": 1560
+   },
+   "mouth_fit": {
+    "scale": 1.327,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.11,
+      1.08,
+      0.84
+     ]
+    },
+    "clipped_px": 1136
+   }
+  },
+  "wild": {
+   "turn": -7.1,
+   "eyes_fit": {
+    "scale": [
+     1.163
+    ],
+    "peek_px": 626,
+    "colour": [
+     {
+      "gain": [
+       1.05,
+       1.1,
+       1.43
+      ]
+     }
+    ],
+    "outside_px": 547
+   },
+   "mouth_fit": {
+    "scale": 1.097,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.09,
+      1.06,
+      0.66
+     ]
+    },
+    "clipped_px": 0
+   }
+  },
+  "faint_x": {
+   "turn": -25.4,
+   "eyes_fit": {
+    "scale": [
+     1.186
+    ],
+    "peek_px": 917,
+    "colour": [
+     {
+      "gain": [
+       1.03,
+       0.87,
+       0.25
+      ]
+     }
+    ],
+    "outside_px": 332
+   }
+  },
+  "star_eyes": {
+   "turn": -1.8,
+   "eyes_fit": {
+    "scale": [
+     0.8
+    ],
+    "peek_px": 1005,
+    "colour": [
+     {
+      "gain": [
+       1.04,
+       1.04,
+       1.47
+      ]
+     }
+    ],
+    "outside_px": 4
+   },
+   "mouth_fit": {
+    "scale": 0.755,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.05,
+      1.0,
+      0.8
+     ]
+    },
+    "clipped_px": 103
+   }
+  },
+  "scream": {
+   "turn": -13.8,
+   "eyes_fit": {
+    "scale": [
+     0.833
+    ],
+    "peek_px": 1079,
+    "colour": [
+     {
+      "gain": [
+       1.13,
+       1.02,
+       0.27
+      ]
+     }
+    ],
+    "outside_px": 4
+   },
+   "mouth_fit": {
+    "scale": 0.786,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.01,
+      0.89,
+      0.28
+     ]
+    },
+    "clipped_px": 259
+   }
+  },
+  "rage": {
+   "turn": -18.3,
+   "eyes_fit": {
+    "scale": [
+     1.309
+    ],
+    "peek_px": 656,
+    "colour": [
+     {
+      "gain": [
+       1.09,
+       1.85,
+       0.88
+      ]
+     }
+    ],
+    "outside_px": 982
+   },
+   "mouth_fit": {
+    "scale": 1.235,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.03,
+      1.36,
+      0.54
+     ]
+    },
+    "clipped_px": 1562
+   }
+  },
+  "closed": {
+   "turn": -47.5,
+   "eyes_fit": {
+    "scale": [
+     1.449
+    ],
+    "peek_px": 892,
+    "colour": [
+     {
+      "gain": [
+       1.04,
+       1.0,
+       0.84
+      ]
+     }
+    ],
+    "outside_px": 704
+   },
+   "mouth_fit": {
+    "scale": 1.367,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.34,
+      1.25,
+      0.64
+     ]
+    },
+    "clipped_px": 0
+   }
+  },
+  "squeeze": {
+   "turn": -1.3,
+   "eyes_fit": {
+    "scale": [
+     1.421
+    ],
+    "peek_px": 579,
+    "colour": [
+     {
+      "gain": [
+       1.08,
+       1.14,
+       1.32
+      ]
+     }
+    ],
+    "outside_px": 391
+   }
+  }
+ },
+ "half": {
+  "grin": {
+   "turn": 6.9,
+   "eyes_fit": {
+    "scale": [
+     1.303
+    ],
+    "peek_px": 270,
+    "colour": [
+     {
+      "gain": [
+       1.09,
+       1.04,
+       0.44
+      ]
+     }
+    ],
+    "outside_px": 629
+   },
+   "mouth_fit": {
+    "scale": 1.229,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.08,
+      1.03,
+      0.75
+     ]
+    },
+    "clipped_px": 0
+   }
+  },
+  "determined": {
+   "turn": 0.0,
+   "eyes_fit": {
+    "scale": [
+     1.0
+    ],
+    "peek_px": 270,
+    "colour": [],
+    "outside_px": 0
+   },
+   "mouth_fit": {
+    "scale": 1.0,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "clipped_px": 0
+   }
+  },
+  "shocked": {
+   "turn": -4.0,
+   "eyes_fit": {
+    "scale": [
+     0.798
+    ],
+    "peek_px": 217,
+    "colour": [
+     {
+      "gain": [
+       1.05,
+       1.01,
+       0.53
+      ]
+     }
+    ],
+    "outside_px": 967
+   },
+   "mouth_fit": {
+    "scale": 0.753,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.05,
+      1.04,
+      1.14
+     ]
+    },
+    "clipped_px": 0
+   }
+  },
+  "eager": {
+   "turn": 14.9,
+   "eyes_fit": {
+    "scale": [
+     1.354
+    ],
+    "peek_px": 696,
+    "colour": [
+     {
+      "gain": [
+       1.15,
+       1.07,
+       0.82
+      ]
+     }
+    ],
+    "outside_px": 6
+   },
+   "mouth_fit": {
+    "scale": 1.277,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.07,
+      1.03,
+      0.74
+     ]
+    },
+    "clipped_px": 0
+   }
+  },
+  "sleepy": {
+   "turn": -20.6,
+   "eyes_fit": {
+    "scale": [
+     1.206
+    ],
+    "peek_px": 377,
+    "colour": [
+     {
+      "gain": [
+       1.05,
+       1.03,
+       0.73
+      ]
+     }
+    ],
+    "outside_px": 824
+   },
+   "mouth_fit": {
+    "scale": 1.138,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.23,
+      1.2,
+      0.7
+     ]
+    },
+    "clipped_px": 0
+   }
+  },
+  "ecstatic": {
+   "turn": 5.1,
+   "eyes_fit": {
+    "scale": [
+     1.602
+    ],
+    "peek_px": 1034,
+    "colour": [
+     {
+      "gain": [
+       1.18,
+       1.06,
+       0.39
+      ]
+     }
+    ],
+    "outside_px": 31
+   },
+   "mouth_fit": {
+    "scale": 1.511,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.1,
+      1.01,
+      0.65
+     ]
+    },
+    "clipped_px": 0
+   }
+  },
+  "dizzy": {
+   "turn": 1.3,
+   "eyes_fit": {
+    "scale": [
+     1.347
+    ],
+    "peek_px": 333,
+    "colour": [
+     {
+      "gain": [
+       1.07,
+       0.98,
+       0.38
+      ]
+     }
+    ],
+    "outside_px": 1215
+   }
+  },
+  "fierce": {
+   "turn": -17.8,
+   "eyes_fit": {
+    "scale": [
+     1.731
+    ],
+    "peek_px": 180,
+    "colour": [
+     {
+      "gain": [
+       1.12,
+       0.98,
+       0.56
+      ]
+     }
+    ],
+    "outside_px": 3289
+   },
+   "mouth_fit": {
+    "scale": 1.633,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.1,
+      1.04,
+      0.82
+     ]
+    },
+    "clipped_px": 0
+   }
+  },
+  "wild": {
+   "turn": -0.2,
+   "eyes_fit": {
+    "scale": [
+     1.431
+    ],
+    "peek_px": 0,
+    "colour": [
+     {
+      "gain": [
+       1.07,
+       1.1,
+       1.35
+      ]
+     }
+    ],
+    "outside_px": 1216
+   },
+   "mouth_fit": {
+    "scale": 1.35,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.1,
+      1.08,
+      0.87
+     ]
+    },
+    "clipped_px": 0
+   }
+  },
+  "faint_x": {
+   "turn": -18.5,
+   "eyes_fit": {
+    "scale": [
+     1.458
+    ],
+    "peek_px": 421,
+    "colour": [
+     {
+      "gain": [
+       1.05,
+       0.89,
+       0.24
+      ]
+     }
+    ],
+    "outside_px": 1144
+   }
+  },
+  "star_eyes": {
+   "turn": 5.1,
+   "eyes_fit": {
+    "scale": [
+     0.984
+    ],
+    "peek_px": 1161,
+    "colour": [
+     {
+      "gain": [
+       1.06,
+       1.02,
+       1.41
+      ]
+     }
+    ],
+    "outside_px": 4
+   },
+   "mouth_fit": {
+    "scale": 0.928,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.08,
+      1.01,
+      0.85
+     ]
+    },
+    "clipped_px": 1
+   }
+  },
+  "scream": {
+   "turn": -6.8,
+   "eyes_fit": {
+    "scale": [
+     1.024
+    ],
+    "peek_px": 1163,
+    "colour": [
+     {
+      "gain": [
+       1.12,
+       0.98,
+       0.24
+      ]
+     }
+    ],
+    "outside_px": 4
+   },
+   "mouth_fit": {
+    "scale": 0.966,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.06,
+      1.16,
+      0.61
+     ]
+    },
+    "clipped_px": 0
+   }
+  },
+  "rage": {
+   "turn": -11.4,
+   "eyes_fit": {
+    "scale": [
+     1.61
+    ],
+    "peek_px": 24,
+    "colour": [
+     {
+      "gain": [
+       1.14,
+       2.17,
+       0.76
+      ]
+     }
+    ],
+    "outside_px": 1946
+   },
+   "mouth_fit": {
+    "scale": 1.519,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.05,
+      1.51,
+      0.62
+     ]
+    },
+    "clipped_px": 1098
+   }
+  },
+  "closed": {
+   "turn": -40.5,
+   "eyes_fit": {
+    "scale": [
+     1.783
+    ],
+    "peek_px": 390,
+    "colour": [
+     {
+      "gain": [
+       1.07,
+       1.02,
+       0.82
+      ]
+     }
+    ],
+    "outside_px": 1867
+   },
+   "mouth_fit": {
+    "scale": 1.682,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.39,
+      1.3,
+      0.61
+     ]
+    },
+    "clipped_px": 0
+   }
+  },
+  "squeeze": {
+   "turn": 5.7,
+   "eyes_fit": {
+    "scale": [
+     1.747
+    ],
+    "peek_px": 99,
+    "colour": [
+     {
+      "gain": [
+       1.11,
+       1.19,
+       1.22
+      ]
+     }
+    ],
+    "outside_px": 531
+   }
+  }
+ },
+ "full": {
+  "grin": {
+   "turn": 10.9,
+   "eyes_fit": {
+    "scale": [
+     1.732
+    ],
+    "peek_px": 95,
+    "colour": [
+     {
+      "gain": [
+       1.08,
+       1.02,
+       0.78
+      ]
+     }
+    ],
+    "outside_px": 11
+   },
+   "mouth_fit": {
+    "scale": 1.634,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.11,
+      1.06,
+      0.91
+     ]
+    },
+    "clipped_px": 0
+   }
+  },
+  "determined": {
+   "turn": 4.0,
+   "eyes_fit": {
+    "scale": [
+     1.409
+    ],
+    "peek_px": 323,
+    "colour": [
+     {
+      "gain": [
+       1.07,
+       1.08,
+       1.17
+      ]
+     }
+    ],
+    "outside_px": 11
+   },
+   "mouth_fit": {
+    "scale": 1.329,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.06,
+      1.04,
+      1.17
+     ]
+    },
+    "clipped_px": 0
+   }
+  },
+  "shocked": {
+   "turn": 0.0,
+   "eyes_fit": {
+    "scale": [
+     1.0
+    ],
+    "peek_px": 65,
+    "colour": [],
+    "outside_px": 0
+   },
+   "mouth_fit": {
+    "scale": 1.0,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "clipped_px": 0
+   }
+  },
+  "eager": {
+   "turn": 18.9,
+   "eyes_fit": {
+    "scale": [
+     1.795
+    ],
+    "peek_px": 378,
+    "colour": [
+     {
+      "gain": [
+       1.13,
+       1.1,
+       1.29
+      ]
+     }
+    ],
+    "outside_px": 11
+   },
+   "mouth_fit": {
+    "scale": 1.693,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.1,
+      1.05,
+      0.85
+     ]
+    },
+    "clipped_px": 0
+   }
+  },
+  "sleepy": {
+   "turn": -16.5,
+   "eyes_fit": {
+    "scale": [
+     1.603
+    ],
+    "peek_px": 324,
+    "colour": [
+     {
+      "gain": [
+       1.07,
+       1.07,
+       0.87
+      ]
+     }
+    ],
+    "outside_px": 62
+   },
+   "mouth_fit": {
+    "scale": 1.512,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.12,
+      1.08,
+      0.93
+     ]
+    },
+    "clipped_px": 0
+   }
+  },
+  "ecstatic": {
+   "turn": 9.1,
+   "eyes_fit": {
+    "scale": [
+     2.131
+    ],
+    "peek_px": 378,
+    "colour": [
+     {
+      "gain": [
+       1.14,
+       1.11,
+       0.71
+      ]
+     }
+    ],
+    "outside_px": 11
+   },
+   "mouth_fit": {
+    "scale": 2.01,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.1,
+      1.03,
+      0.85
+     ]
+    },
+    "clipped_px": 0
+   }
+  },
+  "dizzy": {
+   "turn": 5.3,
+   "eyes_fit": {
+    "scale": [
+     1.791
+    ],
+    "peek_px": 16,
+    "colour": [
+     {
+      "gain": [
+       1.07,
+       1.07,
+       0.86
+      ]
+     }
+    ],
+    "outside_px": 128
+   }
+  },
+  "fierce": {
+   "turn": -13.8,
+   "eyes_fit": {
+    "scale": [
+     2.304
+    ],
+    "peek_px": 173,
+    "colour": [
+     {
+      "gain": [
+       1.1,
+       1.03,
+       0.86
+      ]
+     }
+    ],
+    "outside_px": 1375
+   },
+   "mouth_fit": {
+    "scale": 2.174,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.11,
+      1.04,
+      1.0
+     ]
+    },
+    "clipped_px": 0
+   }
+  },
+  "wild": {
+   "turn": 3.8,
+   "eyes_fit": {
+    "scale": [
+     1.902
+    ],
+    "peek_px": 140,
+    "colour": [
+     {
+      "gain": [
+       1.08,
+       1.12,
+       1.54
+      ]
+     }
+    ],
+    "outside_px": 219
+   },
+   "mouth_fit": {
+    "scale": 1.794,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.1,
+      1.08,
+      1.08
+     ]
+    },
+    "clipped_px": 0
+   }
+  },
+  "faint_x": {
+   "turn": -14.5,
+   "eyes_fit": {
+    "scale": [
+     1.935
+    ],
+    "peek_px": 380,
+    "colour": [
+     {
+      "gain": [
+       1.06,
+       0.96,
+       0.48
+      ]
+     }
+    ],
+    "outside_px": 58
+   }
+  },
+  "star_eyes": {
+   "turn": 9.1,
+   "eyes_fit": {
+    "scale": [
+     1.309
+    ],
+    "peek_px": 385,
+    "colour": [
+     {
+      "gain": [
+       1.03,
+       1.07,
+       2.09
+      ]
+     }
+    ],
+    "outside_px": 11
+   },
+   "mouth_fit": {
+    "scale": 1.235,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.07,
+      1.0,
+      0.89
+     ]
+    },
+    "clipped_px": 4
+   }
+  },
+  "scream": {
+   "turn": -2.8,
+   "eyes_fit": {
+    "scale": [
+     1.362
+    ],
+    "peek_px": 467,
+    "colour": [
+     {
+      "gain": [
+       1.1,
+       1.03,
+       0.49
+      ]
+     }
+    ],
+    "outside_px": 10
+   },
+   "mouth_fit": {
+    "scale": 1.285,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.06,
+      1.12,
+      0.62
+     ]
+    },
+    "clipped_px": 0
+   }
+  },
+  "rage": {
+   "turn": -7.4,
+   "eyes_fit": {
+    "scale": [
+     2.141
+    ],
+    "peek_px": 74,
+    "colour": [
+     {
+      "gain": [
+       1.08,
+       1.93,
+       0.72
+      ]
+     }
+    ],
+    "outside_px": 1151
+   },
+   "mouth_fit": {
+    "scale": 2.02,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.05,
+      1.55,
+      0.8
+     ]
+    },
+    "clipped_px": 27
+   }
+  },
+  "closed": {
+   "turn": -36.5,
+   "eyes_fit": {
+    "scale": [
+     2.376
+    ],
+    "peek_px": 554,
+    "colour": [
+     {
+      "gain": [
+       1.09,
+       1.07,
+       1.39
+      ]
+     }
+    ],
+    "outside_px": 250
+   },
+   "mouth_fit": {
+    "scale": 2.242,
+    "peek_px": 0,
+    "colour": {
+     "gain": [
+      1.31,
+      1.19,
+      0.83
+     ]
+    },
+    "clipped_px": 0
+   }
+  },
+  "squeeze": {
+   "turn": 9.7,
+   "eyes_fit": {
+    "scale": [
+     2.317
+    ],
+    "peek_px": 222,
+    "colour": [
+     {
+      "gain": [
+       1.08,
+       1.19,
+       1.25
+      ]
+     }
+    ],
+    "outside_px": 11
+   }
+  }
+ }
+}

@@ -2,5 +2,5 @@
 
 [ext_resource type="Script" path="res://ui/components/status_word.gd" id="1"]
 
-[node name="StatusWord" type="PanelContainer"]
+[node name="StatusWord" type="Label"]
 script = ExtResource("1")

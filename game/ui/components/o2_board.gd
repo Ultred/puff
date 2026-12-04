@@ -1,10 +1,13 @@
 class_name O2Board
 extends HBoxContainer
-## The O2 and Mega meters top-left: an "O2" label, then the kit's long O2 bar (water revealed by amount) as tall as a
-## HUD board, with the thin gold Mega bar tucked under it from where the water starts (hud.mega_span of its length).
+## The O2 and Mega meters top-left: the blue bubbles icon, then the kit's long O2 bar (water revealed by amount) as
+## tall as a HUD board, with the star and the thin gold Mega bar tucked under it (hud.mega_span of the water's length).
+## During the low-O2 alarm the bubbles cross-fade to the red ones and the water flashes.
 
 var water := MeterBar.new()
 var mega := MeterBar.new()
+var _low_icon: TextureRect
+var _fade: Tween
 
 
 func _ready() -> void:
@@ -13,13 +16,19 @@ func _ready() -> void:
 	size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	add_theme_constant_override(&"separation", int(UiTokens.hud(&"gap") * 0.5))
 	var board_h: float = UiTokens.hud(&"board_h")
-	var label := Label.new()
-	label.theme_type_variation = &"HudLabel"
-	label.text = Tuning.data.text("strings.hud.o2_label")
-	label.custom_minimum_size.y = board_h
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	add_child(label)
+	var icon_side: float = UiTokens.hud(&"o2_icon")
+	var icons := Control.new()
+	icons.custom_minimum_size = Vector2(icon_side, board_h)
+	icons.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icons.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	for piece: StringName in [&"icon_o2", &"icon_o2_low"]:
+		var icon: TextureRect = UiArt.icon(piece, icon_side)
+		icon.size = Vector2(icon_side, icon_side)
+		icon.position.y = (board_h - icon_side) * 0.5
+		icons.add_child(icon)
+		_low_icon = icon
+	_low_icon.modulate.a = 0.0
+	add_child(icons)
 	var meters := VBoxContainer.new()
 	meters.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	meters.add_theme_constant_override(&"separation", int(-UiTokens.hud(&"mega_tuck")))
@@ -31,12 +40,24 @@ func _ready() -> void:
 	var line := HBoxContainer.new()
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line.add_theme_constant_override(&"separation", 0)
+	var star: TextureRect = UiArt.icon(&"icon_star", UiTokens.hud(&"mega_icon"))
+	star.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var indent := Control.new()
-	indent.custom_minimum_size.x = span.x
+	indent.custom_minimum_size.x = maxf(span.x - star.custom_minimum_size.x, 0.0)
 	line.add_child(indent)
+	line.add_child(star)
 	mega.piece = &"bar_gold"
 	mega.divisor = float(UiArt.entry(&"bar_gold")["size"][0]) / ((span.y - span.x) * UiTokens.hud(&"mega_span"))
 	mega.empty_color = &"dark_wood"
 	mega.key_water = false
 	line.add_child(mega)
 	meters.add_child(line)
+
+
+## The low-O2 alarm: the water flashes and the bubbles cross-fade to the red ones.
+func set_alarm(on: bool) -> void:
+	water.set_alarm(on)
+	if _fade != null and _fade.is_valid():
+		_fade.kill()
+	_fade = create_tween()
+	_fade.tween_property(_low_icon, ^"modulate:a", 1.0 if on else 0.0, UiTokens.motion(&"icon_fade_s"))

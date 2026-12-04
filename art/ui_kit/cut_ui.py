@@ -1,5 +1,5 @@
 """Cuts every UI piece out of the approved ChatGPT UI kit (art/approved/ui-kit-planks.png; the menus and the HUD share
-these pieces) and writes cut/, game/assets/ui_kit/ (lossless, mipmapped imports), the manifest
+these pieces) and its HUD icons (hud-icons.png: the O2 bubbles, the Mega star, the low-O2 bubbles), and writes cut/, game/assets/ui_kit/ (lossless, mipmapped imports), the manifest
 game/assets/ui_kit/ui_kit.json and contact.png (every piece on dark, blue and white).
 
 Usage: python art/ui_kit/cut_ui.py   (needs Pillow, numpy, scipy)
@@ -58,6 +58,10 @@ SHEETS = {
         "btn_lock": {"box": (450, 812, 654, 1014)}, "btn_help": {"box": (663, 814, 865, 1013)},
         "btn_home": {"box": (874, 813, 1080, 1014)}, "btn_check": {"box": (1085, 813, 1293, 1013)},
         "btn_cross": {"box": (1301, 812, 1513, 1014)},
+    }},
+    "hud-icons.png": {"bare": (0, 0, 2172, 30), "skip": [], "pieces": {
+        "icon_o2": {"box": (22, 52, 709, 695)}, "icon_star": {"box": (755, 52, 1406, 676)},
+        "icon_o2_low": {"box": (1450, 48, 2156, 700)},
     }},
 }
 
