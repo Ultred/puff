@@ -68,6 +68,17 @@ ANIMS = {
               "fps": 15, "loop": True, "align": "ball", "drop": {}},
     "charge": {"sheet": "puff_full_charge.png", "count": 1, "fps": None, "loop": False, "align": "ball", "drop": {},
                "clip": 900},
+    # FEVER versions of the puff-up, the boost and Mega's fierce and charging Puff (the same bodies with star eyes),
+    # shown in their place while FEVER is on (data/puff_rig.json "poses.variants").
+    "fever_puffup": {"sheet": "puff_fever_puffup.png", "count": 10, "rows": 2, "alpha_floor": 80, "fps": None,
+                     "loop": False, "align": "ball", "drop": {}, "by_size": True, "even": True},
+    "fever_boost": {"sheet": "puff_fever_boost.png", "count": 10, "rows": 2, "alpha_floor": 80,
+                    "order": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1], "fps": None, "loop": False, "align": "ball",
+                    "by_size": True, "even": True, "drop": {}},
+    "fever_fierce": {"sheet": "puff_fever_mega.png", "count": 2, "order": [1], "alpha_floor": 80, "fps": None,
+                     "loop": False, "align": "ball", "drop": {}, "clip": 900},
+    "fever_charge": {"sheet": "puff_fever_mega.png", "count": 2, "order": [2], "alpha_floor": 80, "fps": None,
+                     "loop": False, "align": "ball", "drop": {}, "clip": 900},
 }
 
 

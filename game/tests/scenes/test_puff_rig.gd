@@ -123,3 +123,57 @@ func test_fever_swaps_in_its_loops_small_and_big() -> void:
 			return p.begins_with(prefix) and (big or not p.begins_with("fever_big_")))
 		assert_gt(fever.size(), 2, "the FEVER loop should run through its drawings, saw %s" % [shown.keys()])
 		assert_false(body.stages.has(rig.pose), "Puff in FEVER showed his plain size drawing %s" % rig.pose)
+
+
+# While FEVER is on Puff never shows a plain face: idle loops, the puff-up, the boost and Mega all use their FEVER
+# paintings; FEVER starting mid-puff-up lands on the same size step of the FEVER puff-up.
+func test_fever_never_shows_a_plain_face() -> void:
+	var data: TuningData = TuningScript.load_all()
+	var body := PuffBody.new(data.table("puff_rig"))
+	var plain: Array = body.stages + body.deflate + ["fierce_0", "charge_0"]
+	var rig: PuffRig = RIG.instantiate()
+	add_child_autofree(rig)
+	var model := PuffModel.new(data, false)
+	rig.start(model)
+	var seen: Dictionary = {}
+	for i: int in roundi(7.0 / STEP):
+		var t: float = i * STEP
+		model.flow.level = data.whole("puff.flow.fever_level")
+		model.flow.fever = data.num("puff.flow.fever_s")
+		if i == roundi(4.0 / STEP):
+			model.start_mega()
+		model.step(false, t > 0.5 and t < 2.5 or t > 4.0 and t < 5.0, STEP)
+		model.oxygen.level = model.oxygen.capacity
+		for event: Dictionary in model.drain_events():
+			rig.react(event)
+		rig.show_puff(model, false, STEP)
+		seen[rig.pose.rstrip("0123456789")] = true
+		if rig.motion.fever > 0.5:
+			assert_false(plain.has(rig.pose), "FEVER showed the plain drawing %s at t=%.2f" % [rig.pose, t])
+	for kind: String in ["fever_", "fever_puffup_", "fever_boost_", "fever_big_", "fever_fierce_"]:
+		assert_has(seen, kind, "FEVER never showed its %s drawings" % kind)
+
+
+func test_fever_starting_mid_puff_up_keeps_the_size_step() -> void:
+	var data: TuningData = TuningScript.load_all()
+	var rig: PuffRig = RIG.instantiate()
+	add_child_autofree(rig)
+	var model := PuffModel.new(data, false)
+	rig.start(model)
+	var before: String = ""
+	for i: int in roundi(1.5 / STEP):
+		if i == 40:
+			before = rig.pose
+			model.flow.level = data.whole("puff.flow.fever_level")
+			model.flow.fever = data.num("puff.flow.fever_s")
+		model.step(false, true, STEP)
+		model.oxygen.level = model.oxygen.capacity
+		model.drain_events()
+		rig.show_puff(model, false, STEP)
+		if rig.motion.fever > 0.5 and before.begins_with("puffup_"):
+			var step: int = int(before.get_slice("_", 1))
+			assert_true(rig.pose.begins_with("fever_"), "FEVER didn't swap the puff-up drawing (%s)" % rig.pose)
+			assert_gte(int(rig.pose.get_slice("_", 2) if rig.pose.begins_with("fever_puffup") else "99"), step,
+				"FEVER's puff-up went back a size step: %s after %s" % [rig.pose, before])
+			return
+	fail_test("FEVER never came on during the puff-up")

@@ -63,11 +63,12 @@ func reset() -> void:
 	stretch_x = 1.0
 
 
-## `may_change` false (just after a cut) holds the swap as it is.
-func step(m: PuffMotion, dt: float, may_change: bool) -> void:
+## `may_change` false (just after a cut) holds the swap as it is. `flags` are the body's own states (inflating,
+## deflating) a swap may be kept off by ("not_while").
+func step(m: PuffMotion, dt: float, may_change: bool, flags: Dictionary = {}) -> void:
 	var was: int = _swap
 	if may_change:
-		_swap = _wanted(m)
+		_swap = _wanted(m, flags)
 	on = _swap >= 0
 	changed = 0
 	drew = false
@@ -96,18 +97,21 @@ func step(m: PuffMotion, dt: float, may_change: bool) -> void:
 	_step_glide(dt)
 
 
-# The first swap whose values all hold.
-func _wanted(m: PuffMotion) -> int:
+# The first swap whose values all hold and that none of the body's states it names keeps off.
+func _wanted(m: PuffMotion, flags: Dictionary) -> int:
 	for i: int in _cfg.size():
 		var entry: Dictionary = _cfg[i]
-		if _holds(m, entry["when"], i == _swap, 1.0) and _holds(m, entry.get("below", {}), i == _swap, -1.0):
-			return i
+		if not holds(m, entry["when"], i == _swap, 1.0) or not holds(m, entry.get("below", {}), i == _swap, -1.0):
+			continue
+		if (entry.get("not_while", []) as Array).any(func(flag: String) -> bool: return flags.get(flag, false)):
+			continue
+		return i
 	return -1
 
 
 # Every motion value named is past its enter level (or, for the swap on now, still past its leave level): above it
 # for side 1 ("when"), below it for side -1 ("below").
-static func _holds(m: PuffMotion, when: Dictionary, held: bool, side: float) -> bool:
+static func holds(m: PuffMotion, when: Dictionary, held: bool, side: float) -> bool:
 	for key: String in when:
 		var levels: Array = when[key]
 		if (float(m.get(key)) - float(levels[1] if held else levels[0])) * side < 0.0:

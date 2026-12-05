@@ -1485,5 +1485,665 @@
     "loop": false,
     "source": "art/approved/sprites/puff_full_charge.png",
     "dropped_frames": {}
+  },
+  "fever_puffup": {
+    "frames": [
+      {
+        "texture": "res://assets/cast/puff_anim/fever_puffup/0.png",
+        "size": [
+          280,
+          202
+        ],
+        "pivot": [
+          170.0,
+          113.0
+        ],
+        "radius": 84.6,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "source_frame": 1,
+        "source_rect": [
+          38,
+          110,
+          318,
+          312
+        ],
+        "sheet": "art/approved/sprites/puff_fever_puffup.png",
+        "size_range": [
+          0.0,
+          0.056
+        ],
+        "model_radius": 14.0
+      },
+      {
+        "texture": "res://assets/cast/puff_anim/fever_puffup/1.png",
+        "size": [
+          287,
+          222
+        ],
+        "pivot": [
+          164.0,
+          123.0
+        ],
+        "radius": 95.6,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "source_frame": 2,
+        "source_rect": [
+          372,
+          103,
+          659,
+          325
+        ],
+        "sheet": "art/approved/sprites/puff_fever_puffup.png",
+        "size_range": [
+          0.056,
+          0.167
+        ],
+        "model_radius": 18.9
+      },
+      {
+        "texture": "res://assets/cast/puff_anim/fever_puffup/2.png",
+        "size": [
+          301,
+          242
+        ],
+        "pivot": [
+          165.0,
+          132.0
+        ],
+        "radius": 105.3,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "source_frame": 3,
+        "source_rect": [
+          711,
+          90,
+          1012,
+          332
+        ],
+        "sheet": "art/approved/sprites/puff_fever_puffup.png",
+        "size_range": [
+          0.167,
+          0.278
+        ],
+        "model_radius": 23.8
+      },
+      {
+        "texture": "res://assets/cast/puff_anim/fever_puffup/3.png",
+        "size": [
+          311,
+          268
+        ],
+        "pivot": [
+          175.0,
+          141.0
+        ],
+        "radius": 114.4,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "source_frame": 4,
+        "source_rect": [
+          1064,
+          78,
+          1375,
+          346
+        ],
+        "sheet": "art/approved/sprites/puff_fever_puffup.png",
+        "size_range": [
+          0.278,
+          0.389
+        ],
+        "model_radius": 28.7
+      },
+      {
+        "texture": "res://assets/cast/puff_anim/fever_puffup/4.png",
+        "size": [
+          311,
+          299
+        ],
+        "pivot": [
+          169.0,
+          152.0
+        ],
+        "radius": 117.8,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "source_frame": 7,
+        "source_rect": [
+          359,
+          500,
+          670,
+          799
+        ],
+        "sheet": "art/approved/sprites/puff_fever_puffup.png",
+        "size_range": [
+          0.389,
+          0.5
+        ],
+        "model_radius": 33.6
+      },
+      {
+        "texture": "res://assets/cast/puff_anim/fever_puffup/5.png",
+        "size": [
+          319,
+          294
+        ],
+        "pivot": [
+          177.0,
+          149.0
+        ],
+        "radius": 120.5,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "source_frame": 6,
+        "source_rect": [
+          18,
+          510,
+          337,
+          804
+        ],
+        "sheet": "art/approved/sprites/puff_fever_puffup.png",
+        "size_range": [
+          0.5,
+          0.611
+        ],
+        "model_radius": 38.4
+      },
+      {
+        "texture": "res://assets/cast/puff_anim/fever_puffup/6.png",
+        "size": [
+          325,
+          297
+        ],
+        "pivot": [
+          183.0,
+          154.0
+        ],
+        "radius": 121.2,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "source_frame": 5,
+        "source_rect": [
+          1418,
+          64,
+          1743,
+          361
+        ],
+        "sheet": "art/approved/sprites/puff_fever_puffup.png",
+        "size_range": [
+          0.611,
+          0.722
+        ],
+        "model_radius": 43.3
+      },
+      {
+        "texture": "res://assets/cast/puff_anim/fever_puffup/7.png",
+        "size": [
+          323,
+          328
+        ],
+        "pivot": [
+          176.0,
+          172.0
+        ],
+        "radius": 123.7,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "source_frame": 8,
+        "source_rect": [
+          692,
+          485,
+          1015,
+          813
+        ],
+        "sheet": "art/approved/sprites/puff_fever_puffup.png",
+        "size_range": [
+          0.722,
+          0.833
+        ],
+        "model_radius": 48.2
+      },
+      {
+        "texture": "res://assets/cast/puff_anim/fever_puffup/8.png",
+        "size": [
+          330,
+          347
+        ],
+        "pivot": [
+          170.0,
+          181.0
+        ],
+        "radius": 132.0,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "source_frame": 9,
+        "source_rect": [
+          1040,
+          472,
+          1370,
+          819
+        ],
+        "sheet": "art/approved/sprites/puff_fever_puffup.png",
+        "size_range": [
+          0.833,
+          0.944
+        ],
+        "model_radius": 53.1
+      },
+      {
+        "texture": "res://assets/cast/puff_anim/fever_puffup/9.png",
+        "size": [
+          362,
+          396
+        ],
+        "pivot": [
+          190.0,
+          209.0
+        ],
+        "radius": 146.4,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "source_frame": 10,
+        "source_rect": [
+          1394,
+          448,
+          1756,
+          844
+        ],
+        "sheet": "art/approved/sprites/puff_fever_puffup.png",
+        "size_range": [
+          0.944,
+          1.0
+        ],
+        "model_radius": 58.0
+      }
+    ],
+    "fps": null,
+    "loop": false,
+    "source": "art/approved/sprites/puff_fever_puffup.png",
+    "dropped_frames": {}
+  },
+  "fever_boost": {
+    "frames": [
+      {
+        "texture": "res://assets/cast/puff_anim/fever_boost/0.png",
+        "size": [
+          227,
+          155
+        ],
+        "pivot": [
+          132.0,
+          84.0
+        ],
+        "radius": 66.2,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "source_frame": 10,
+        "source_rect": [
+          1281,
+          653,
+          1508,
+          808
+        ],
+        "sheet": "art/approved/sprites/puff_fever_boost.png",
+        "size_range": [
+          0.0,
+          0.056
+        ],
+        "model_radius": 14.0
+      },
+      {
+        "texture": "res://assets/cast/puff_anim/fever_boost/1.png",
+        "size": [
+          263,
+          180
+        ],
+        "pivot": [
+          155.0,
+          100.0
+        ],
+        "radius": 75.7,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "source_frame": 9,
+        "source_rect": [
+          970,
+          635,
+          1233,
+          815
+        ],
+        "sheet": "art/approved/sprites/puff_fever_boost.png",
+        "size_range": [
+          0.056,
+          0.167
+        ],
+        "model_radius": 18.9
+      },
+      {
+        "texture": "res://assets/cast/puff_anim/fever_boost/2.png",
+        "size": [
+          269,
+          190
+        ],
+        "pivot": [
+          153.0,
+          104.0
+        ],
+        "radius": 82.4,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "source_frame": 8,
+        "source_rect": [
+          660,
+          629,
+          929,
+          819
+        ],
+        "sheet": "art/approved/sprites/puff_fever_boost.png",
+        "size_range": [
+          0.167,
+          0.278
+        ],
+        "model_radius": 23.8
+      },
+      {
+        "texture": "res://assets/cast/puff_anim/fever_boost/3.png",
+        "size": [
+          276,
+          209
+        ],
+        "pivot": [
+          155.0,
+          114.0
+        ],
+        "radius": 90.5,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "source_frame": 7,
+        "source_rect": [
+          350,
+          616,
+          626,
+          825
+        ],
+        "sheet": "art/approved/sprites/puff_fever_boost.png",
+        "size_range": [
+          0.278,
+          0.389
+        ],
+        "model_radius": 28.7
+      },
+      {
+        "texture": "res://assets/cast/puff_anim/fever_boost/4.png",
+        "size": [
+          283,
+          225
+        ],
+        "pivot": [
+          160.0,
+          124.0
+        ],
+        "radius": 97.0,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "source_frame": 6,
+        "source_rect": [
+          28,
+          604,
+          311,
+          829
+        ],
+        "sheet": "art/approved/sprites/puff_fever_boost.png",
+        "size_range": [
+          0.389,
+          0.5
+        ],
+        "model_radius": 33.6
+      },
+      {
+        "texture": "res://assets/cast/puff_anim/fever_boost/5.png",
+        "size": [
+          266,
+          208
+        ],
+        "pivot": [
+          151.0,
+          114.0
+        ],
+        "radius": 90.8,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "source_frame": 5,
+        "source_rect": [
+          1260,
+          196,
+          1526,
+          404
+        ],
+        "sheet": "art/approved/sprites/puff_fever_boost.png",
+        "size_range": [
+          0.5,
+          0.611
+        ],
+        "model_radius": 38.4
+      },
+      {
+        "texture": "res://assets/cast/puff_anim/fever_boost/6.png",
+        "size": [
+          284,
+          225
+        ],
+        "pivot": [
+          164.0,
+          117.0
+        ],
+        "radius": 102.7,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "source_frame": 4,
+        "source_rect": [
+          948,
+          192,
+          1232,
+          417
+        ],
+        "sheet": "art/approved/sprites/puff_fever_boost.png",
+        "size_range": [
+          0.611,
+          0.722
+        ],
+        "model_radius": 43.3
+      },
+      {
+        "texture": "res://assets/cast/puff_anim/fever_boost/7.png",
+        "size": [
+          286,
+          258
+        ],
+        "pivot": [
+          153.0,
+          133.0
+        ],
+        "radius": 110.8,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "source_frame": 3,
+        "source_rect": [
+          645,
+          172,
+          931,
+          430
+        ],
+        "sheet": "art/approved/sprites/puff_fever_boost.png",
+        "size_range": [
+          0.722,
+          0.833
+        ],
+        "model_radius": 48.2
+      },
+      {
+        "texture": "res://assets/cast/puff_anim/fever_boost/8.png",
+        "size": [
+          290,
+          276
+        ],
+        "pivot": [
+          151.0,
+          143.0
+        ],
+        "radius": 115.4,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "source_frame": 2,
+        "source_rect": [
+          334,
+          153,
+          624,
+          429
+        ],
+        "sheet": "art/approved/sprites/puff_fever_boost.png",
+        "size_range": [
+          0.833,
+          0.944
+        ],
+        "model_radius": 53.1
+      },
+      {
+        "texture": "res://assets/cast/puff_anim/fever_boost/9.png",
+        "size": [
+          313,
+          326
+        ],
+        "pivot": [
+          157.0,
+          166.0
+        ],
+        "radius": 126.2,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "source_frame": 1,
+        "source_rect": [
+          8,
+          118,
+          321,
+          444
+        ],
+        "sheet": "art/approved/sprites/puff_fever_boost.png",
+        "size_range": [
+          0.944,
+          1.0
+        ],
+        "model_radius": 58.0
+      }
+    ],
+    "fps": null,
+    "loop": false,
+    "source": "art/approved/sprites/puff_fever_boost.png",
+    "dropped_frames": {}
+  },
+  "fever_fierce": {
+    "frames": [
+      {
+        "texture": "res://assets/cast/puff_anim/fever_fierce/0.png",
+        "size": [
+          818,
+          873
+        ],
+        "pivot": [
+          407.0,
+          450.0
+        ],
+        "radius": 339.4,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "source_frame": 1,
+        "source_rect": [
+          11,
+          7,
+          829,
+          880
+        ],
+        "sheet": "art/approved/sprites/puff_fever_mega.png"
+      }
+    ],
+    "fps": null,
+    "loop": false,
+    "source": "art/approved/sprites/puff_fever_mega.png",
+    "dropped_frames": {}
+  },
+  "fever_charge": {
+    "frames": [
+      {
+        "texture": "res://assets/cast/puff_anim/fever_charge/0.png",
+        "size": [
+          805,
+          601
+        ],
+        "pivot": [
+          472.0,
+          311.0
+        ],
+        "radius": 255.1,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "source_frame": 2,
+        "source_rect": [
+          927,
+          156,
+          1732,
+          757
+        ],
+        "sheet": "art/approved/sprites/puff_fever_mega.png"
+      }
+    ],
+    "fps": null,
+    "loop": false,
+    "source": "art/approved/sprites/puff_fever_mega.png",
+    "dropped_frames": {}
   }
 }

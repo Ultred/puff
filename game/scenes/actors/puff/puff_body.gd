@@ -31,6 +31,8 @@ var played: bool = false
 var _grow: StageBlend
 var _shrink: StageBlend
 var _swaps: BodySwaps
+var _variants: BodyVariants
+var _full_a: float
 var _cfg: Dictionary
 var _on: bool = false
 var _was_puffing: bool = false
@@ -52,6 +54,11 @@ func _init(cfg: Dictionary) -> void:
 	_shrink = StageBlend.new(shrink, cfg["blend"], bool(_cfg["flipbook"]))
 	_swaps = BodySwaps.new(rules)
 	swaps = _swaps.names
+	_variants = BodyVariants.new(rules)
+	for name: String in _variants.names:
+		if not swaps.has(name):
+			swaps.append(name)
+	_full_a = float(rules["full_a"])
 	_hold_s = float(rules["swap_hold_s"])
 
 
@@ -60,6 +67,7 @@ func reset(a: float) -> void:
 	_grow.reset(a)
 	_shrink.reset(a)
 	_swaps.reset()
+	_variants.reset()
 	_on = false
 	_was_puffing = false
 	_mix = 0.0
@@ -91,7 +99,9 @@ func step(m: PuffMotion, puffing: bool, dt: float) -> void:
 	lead = deflate[_shrink.top] if _mix >= 0.5 else stages[_grow.top]
 	_since_cut += dt
 	# A swap waits "swap_hold_s" after any cut, so two never come close together.
-	_swaps.step(m, dt, _since_cut >= _hold_s)
+	var flags: Dictionary = {"inflating": puffing and a < _full_a, "deflating": _mix >= 0.5}
+	_swaps.step(m, dt, _since_cut >= _hold_s, flags)
+	_variants.step(m)
 	if _swaps.changed != 0:
 		played = true
 		flipped = _swaps.changed
@@ -100,10 +110,15 @@ func step(m: PuffMotion, puffing: bool, dt: float) -> void:
 	elif _swaps.on or _since_cut < _hold_s:
 		# Under a swap, or just after a cut, a size frame changing behind it is not a new picture.
 		flipped = 0
+	if _variants.changed:
+		# Into or out of a variant (FEVER on or off): the same size step's other painting, cut inside a squash.
+		played = true
+		flipped = 1
 	if flipped != 0:
 		_since_cut = 0.0
 	if _swaps.on:
 		lead = _swaps.lead
+	lead = _variants.shown(lead)
 	stretch_x = _swaps.stretch_x
 	glide_tilt_deg = _swaps.glide_tilt_deg
 	glide_bob = _swaps.glide_bob
@@ -114,6 +129,8 @@ func step(m: PuffMotion, puffing: bool, dt: float) -> void:
 func alpha_of(name: String) -> float:
 	if _swaps.on:
 		return 1.0 if name == lead else 0.0
+	# A variant drawing shows with its plain drawing's weight; a plain one it stands in for doesn't show.
+	name = _variants.source(name)
 	# The deflate frames draw on top: they fade in over a solid body, which then fades out under them.
 	var i: int = stages.find(name)
 	if i >= 0:

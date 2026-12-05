@@ -22,14 +22,20 @@
       { "strip": "puff.charge", "when": { "dash": [0.5, 0.3] }, "stretch_x": 1.25 },
       { "strip": "puff.charge", "when": { "a": [0.95, 0.9], "speed": [0.95, 0.85] }, "stretch_x": 1.25 },
       { "strip": "puff.fierce", "when": { "mega": [0.25, 0.2] } },
-      { "strip": "puff.fever_big", "when": { "fever": [0.5, 0.3], "a": [0.6, 0.5] }, "fps": 12,
+      { "strip": "puff.fever_big", "when": { "fever": [0.5, 0.3], "a": [0.6, 0.5] }, "not_while": ["inflating", "deflating"], "fps": 12,
         "glide": { "tilt_deg": 5, "bob_r": 0.05, "squash": 0.03, "ease_s": 0.25 } },
-      { "strip": "puff.fever", "when": { "fever": [0.5, 0.3] }, "below": { "a": [0.6, 0.6] }, "fps": 15,
+      { "strip": "puff.fever", "when": { "fever": [0.5, 0.3] }, "below": { "a": [0.6, 0.6] }, "not_while": ["inflating", "deflating"],
+        "fps": 15,
         "glide": { "tilt_deg": 5, "bob_r": 0.05, "squash": 0.03, "ease_s": 0.25 } }
     ],
     "bridges": [
       { "from": "puff.charge", "to": "puff.fierce", "strip": "puff.charge_fierce", "fps": 15 }
     ],
+    "variants": [
+      { "when": { "fever": [0.5, 0.3] }, "map": { "puff.puffup": "puff.fever_puffup", "puff.boost": "puff.fever_boost",
+        "puff.fierce": "puff.fever_fierce", "puff.charge": "puff.fever_charge" } }
+    ],
+    "full_a": 0.97,
     "swap_hold_s": 0.3,
     "reaction_wait_s": 0.3,
     "overlays": [
