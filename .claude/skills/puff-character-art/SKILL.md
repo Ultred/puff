@@ -17,7 +17,7 @@ Rules: `CLAUDE.md` (art), `docs/art/STYLE.md`, `docs/art/CHARACTERS.md`. Researc
 1. "Create an image." first (or it may only answer in text; if it stalls: "Please generate that ... image now.").
 2. Name the reference and what to keep: "EXACTLY the X from the FIRST image in this chat (same colours, hand-painted style, ink and texture; not smoother)".
 3. Restate the character's fixed details every time (Puff: yellow, few orange-brown spots, orange fins, one buck tooth, curled tail, huge eyes).
-4. Edits: "change ONLY X; keep everything else". Blinks and mouths are edits of the approved pose; cut out only the eye or mouth.
+4. Expressions are WHOLE drawings (the developer, 2026-12-05): one image per expression, an edit of the approved pose ("keep EVERYTHING, change ONLY the face to X; eyes stay as big as the reference"), used whole in the game. Never cut eyes or mouths out to paste on another drawing. One expression per render keeps it large and on-model; multi-cell face sheets drift.
 5. Sprite strips: one row, equal cells, the anchor point (hinge, bell top, base) at the SAME place in every cell, flat plain WHITE background, no text, no props, small even changes; one strip in one pass.
 
 ## Checks before it goes in

@@ -34,13 +34,13 @@
   },
   "face": {
     "seed": 3,
-    "blink": { "every_s": [2.0, 5.0], "double_chance": 0.2, "double_gap_s": 0.12, "half_s": 0.04, "closed_s": 0.07 },
+    "blink": { "every_s": [100000.0, 100000.0], "double_chance": 0.0, "double_gap_s": 0.12, "half_s": 0.04, "closed_s": 0.07 },
     "mood_hold_s": 0.5,
     "moods": [
-      { "when": "fever", "enter": 0.5, "leave": 0.2, "priority": 1, "eyes": ["star_eyes"], "mouth": ["ecstatic", "eager"] },
-      { "when": "gasp", "enter": 0.5, "leave": 0.2, "priority": 2, "eyes": ["shocked"], "mouth": ["shocked"],
+      { "when": "fever", "enter": 0.5, "leave": 0.2, "priority": 1, "eyes": [], "mouth": [] },
+      { "when": "gasp", "enter": 0.5, "leave": 0.2, "priority": 2, "eyes": [], "mouth": [],
         "cue": "gasp", "cue_every_s": [0.8, 1.6] },
-      { "when": "mega", "enter": 0.5, "leave": 0.2, "priority": 3, "eyes": ["fierce"], "mouth": ["fierce", "wild"] }
+      { "when": "mega", "enter": 0.5, "leave": 0.2, "priority": 3, "eyes": [], "mouth": [] }
     ]
   },
   "size_spring": { "freq": 20, "damping": 0.5 },
