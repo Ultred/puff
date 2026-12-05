@@ -75,6 +75,8 @@ ANIMS = {
     "fever_boost": {"sheet": "puff_fever_boost.png", "count": 10, "rows": 2, "alpha_floor": 80,
                     "order": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1], "fps": None, "loop": False, "align": "ball",
                     "by_size": True, "even": True, "drop": {}},
+    "fever_charge_fierce": {"sheet": "puff_fever_charge_to_fierce.png", "count": 5, "alpha_floor": 80, "fps": 15,
+                            "loop": False, "align": "ball", "drop": {}, "clip": 900},
     "fever_fierce": {"sheet": "puff_fever_mega.png", "count": 2, "order": [1], "alpha_floor": 80, "fps": None,
                      "loop": False, "align": "ball", "drop": {}, "clip": 900},
     "fever_charge": {"sheet": "puff_fever_mega.png", "count": 2, "order": [2], "alpha_floor": 80, "fps": None,

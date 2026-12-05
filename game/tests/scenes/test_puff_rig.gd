@@ -131,6 +131,8 @@ func test_fever_never_shows_a_plain_face() -> void:
 	var data: TuningData = TuningScript.load_all()
 	var body := PuffBody.new(data.table("puff_rig"))
 	var plain: Array = body.stages + body.deflate + ["fierce_0", "charge_0"]
+	for n: int in 5:
+		plain.append("charge_fierce_%d" % n)
 	var rig: PuffRig = RIG.instantiate()
 	add_child_autofree(rig)
 	var model := PuffModel.new(data, false)
@@ -142,7 +144,8 @@ func test_fever_never_shows_a_plain_face() -> void:
 		model.flow.fever = data.num("puff.flow.fever_s")
 		if i == roundi(4.0 / STEP):
 			model.start_mega()
-		model.step(false, t > 0.5 and t < 2.5 or t > 4.0 and t < 5.0, STEP)
+		model.mega.meter = maxf(model.mega.meter, 40.0) if t > 4.0 else model.mega.meter
+		model.step(false, t > 0.5 and t < 2.5 or t > 4.0 and t < 5.0 or t > 6.0, STEP)
 		model.oxygen.level = model.oxygen.capacity
 		for event: Dictionary in model.drain_events():
 			rig.react(event)
@@ -150,7 +153,8 @@ func test_fever_never_shows_a_plain_face() -> void:
 		seen[rig.pose.rstrip("0123456789")] = true
 		if rig.motion.fever > 0.5:
 			assert_false(plain.has(rig.pose), "FEVER showed the plain drawing %s at t=%.2f" % [rig.pose, t])
-	for kind: String in ["fever_", "fever_puffup_", "fever_boost_", "fever_big_", "fever_fierce_"]:
+	for kind: String in ["fever_", "fever_puffup_", "fever_boost_", "fever_big_", "fever_fierce_", "fever_charge_",
+		"fever_charge_fierce_"]:
 		assert_has(seen, kind, "FEVER never showed its %s drawings" % kind)
 
 
