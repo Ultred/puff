@@ -6,6 +6,8 @@ extends SceneTree
 
 const OUT := "../build/ui/o2_life_frames/"
 const FLOW_OUT := "../build/ui/flow_frames/"
+const DRAIN_OUT := "../build/ui/drain_frames/"
+const DRAIN_FRAMES := 560
 const FLOW_BEATS: Dictionary = {
 	0: {"flow": 0}, 30: {"flow": 1}, 55: {"flow": 2}, 80: {"flow": 3}, 105: {"flow": 4}, 130: {"flow": 5},
 	260: {"fever": true}, 380: {"fever": false}, 420: {"flow": 3}, 500: {"flow": 0}, 600: {},
@@ -26,6 +28,7 @@ const BEATS: Dictionary = {
 }
 
 var _flow: bool = false
+var _drain: bool = false
 var _hud: Node
 var _frame: int = 0
 var _state: Dictionary = {"score": 12340, "distance": 846, "pearls": 12, "flow": 2, "fever": false}
@@ -33,6 +36,7 @@ var _state: Dictionary = {"score": 12340, "distance": 846, "pearls": 12, "flow":
 
 func _initialize() -> void:
 	_flow = OS.get_cmdline_user_args().has("flow")
+	_drain = OS.get_cmdline_user_args().has("drain")
 
 
 func _process(_delta: float) -> bool:
@@ -45,6 +49,9 @@ func _process(_delta: float) -> bool:
 		root.add_child(_hud)
 		return false
 	var beats: Dictionary = FLOW_BEATS if _flow else BEATS
+	if _drain:
+		_state["o2"] = _drain_o2(_frame)
+		beats = {0: {}, DRAIN_FRAMES: {}}
 	if beats.has(_frame):
 		_state.merge(beats[_frame], true)
 		if _flow and _frame == 260:
@@ -53,10 +60,19 @@ func _process(_delta: float) -> bool:
 			_hud.call("pop_status", "bonk", Vector2(230, 270), 30.0)
 	_hud.call("show_state", _state)
 	if _frame % EVERY == 0:
-		ShotUtil.shot(root, FLOW_OUT if _flow else OUT, "f%03d" % (_frame / EVERY))
+		ShotUtil.shot(root, DRAIN_OUT if _drain else (FLOW_OUT if _flow else OUT), "f%03d" % (_frame / EVERY))
 	if _frame == 30:
 		ShotUtil.shot(root, "../build/ui/", "o2_life_idle")
 	_frame += 1
 	if _frame > int(beats.keys()[-1]):
 		quit()
 	return false
+
+
+## A slow drain, a hit at 330 (a quarter of the bar), more draining, a gulp at 450, draining on.
+func _drain_o2(frame: int) -> float:
+	if frame < 330:
+		return 1.0 - 0.5 * minf(float(frame) / 300.0, 1.0)
+	if frame < 450:
+		return 0.25 - 0.13 * float(frame - 330) / 120.0
+	return 0.52 - 0.03 * float(frame - 450) / 110.0

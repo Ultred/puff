@@ -45,6 +45,9 @@ var _hold: float = 0.0
 var _flash: float = 0.0
 var _glow: float = 0.0
 var _slosh: float = 0.0
+var _speed: float = 0.0
+var _moving: float = 0.0
+var _wet: float = 0.0
 
 
 func _ready() -> void:
@@ -70,6 +73,9 @@ func _ready() -> void:
 	_shader.set_shader_parameter(&"ghost_lighten", UiTokens.num("o2_life.ghost_lighten"))
 	_shader.set_shader_parameter(&"glow_width", UiTokens.num("o2_life.glow_width"))
 	_shader.set_shader_parameter(&"slosh_speed", UiTokens.num("o2_life.slosh_speed"))
+	var edge: Dictionary = UiTokens.data().table("theme")["o2_life"]["drain"]
+	for key: String in ["curve", "soft", "foam", "foam_w", "trail_w", "trail_alpha"]:
+		_shader.set_shader_parameter(StringName(key), float(edge[key]))
 	material = _shader
 	_shown = value
 	_ghost = value
@@ -111,7 +117,6 @@ func _change(v: float) -> void:
 	var hit_min: float = UiTokens.num("o2_life.hit_min")
 	if change < 0.0:
 		_ghost = maxf(_ghost, _shown)
-		_shown = minf(_shown, v)
 		if -change >= hit_min:
 			_hold = UiTokens.num("o2_life.ghost_delay_s")
 			dropped.emit(-change)
@@ -124,7 +129,10 @@ func _change(v: float) -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
-	_shown += (value - _shown) * (1.0 - exp(-delta / UiTokens.num("o2_life.rise_ease_s")))
+	var before: float = _shown
+	var ease_s: float = UiTokens.num("o2_life.rise_ease_s" if value > _shown else "o2_life.drain.fall_ease_s")
+	_shown += (value - _shown) * (1.0 - exp(-delta / ease_s))
+	_motion(_shown - before, delta)
 	if _hold > 0.0:
 		_hold -= delta
 	else:
@@ -134,6 +142,16 @@ func _process(delta: float) -> void:
 	_glow = move_toward(_glow, 0.0, delta * UiTokens.num("o2_life.glow_strength") / UiTokens.num("o2_life.glow_s"))
 	_slosh += (slosh_target - _slosh) * (1.0 - exp(-delta / UiTokens.num("o2_life.slosh_ease_s")))
 	_show()
+
+
+## How much the level is moving now (0 still .. 1 quickly), eased so the lean and the sloshing settle when it stops, and
+## the wet trail left behind it, which dries over drain.wet_s.
+func _motion(change: float, delta: float) -> void:
+	var cfg: Dictionary = UiTokens.data().table("theme")["o2_life"]["drain"]
+	var rate: float = change / maxf(delta, 0.0001)
+	_speed += (rate - _speed) * (1.0 - exp(-delta / float(cfg["lean_ease_s"])))
+	_moving = clampf(absf(_speed) * float(cfg["move_k"]), 0.0, 1.0)
+	_wet = maxf(_wet - delta / float(cfg["wet_s"]), _moving if _speed < 0.0 else 0.0)
 
 
 func _show() -> void:
@@ -147,5 +165,10 @@ func _show() -> void:
 	_shader.set_shader_parameter(&"flash", _flash)
 	_shader.set_shader_parameter(&"glow", maxf(_glow, steady))
 	_shader.set_shader_parameter(&"lift", steady)
-	_shader.set_shader_parameter(&"slosh", _slosh)
+	var cfg: Dictionary = UiTokens.data().table("theme")["o2_life"]["drain"]
+	var shaking: bool = _alarm and _target < float(cfg["tremble_below"])
+	_shader.set_shader_parameter(&"slosh", _slosh + _moving * float(cfg["slosh_move"]))
+	_shader.set_shader_parameter(&"tilt", signf(_speed) * _moving * float(cfg["tilt_max"]))
+	_shader.set_shader_parameter(&"trail", _wet * float(cfg["trail"]))
+	_shader.set_shader_parameter(&"tremble", float(cfg["tremble"]) if shaking else 0.0)
 	_shader.set_shader_parameter(&"clock", _clock)

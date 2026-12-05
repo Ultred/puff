@@ -155,6 +155,8 @@ func _build_bubbles() -> void:
 		b.size = Vector2.ONE * side
 		# Spread across the full fill and out of step with each other, from the bubble's index alone.
 		b.set_meta(&"x", (float(i) + 0.5 * fposmod(float(i) * 0.37, 1.0) + 0.25) / float(count))
+		# Some hug the water's edge instead (their x is how far behind it).
+		b.set_meta(&"edge", i < int(cfg["edge_count"]))
 		b.set_meta(&"period", lerpf(float(cfg["rise_s"][0]), float(cfg["rise_s"][1]), fposmod(float(i) * 0.71, 1.0)))
 		b.set_meta(&"phase", fposmod(float(i) * 0.43, 1.0))
 		_clip.add_child(b)
@@ -173,5 +175,7 @@ func _rise_bubbles() -> void:
 		var u: float = fposmod(_clock / float(b.get_meta(&"period")) + float(b.get_meta(&"phase")), 1.0)
 		var sway: float = sin(u * TAU * 2.0 + float(b.get_meta(&"phase")) * TAU) * float(cfg["sway_px"])
 		var x: float = float(b.get_meta(&"x")) * full + sway
+		if b.get_meta(&"edge"):
+			x = _clip.size.x - float(cfg["edge_px"]) * (0.2 + float(b.get_meta(&"x"))) + sway
 		b.position = Vector2(x, lerpf(_clip.size.y, -b.size.y, u))
 		b.modulate.a = sin(PI * u) * float(cfg["alpha"])
