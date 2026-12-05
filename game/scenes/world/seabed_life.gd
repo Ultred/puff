@@ -6,6 +6,8 @@ extends Node2D
 ## number, so a run repeats but no two stretches look alike. One instance draws one side of the sand ("behind": half
 ## sunk, a layer before the sand band; "front": seated on it, with shadows); the two layers read the same cells.
 
+## Optional weight_at(screen x) -> 0..1 for each piece (a biome's share of the look there); unset = all shown.
+var weight_at: Callable
 var _cfg: Dictionary
 var _front: bool
 var _seabed: Seabed
@@ -14,7 +16,7 @@ var _shadows := ContactShadows.new()
 
 
 func setup(spec: Dictionary) -> void:
-	_cfg = Tuning.data.table("depth")["sand_life"]
+	_cfg = spec.get("life", Tuning.data.table("depth")["sand_life"])
 	_front = String(spec["side"]) == "front"
 	if _front:
 		_shadows.setup(_cfg["shadow"])
@@ -41,7 +43,11 @@ func show_life(seabed: Seabed, distance: float, t: float) -> void:
 			_cells[k] = _build(k)
 		for node: Node in _cells[k]:
 			_move(node, t)
-			if _front and node is Sprite2D and not node.has_meta(&"bubble"):
+			var weight: float = float(weight_at.call(node.position.x - distance)) if weight_at.is_valid() else 1.0
+			(node as Sprite2D).self_modulate.a = weight
+			if not node.has_meta(&"bubble"):
+				(node as Sprite2D).visible = weight > 0.0
+			if _front and node is Sprite2D and not node.has_meta(&"bubble") and weight > 0.0:
 				casters.append(Vector3(node.position.x - distance, node.position.y, float(node.get_meta(&"width"))))
 				drops.append(float(node.get_meta(&"drop")))
 	if _front:

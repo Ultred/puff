@@ -114,7 +114,11 @@ func set_haze(on: bool) -> void:
 
 ## Fades each piece by weight_at(x) (0..1) at the screen x of its copy nearest the view, hiding those at 0; uses
 ## self_modulate so it stacks with fade_over.
+## Sand life takes the callable and applies it as it builds. Sand life takes the callable and applies it as it builds.
 func fade_by(weight_at: Callable) -> void:
+	if _life != null:
+		_life.weight_at = weight_at
+		return
 	var span: float = period * get_global_transform().get_scale().x
 	for child: Node in get_children():
 		var s := child as Sprite2D

@@ -53,6 +53,10 @@ func test_past_the_fade_it_is_all_reef() -> void:
 		assert_eq(_biomes.weight(0, _m(metres)), 0.0)
 
 
-func test_the_reef_is_exactly_the_depth_layers() -> void:
-	for spec: Dictionary in Kit.tuning().list("depth.layers"):
-		assert_eq(_biomes.layer_spec(1, spec), spec)
+func test_the_reef_is_exactly_the_depth_data() -> void:
+	for spec: Dictionary in Kit.tuning().list("depth.layers") + Kit.tuning().list("depth.front"):
+		var made: Dictionary = _biomes.layer_spec(1, spec)
+		if spec["kind"] == "sand_life":
+			assert_eq(made["life"], Kit.tuning().table("depth")["sand_life"])
+			made.erase("life")
+		assert_eq(made, spec, String(spec["id"]))

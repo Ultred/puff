@@ -1,5 +1,5 @@
 {
-  "note": "The biome journey, look only (docs/game/RULES.md 'Biomes'): biomes in run order; each after the first fades in over fade_m from from_m. 'layers' overrides keys of the data/depth.json layer with that id (image, props, sway, haze, value...); the reef overrides nothing, so it is exactly depth.json.",
+  "note": "The biome journey, look only (docs/game/RULES.md 'Biomes'): biomes in run order; each after the first fades in over fade_m from from_m. 'layers' overrides keys of the data/depth.json layer with that id (image, props, sway, haze, value...); 'sand_life' overrides keys of the data/depth.json \"sand_life\" table (the small life on the sand, both sand layers); the reef overrides nothing, so it is exactly depth.json.",
   "biomes": [
     {"id": "bay", "from_m": 0, "fade_m": 0, "layers": {
       "far": {"image": "world.bay_far"},
@@ -8,7 +8,19 @@
         "props": ["world.bay_eelgrass", "world.bay_piling", "world.bay_tyre",
                   "world.bay_anchor", "world.bay_mussel_rock", "world.bay_lobster_trap"],
         "sway": {"world.bay_eelgrass": {"deg": 2.0, "period_s": [4.0, 5.5]}}
+      },
+      "occluders": {
+        "props": ["world.bay_eelgrass", "world.bay_piling", "world.bay_mussel_rock", "world.bay_tyre"],
+        "period": 14000, "count": 2,
+        "sway": {"world.bay_eelgrass": {"deg": 1.5, "period_s": [4.5, 6.0]}}
       }
+    }, "sand_life": {
+      "pieces": [
+        {"art": "world.bay_eelgrass", "width_px": [38, 58], "sink_px": [2, 6], "sway_deg": 3.0, "sway_s": [3.2, 4.6], "weight": 4, "bubbly": 0.25},
+        {"art": "world.bay_mussel_rock", "width_px": [50, 80], "sink_px": [6, 12], "sway_deg": 0.0, "sway_s": [4, 5], "weight": 3, "bubbly": 0.0},
+        {"art": "world.bay_anchor", "width_px": [44, 66], "sink_px": [4, 9], "sway_deg": 0.0, "sway_s": [4, 5], "weight": 1, "bubbly": 0.0},
+        {"art": "world.bay_tyre", "width_px": [44, 62], "sink_px": [4, 9], "sway_deg": 0.0, "sway_s": [4, 5], "weight": 1, "bubbly": 0.0}
+      ]
     }},
     {"id": "reef", "from_m": 600, "fade_m": 100, "layers": {}}
   ]

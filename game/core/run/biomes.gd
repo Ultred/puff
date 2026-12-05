@@ -7,11 +7,13 @@ extends RefCounted
 
 var list: Array = []
 var _px_per_metre: float
+var _sand_life: Dictionary
 
 
 func _init(tuning: TuningData) -> void:
 	list = tuning.list("biomes.biomes")
 	_px_per_metre = tuning.num("score.px_per_metre")
+	_sand_life = tuning.table("depth")["sand_life"]
 	assert(not list.is_empty() and float(list[0]["from_m"]) == 0.0, "the first biome starts the run")
 
 
@@ -44,16 +46,22 @@ func at(distance: float) -> String:
 	return String(list[best]["id"])
 
 
-## True when any biome overrides the depth layer with this id (it is then built once per biome).
-func varies(layer_id: String) -> bool:
+## True when any biome overrides this depth layer (it is then built once per biome): by its id, or, for a sand-life
+## layer, through a biome's "sand_life" table.
+func varies(spec: Dictionary) -> bool:
 	for biome: Dictionary in list:
-		if biome["layers"].has(layer_id):
+		if biome["layers"].has(String(spec["id"])) or (spec["kind"] == "sand_life" and biome.has("sand_life")):
 			return true
 	return false
 
 
-## Biome i's version of a depth layer spec: the spec with the biome's overrides for that layer laid over it.
+## Biome i's version of a depth layer spec: the spec with the biome's overrides for that layer laid over it. A sand-life
+## layer also gets "life", the data/depth.json "sand_life" table with the biome's own "sand_life" keys laid over it.
 func layer_spec(i: int, spec: Dictionary) -> Dictionary:
 	var out: Dictionary = spec.duplicate()
 	out.merge(list[i]["layers"].get(String(spec["id"]), {}), true)
+	if spec["kind"] == "sand_life":
+		var life: Dictionary = _sand_life.duplicate()
+		life.merge(list[i].get("sand_life", {}), true)
+		out["life"] = life
 	return out

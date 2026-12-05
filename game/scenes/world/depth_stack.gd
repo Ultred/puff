@@ -21,7 +21,7 @@ func build(specs: Array, depth: Dictionary, skip: Array = [], biomes: Biomes = n
 	for layer_spec: Dictionary in specs:
 		if skip.has(layer_spec["effect"]):
 			continue
-		if biomes != null and biomes.varies(String(layer_spec["id"])):
+		if biomes != null and biomes.varies(layer_spec):
 			for b: int in biomes.list.size():
 				_add(biomes.layer_spec(b, layer_spec), depth, b)
 		else:
@@ -63,10 +63,15 @@ func show_at(distance: float, speed_share: float, puff_y: float, t: float, on: D
 		_wraps[i].position = pivot * (Vector2.ONE - scale)
 		layer.set_smear(feel)
 		layer.set_haze(on["haze"])
-		layer.show_at(distance, not on["speeds"], rise, t)
-		if _biome_of[i] >= 0 and layer.spec["kind"] == "props":
+		if _biome_of[i] >= 0 and _per_piece(layer):
 			var biome: int = _biome_of[i]
 			layer.fade_by(func(x: float) -> float: return _biomes.weight(biome, distance + x))
+		layer.show_at(distance, not on["speeds"], rise, t)
+
+
+## True for layers whose pieces each fade by their own place (props and sand life), not the layer as a whole.
+func _per_piece(layer: DepthLayer) -> bool:
+	return layer.spec["kind"] == "props" or layer.spec["kind"] == "sand_life"
 
 
 ## Shows a biome's copy of a layer by that biome's part of the look at distance; false when it is out of sight. An
@@ -77,7 +82,7 @@ func _blend(i: int, distance: float) -> bool:
 	if biome < 0:
 		return true
 	var layer: DepthLayer = layers[i]
-	if layer.spec["kind"] == "props":
+	if _per_piece(layer):
 		return true
 	var weight: float = _biomes.weight(biome, distance)
 	layer.modulate.a = _biomes.share(biome, distance) if layer.spec["kind"] == "image" else weight
