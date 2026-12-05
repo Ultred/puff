@@ -83,9 +83,9 @@ func _shake(delta: float) -> void:
 	if _shake_t >= length:
 		_board.position = _board_rest
 		return
-	var k: float = 1.0 - _shake_t / length
-	var phase: float = TAU * _shake_t * UiTokens.num("o2_life.shake_hz")
-	_board.position = _board_rest + Vector2(sin(phase), 0.6 * cos(phase * 1.31)) * UiTokens.num("o2_life.shake_px") * k * k
+	_board.position = _board_rest + Ease.shake(
+		_shake_t, length, UiTokens.num("o2_life.shake_hz"), UiTokens.num("o2_life.shake_px"), 0.6
+	)
 
 
 # A small scale bounce with overshoot: out, back past rest, then settled.
@@ -131,13 +131,7 @@ func _full() -> void:
 ## Sparkles flying out from `at` (in `bar`'s own px) and fading.
 func _burst(bar: Control, at: Vector2, count: int, side: float, reach: float, seconds: float) -> void:
 	for i: int in count:
-		var spark := TextureRect.new()
-		spark.texture = _spark
-		spark.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		spark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		spark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		spark.size = Vector2.ONE * side
-		spark.pivot_offset = spark.size * 0.5
+		var spark: TextureRect = UiArt.glint(_spark, side)
 		spark.position = at - spark.size * 0.5
 		bar.add_child(spark)
 		var angle: float = TAU * (float(i) + 0.37 * float(i % 2)) / float(count)

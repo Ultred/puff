@@ -99,13 +99,7 @@ func _build_sparks() -> void:
 	var art: Texture2D = ArtSprite.texture_of("vfx.sparkles")
 	var cfg: Dictionary = _cfg["sparkles"]
 	for i: int in int(cfg["count"]):
-		var spark := TextureRect.new()
-		spark.texture = art
-		spark.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		spark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		spark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		spark.size = Vector2.ONE * float(cfg["size_px"])
-		spark.pivot_offset = spark.size * 0.5
+		var spark: TextureRect = UiArt.glint(art, float(cfg["size_px"]))
 		add_child(spark)
 		_sparks.append(spark)
 

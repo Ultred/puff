@@ -51,13 +51,13 @@ func step(busy: bool, dt: float) -> void:
 		pulse = sin(PI * u) if u < 1.0 else 0.0
 		if u >= 1.0:
 			_pulse_t = -1.0
-	var ease_k: float = 1.0 - exp(-dt / float(_wander_cfg["ease_s"]))
+	var ease_s: float = float(_wander_cfg["ease_s"])
 	for i: int in _now.size():
 		_until_aim[i] -= dt
 		if _until_aim[i] <= 0.0:
 			_aim[i] = _rng.randf_range(-1.0, 1.0)
 			_until_aim[i] = _gap(_wander_cfg["every_s"])
-		_now[i] += (_aim[i] - _now[i]) * ease_k
+		_now[i] = Ease.toward(_now[i], _aim[i], dt, ease_s)
 	_publish()
 
 

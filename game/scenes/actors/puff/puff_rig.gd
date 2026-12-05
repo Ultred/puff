@@ -16,8 +16,6 @@ const BODY := "body"
 @export var fever_color: Color = Color.WHITE
 @export var mega_color: Color = Color.WHITE
 @export var gasp_color: Color = Color.WHITE
-@export var placeholder_fill: Color = Color.WHITE
-@export var placeholder_line: Color = Color.BLACK
 
 var motion: PuffMotion
 var poses := PuffPoses.new()
@@ -56,7 +54,7 @@ func _ready() -> void:
 	for name: String in _body.stages + _body.deflate + _body.swaps + PosePicker.wanted(_cfg):
 		if not wanted.has(name):
 			wanted.append(name)
-	poses.build(_shape, wanted, placeholder_fill, placeholder_line, data, drive)
+	poses.build(_shape, wanted, data, drive)
 	_swap = PoseSwap.new(_cfg["swap"])
 	_cues = PuffCues.new(_cfg)
 	_shield.setup(_cfg["shield"], data)

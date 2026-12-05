@@ -39,13 +39,15 @@ RIM = 2  # px of soft edge kept outside the solid body
 # number on from the first's; "by_size" anims are shown by the model's size, so their frames are sorted small to big
 # and each gets the size range its ball radius stands for.
 ANIMS = {
-    # The 6 approved sizes with the 5 halfway drawings between them (source frames 7-11): P0 I1 P1 I2 P2 I3 P3 I4 P4
-    # I5 P5, cross-faded by size.
-    "puffup": {"sheet": "puff_puffup.png", "count": 6, "more": [("puff_puffup_inbetweens.png", 5)],
-               "order": [1, 7, 2, 8, 3, 9, 4, 10, 5, 11, 6], "fps": None, "loop": False, "align": "ball",
-               "drop": {}, "by_size": True},
-    # Big spiky to small in eight evenly shrinking drawings, played as the flipbook after a big puff is let go.
-    "boost": {"sheet": "puff_boost_even.png", "count": 8, "fps": None, "loop": False, "align": "ball",
+    # One painting of the whole inflate, 10 drawings in two rows of 5, the body growing evenly and the face changing
+    # step by step (grin, smile, lips pressed, small "o", big "o"); spaced evenly over the size.
+    "puffup": {"sheet": "puff_puffup_smooth.png", "count": 10, "rows": 2, "fps": None, "loop": False, "align": "ball",
+               "drop": {}, "by_size": True, "even": True},
+    # The same painting as the puff-up, the other way: big spiky "o" to small grinning Puff in 10 evenly shrinking
+    # drawings (two rows of 5), played as the flipbook after a big puff is let go; listed small to big. The render
+    # has a faint glow haze round each fish, so alpha under "alpha_floor" is dropped before the cut.
+    "boost": {"sheet": "puff_boost_smooth.png", "count": 10, "rows": 2, "alpha_floor": 80,
+              "order": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1], "fps": None, "loop": False, "align": "ball",
               "by_size": True, "even": True, "drop": {}},
     "swim": {"sheet": "puff_swim.png", "count": 8, "fps": 12, "loop": True, "align": "face", "drop": {}},
     # Whole-body drawings swapped in for the full size (data/puff_rig.json "poses.swaps"); "clip" reaches the whole
@@ -162,7 +164,8 @@ def size_ranges(frames: list[dict], ordered: bool = False, even: bool = False) -
 def cut_anim(name: str, spec: dict) -> list[dict]:
     frames = []
     for sheet, count in [(spec["sheet"], spec["count"])] + spec.get("more", []):
-        frames += cut_sheet(name, sheet, count, len(frames), spec.get("clip", 300))
+        frames += cut_sheet(name, sheet, count, len(frames), spec.get("clip", 300), spec.get("rows", 1),
+                            spec.get("alpha_floor", 0))
     if spec["align"] == "face":
         register(frames)
     else:
@@ -171,15 +174,21 @@ def cut_anim(name: str, spec: dict) -> list[dict]:
     return frames
 
 
-def cut_sheet(name: str, sheet: str, count: int, first: int, clip: int) -> list[dict]:
+def cut_sheet(name: str, sheet: str, count: int, first: int, clip: int, rows: int = 1, floor: int = 0) -> list[dict]:
     img = Image.open(SRC / sheet)
     transparent = has_alpha(img)
-    whole = np.asarray(img.convert("RGBA"))
+    whole = np.asarray(img.convert("RGBA")).copy()
+    # A transparent render's haze (a faint glow round the drawing) is cleared, so only the inked body is cut.
+    whole[whole[..., 3] < floor] = 0
     a = whole[..., :3].astype(np.float32)
     bg = None if transparent else matting.background(a)
     masks, dropped = alpha_frames(whole, count) if transparent else find_frames(a, bg, count)
     for msg in dropped:
         print(f"  {name}: dropped a loose mark of {msg}")
+    if rows > 1:
+        # A sheet of several rows reads left to right, top row first.
+        height = a.shape[0] / rows
+        masks.sort(key=lambda m: (int(nd.center_of_mass(m)[0] // height), nd.center_of_mass(m)[1]))
     frames = []
     for n, mask in enumerate(masks, first + 1):
         rgba, (l, t) = cut_alpha(whole, mask) if transparent else cut(a, bg, mask)
@@ -210,12 +219,11 @@ def write(name: str, spec: dict, frames: list[dict]) -> dict:
         # One scale for the whole loop, so the drawings' own small size changes don't boil on screen.
         entry["radius"] = round(float(np.median([f["radius"] for f in frames])), 1)
         # Each frame is drawn the same size as the others: by the loop's radius, scaled with the square root of the
-        # frame's body area against the median, so a drawing painted a little bigger doesn't pulse (its own ball radius
-        # is kept as "ball_radius").
+        # frame's body area against the median, so a drawing painted a little bigger doesn't pulse.
         areas = [float((f["rgba"][..., 3] > 128).sum()) for f in frames]
         for item, area in zip(entry["frames"], areas):
             scale = float(np.sqrt(area / np.median(areas)))
-            item["ball_radius"], item["radius"] = item["radius"], round(entry["radius"] * scale, 1)
+            item["radius"] = round(entry["radius"] * scale, 1)
     entry["source"] = f"art/approved/sprites/{spec['sheet']}"
     entry["dropped_frames"] = {str(k): v for k, v in spec["drop"].items()}
     return entry

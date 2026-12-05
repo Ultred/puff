@@ -88,8 +88,7 @@ func test_the_cut_has_every_size_stage() -> void:
 	var poses := PuffPoses.new()
 	var body := PuffBody.new(cfg)
 	var wanted: Array[String] = body.stages + body.deflate + body.swaps + PosePicker.wanted(cfg)
-	poses.build(holder, wanted, Color.WHITE, Color.BLACK, data, BendDrive.new(data.table("bend.drive")))
-	assert_eq(poses.is_placeholder, not FileAccess.file_exists(PuffPoses.PATH), "placeholders only until the cut lands")
+	poses.build(holder, wanted, data, BendDrive.new(data.table("bend.drive")))
 	for pose: String in body.stages + body.deflate + body.swaps:
 		assert_true(poses.has(pose), "the cut has no %s frame for Puff" % pose)
 	for sprite: Node2D in poses.sprites:
@@ -97,7 +96,7 @@ func test_the_cut_has_every_size_stage() -> void:
 	# Every pose with a weight map is bent, so the idle life shows on it.
 	for key: String in (data.table("bend.poses") as Dictionary).keys():
 		var pose: String = key.get_slice("/", 1)
-		if not poses.is_placeholder and poses.has(pose):
+		if poses.has(pose):
 			assert_not_null(poses.bend_of(pose), "pose %s has a weight map but shows as a flat sprite" % pose)
 
 

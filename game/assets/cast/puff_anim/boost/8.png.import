@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://hqm8onq7rxft"
-path="res://.godot/imported/puffup_10.png-9b00299e3093f4c383ff87168d039669.ctex"
+uid="uid://b4fbixr61tfrl"
+path="res://.godot/imported/8.png-c07bdcc1ccd882ce8d1c3bd84fa43f06.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/cast/bend/puff/puffup_10.png"
-dest_files=["res://.godot/imported/puffup_10.png-9b00299e3093f4c383ff87168d039669.ctex"]
+source_file="res://assets/cast/puff_anim/boost/8.png"
+dest_files=["res://.godot/imported/8.png-c07bdcc1ccd882ce8d1c3bd84fa43f06.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

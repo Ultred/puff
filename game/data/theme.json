@@ -1,22 +1,16 @@
 {
   "colors": {
     "ink": "#3A2320",
-    "plank": "#B8763E",
     "plank_light": "#E2B27A",
     "dark_wood": "#7A4A24",
     "cream": "#FFF4DC",
     "sticker": "#FFFFFF",
-    "red": "#D9482B",
     "yellow": "#FFC93C",
     "water": "#3A9BD9",
     "water_shine": "#BFE9FA",
     "track": "#2A3B4A",
     "gold": "#F2B630",
     "gold_shine": "#FFE2A8",
-    "kelp": "#6E9B3A",
-    "deep": "#1F4F86",
-    "rope": "#D8B676",
-    "pearl": "#F4EEF2",
     "warn": "#E8402A",
     "low_air": "#0B1E3A",
     "air_pale": "#CFF4FF",
@@ -65,8 +59,6 @@
     "small_scale": 5
   },
   "sizes": {
-    "pad": 10,
-    "gap": 8,
     "button_h": 64,
     "plank_content": [
       16,

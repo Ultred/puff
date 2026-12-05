@@ -11,7 +11,7 @@ const VIGNETTE := preload("res://scenes/world/vignette.gdshader")
 ## its light; null until a world is built.
 static var floor_grade: ShaderMaterial
 
-## Effect id -> shown (data/depth.json "effects"); the run hides run_off, the depth test toggles them all.
+## Effect id -> shown (data/depth.json "effects"); the run hides run_off.
 var on: Dictionary = {}
 var back := DepthStack.new()
 var front := DepthStack.new()

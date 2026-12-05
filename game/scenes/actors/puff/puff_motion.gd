@@ -1,7 +1,7 @@
 class_name PuffMotion
 extends RefCounted
 ## The rig's continuous values: smoothed model readings, the always-on breath, reaction springs and tints.
-## Reads the model, never writes it; reactions kick springs from wherever they are (R1, R3, R6, R7, R11).
+## Reads the model, never writes it; reactions kick springs from wherever they are.
 
 ## Shown radius (follows the model, Mega included).
 var r: float
@@ -206,5 +206,4 @@ func _step_springs(model: PuffModel, dt: float) -> void:
 
 
 func _ease(value: float, target: float, key: String, dt: float) -> float:
-	var tau: float = float(_smooth[key])
-	return value + (target - value) * (1.0 - exp(-dt / tau)) if tau > 0.0 else target
+	return Ease.toward(value, target, dt, float(_smooth[key]))

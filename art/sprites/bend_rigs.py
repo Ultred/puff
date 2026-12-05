@@ -123,7 +123,9 @@ def rig(texture: Path, pivot: tuple[float, float], radius: float, weights: str, 
     # Fins are the orange pieces with the tail's zone cut out, so a fin touching the curl doesn't swing it.
     yy, xx = np.mgrid[: alpha.shape[0], : alpha.shape[1]]
     tail_zone = np.hypot(xx - at_x, yy - ty) < r * 1.6
-    pieces, n = nd.label(nd.binary_opening(orange(rgb) & alpha & ~tail_zone, iterations=2))
+    # A fin's painted ribs split its orange into strips; closing over them first keeps each fin one piece.
+    fin_paint = nd.binary_closing(orange(rgb) & alpha, structure=np.ones((5, 5))) & alpha
+    pieces, n = nd.label(nd.binary_opening(fin_paint & ~tail_zone, iterations=2))
     found = []
     for k in range(1, n + 1):
         m = pieces == k

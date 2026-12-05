@@ -130,7 +130,7 @@ func _process(delta: float) -> void:
 	_clock += delta
 	var before: float = _shown
 	var ease_s: float = UiTokens.num("o2_life.rise_ease_s" if value > _shown else "o2_life.drain.fall_ease_s")
-	_shown += (value - _shown) * (1.0 - exp(-delta / ease_s))
+	_shown = Ease.toward(_shown, value, delta, ease_s)
 	_motion(_shown - before, delta)
 	if _hold > 0.0:
 		_hold -= delta
@@ -139,7 +139,7 @@ func _process(delta: float) -> void:
 	_ghost = maxf(_ghost, _shown)
 	_flash = move_toward(_flash, 0.0, delta * UiTokens.num("o2_life.flash_amount") / UiTokens.num("o2_life.flash_s"))
 	_glow = move_toward(_glow, 0.0, delta * UiTokens.num("o2_life.glow_strength") / UiTokens.num("o2_life.glow_s"))
-	_slosh += (slosh_target - _slosh) * (1.0 - exp(-delta / UiTokens.num("o2_life.slosh_ease_s")))
+	_slosh = Ease.toward(_slosh, slosh_target, delta, UiTokens.num("o2_life.slosh_ease_s"))
 	_show()
 
 
@@ -148,7 +148,7 @@ func _process(delta: float) -> void:
 func _motion(change: float, delta: float) -> void:
 	var cfg: Dictionary = UiTokens.data().table("theme")["o2_life"]["drain"]
 	var rate: float = change / maxf(delta, 0.0001)
-	_speed += (rate - _speed) * (1.0 - exp(-delta / float(cfg["lean_ease_s"])))
+	_speed = Ease.toward(_speed, rate, delta, float(cfg["lean_ease_s"]))
 	_moving = clampf(absf(_speed) * float(cfg["move_k"]), 0.0, 1.0)
 	_wet = maxf(_wet - delta / float(cfg["wet_s"]), _moving if _speed < 0.0 else 0.0)
 

@@ -42,9 +42,4 @@ func pulse() -> void:
 
 ## Where the play layer sits this frame: a few px and gone within shake_s.
 func shake_offset() -> Vector2:
-	var length: float = float(_shake["s"])
-	if _shake_t >= length:
-		return Vector2.ZERO
-	var k: float = 1.0 - _shake_t / length
-	var phase: float = TAU * _shake_t * float(_shake["hz"])
-	return Vector2(sin(phase), 0.7 * cos(phase * 1.31)) * float(_shake["px"]) * k * k
+	return Ease.shake(_shake_t, float(_shake["s"]), float(_shake["hz"]), float(_shake["px"]), 0.7)

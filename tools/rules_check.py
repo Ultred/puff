@@ -84,7 +84,7 @@ def find_impure_core() -> list[str]:
     return problems
 
 
-ROOT_FILES = {".git", "CLAUDE.md", "PRODUCT.md", "CHANGELOG.md", "check.py", ".gitignore", ".gitattributes", ".editorconfig", ".gdlintrc", ".mcp.json"}
+ROOT_FILES = {".git", "CLAUDE.md", "PRODUCT.md", "CHANGELOG.md", "check.py", ".gitignore", ".gitattributes", ".editorconfig", ".gdlintrc"}
 ROOT_DIRS = {"game", "design", "docs", "plan", "art", "audio", "tools", "build", "store", "trailer", ".claude", ".git", ".secrets", "__pycache__"}
 GAME_DIRS = {"autoload", "core", "data", "scenes", "ui", "platform", "assets", "tests", "tools", "addons", "android", ".godot"}
 

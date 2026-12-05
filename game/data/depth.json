@@ -1,16 +1,16 @@
 {
-  "note": "The painted world behind and in front of the run (scenes/world/sea_world.gd, docs/research/depth-and-atmosphere.md); tools/depth_test.tscn toggles each effect. Every number is a proposal to measure on the Redmi.",
+  "note": "The painted world behind and in front of the run (scenes/world/sea_world.gd, docs/research/depth-and-atmosphere.md). Every number is a proposal to measure on the Redmi.",
   "run_off": ["shafts", "caustics"],
   "effects": [
-    {"id": "speeds", "label": "parallax speeds (off: every layer at 1.0)"},
-    {"id": "haze", "label": "water haze shader"},
-    {"id": "occluders", "label": "foreground occluders (fade over Puff)"},
-    {"id": "particles", "label": "particles at three depths"},
-    {"id": "shafts", "label": "light shafts (stand-in until the painted shafts on black are rendered)"},
-    {"id": "caustics", "label": "caustics (stand-in until the painted caustics on black are rendered)"},
-    {"id": "shadows", "label": "contact shadows (stand-in until the painted smudge is rendered)"},
-    {"id": "drift", "label": "background drift with height + zoom with speed"},
-    {"id": "vignette", "label": "vignette"}
+    {"id": "speeds"},
+    {"id": "haze"},
+    {"id": "occluders"},
+    {"id": "particles"},
+    {"id": "shafts"},
+    {"id": "caustics"},
+    {"id": "shadows"},
+    {"id": "drift"},
+    {"id": "vignette"}
   ],
   "haze": {
     "top": [0.247, 0.478, 0.522],

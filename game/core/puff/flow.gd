@@ -73,7 +73,7 @@ func track_release(puffing: bool, size_amount: float, mega: bool, now: float, dt
 	return chained
 
 
-## One FLOW step up; also what P3's dodges and full sets call.
+## One FLOW step up; also what a dodge or a full set calls.
 func add() -> void:
 	if _cooldown > 0.0:
 		return

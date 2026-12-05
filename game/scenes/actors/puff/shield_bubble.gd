@@ -24,8 +24,7 @@ var _cfg: Dictionary
 var _body := Node2D.new()
 var _drip := ShieldDrip.new()
 var _sheen := ShaderMaterial.new()
-var _lag_x: Spring
-var _lag_y: Spring
+var _soft: ShieldSoftBody
 var _size: Spring
 var _sized: bool = false
 var _worn: ArtSprite
@@ -44,9 +43,7 @@ var _fade_t: float = 0.0
 func setup(cfg: Dictionary, data: TuningData) -> void:
 	_cfg = cfg
 	_squash = Spring.new(cfg["squash"], 1.0)
-	var soft: Dictionary = cfg["soft"]
-	_lag_x = Spring.new(soft["spring"], 0.0)
-	_lag_y = Spring.new(soft["spring"], 0.0)
+	_soft = ShieldSoftBody.new(cfg["soft"])
 	_size = Spring.new(cfg["size_spring"], 0.0)
 	add_child(_body)
 	_sheen.shader = SHEEN
@@ -77,8 +74,7 @@ func reset() -> void:
 	_glow = 0.0
 	_fade_t = 0.0
 	_squash.settle(1.0)
-	_lag_x.settle(0.0)
-	_lag_y.settle(0.0)
+	_soft.reset()
 	_sized = false
 	_body.transform = Transform2D.IDENTITY
 	_drip.reset()
@@ -170,7 +166,7 @@ func step(radius: float, amount: float, stretch_x: float, travel: Vector2, dt: f
 	else:
 		_fade_t = 0.0
 	var size: float = _size.value * float(_cfg["ring_r"])
-	_step_soft(travel, size, dt)
+	_body.transform = _soft.step(travel, size, dt)
 	for sprite: ArtSprite in _all():
 		sprite.visible = false
 	match phase:
@@ -232,21 +228,3 @@ func _breath() -> Vector2:
 		var at: float = TAU * float(wave["hz"]) * _t
 		out += float(wave["amp"]) * Vector2(sin(at), sin(at + lag))
 	return out
-
-
-# The soft body: a spring on Puff's travel. It stretches the bubble along the way he goes and moves it back against it,
-# so it trails him; a turn swings the spring through round and out the other way, then it settles.
-func _step_soft(travel: Vector2, size: float, dt: float) -> void:
-	var soft: Dictionary = _cfg["soft"]
-	var gain := Vector2(float(soft["gain"][0]), float(soft["gain"][1]))
-	var want: Vector2 = (travel * gain).limit_length(float(soft["max"]))
-	_lag_x.target = want.x
-	_lag_y.target = want.y
-	_lag_x.step(dt)
-	_lag_y.step(dt)
-	var lag := Vector2(_lag_x.value, _lag_y.value)
-	var axis := Transform2D(lag.angle(), Vector2.ZERO)
-	var stretch := Transform2D(0.0, Vector2(1.0 + lag.length(), 1.0 / (1.0 + lag.length())), 0.0, Vector2.ZERO)
-	var shape: Transform2D = axis * stretch * axis.affine_inverse()
-	shape.origin = -lag * float(soft["trail_r"]) * size
-	_body.transform = shape

@@ -1,6 +1,6 @@
 class_name PopProbe
 extends RefCounted
-## The pop test (R14): drives the real PuffModel and Puff's rig through a scripted run, then a seeded chaos pass,
+## The pop test: drives the real PuffModel and Puff's rig through a scripted run, then a seeded chaos pass,
 ## and flags any pose sprite whose place, scale or alpha jumps between two 60 Hz frames, and any jump of the ball
 ## (centre, radius, heading), the swap frame included. A picture may appear or go only on a swap; a fast scale
 ## change or turn only on a frame a reaction kicked a spring. Scale is measured net of the shown radius, which may

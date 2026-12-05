@@ -21,9 +21,7 @@ var shown: Vector2 = Vector2.ZERO
 static func entry(art: String) -> Dictionary:
 	if _manifest.is_empty():
 		for path: String in MANIFESTS:
-			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-			assert(parsed is Dictionary, "%s is missing or not an object: run its art/ cutting script" % path)
-			_manifest.merge(parsed)
+			_manifest.merge(ArtManifest.read(path))
 	var parts: PackedStringArray = art.split(".")
 	assert(parts.size() == 2 and _manifest.get(parts[0], {}).has(parts[1]), "no piece %s in %s" % [art, MANIFESTS])
 	return _manifest[parts[0]][parts[1]]

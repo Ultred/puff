@@ -14,9 +14,8 @@ const POSES_PATH := "res://assets/cast/poses.json"
 ## The pose's entry in assets/cast/poses.json (texture, pivot, radius, angle), or {} when it is missing. A pose named
 ## "<anim>_<n>" that poses.json lacks is frame n of the character's cut strip <anim> (FrameAnim), drawn facing right.
 static func pose_entry(character: String, pose: String) -> Dictionary:
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(POSES_PATH))
-	var cast: Variant = (parsed as Dictionary).get(character, {}) if parsed is Dictionary else {}
-	if cast is Dictionary and (cast as Dictionary).has(pose):
+	var cast: Dictionary = ArtManifest.read(POSES_PATH).get(character, {})
+	if cast.has(pose):
 		return cast[pose]
 	var split: int = pose.rfind("_")
 	var id: String = "%s.%s" % [character, pose.left(split)]

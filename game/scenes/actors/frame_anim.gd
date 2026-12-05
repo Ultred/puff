@@ -32,10 +32,7 @@ static func anim(id: String) -> Dictionary:
 	var parts: PackedStringArray = id.split(".")
 	assert(parts.size() == 2 and ANIM_MANIFESTS.has(parts[0]), "no manifest for %s" % id)
 	if not _anims.has(parts[0]):
-		var path: String = ANIM_MANIFESTS[parts[0]]
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-		assert(parsed is Dictionary, "%s is missing or not an object: run its art/ cutting script" % path)
-		_anims[parts[0]] = parsed
+		_anims[parts[0]] = ArtManifest.read(ANIM_MANIFESTS[parts[0]])
 	assert((_anims[parts[0]] as Dictionary).has(parts[1]), "no animation %s in %s" % [id, ANIM_MANIFESTS[parts[0]]])
 	return _anims[parts[0]][parts[1]]
 
@@ -51,7 +48,7 @@ static func has(id: String) -> bool:
 ## The animations in one manifest ("puff").
 static func anim_names(group: String) -> Array:
 	if not _anims.has(group):
-		_anims[group] = JSON.parse_string(FileAccess.get_file_as_string(ANIM_MANIFESTS[group]))
+		_anims[group] = ArtManifest.read(ANIM_MANIFESTS[group])
 	return (_anims[group] as Dictionary).keys()
 
 

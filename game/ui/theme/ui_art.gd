@@ -12,10 +12,7 @@ static var _textures: Dictionary = {}
 ## The manifest entry of a piece: texture, size and pivot in source px, nine-slice margins, fill span.
 static func entry(piece: StringName) -> Dictionary:
 	if _manifest.is_empty():
-		var path: String = UiTokens.text("art.manifest")
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-		assert(parsed is Dictionary, "%s is missing or not an object: run art/ui_kit/cut_ui.py" % path)
-		_manifest = parsed
+		_manifest = ArtManifest.read(UiTokens.text("art.manifest"))
 	assert(_manifest.has(String(piece)), "no UI piece %s in the kit manifest" % piece)
 	return _manifest[String(piece)]
 
@@ -97,4 +94,16 @@ static func icon(piece: StringName, side: float) -> TextureRect:
 	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	rect.custom_minimum_size = Vector2(side, side)
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return rect
+
+
+## A square picture `side` logic px wide that turns about its middle and ignores the mouse (a sparkle).
+static func glint(art: Texture2D, side: float) -> TextureRect:
+	var rect := TextureRect.new()
+	rect.texture = art
+	rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rect.size = Vector2.ONE * side
+	rect.pivot_offset = rect.size * 0.5
 	return rect
