@@ -61,7 +61,7 @@ func step(feel: float, blend: float, dt: float) -> void:
 		return
 	if -rate >= float(_cfg["stop_rate"]):
 		break_up()
-	var want: float = smoothstep(float(_cfg["from"]), float(_cfg["to"]), feel)
+	var want: float = Ease.curve(_cfg["levels"], feel)
 	want *= smoothstep(float(_cfg["after_blend"]), 1.0, blend)
 	amount = move_toward(amount, want, float(_cfg["per_s" if want > amount else "out_per_s"]) * dt)
 	var flare: Dictionary = _cfg["flare"]

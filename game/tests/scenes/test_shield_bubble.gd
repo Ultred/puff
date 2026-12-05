@@ -313,6 +313,17 @@ func test_the_bow_wave_only_shows_at_speed_and_eases_in() -> void:
 	assert_lte(top, 0.45, "the bow wave should stay subtle")
 
 
+func test_fever_shows_a_fainter_bow_wave_than_mega() -> void:
+	var fever: Array = _shielded(false)
+	fever[1].speed_feel = 0.75
+	_run(fever[1], fever[0], 3.0)
+	var mega: Array = _at_speed()
+	var fever_amount: float = (fever[1] as PuffRig).shield().speed_look().bow.amount
+	var mega_amount: float = (mega[1] as PuffRig).shield().speed_look().bow.amount
+	assert_gt(fever_amount, 0.2, "FEVER should show a faint bow wave")
+	assert_lt(fever_amount, mega_amount * 0.7, "FEVER's bow wave should be fainter than Mega's")
+
+
 # Runs the rig `frames` steps, returning what the bow wave drew each step: "loop", "break<n>" or "none".
 func _bow_frames(rig: PuffRig, model: PuffModel, frames: int) -> Array[String]:
 	var bow: ShieldBow = rig.shield().speed_look().bow

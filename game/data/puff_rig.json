@@ -167,7 +167,7 @@
       "fade_share": 0.25
     },
     "bow": {
-      "anim": "vfx.shield_bow_wide", "fps": 11, "from": 0.8, "to": 0.95, "after_blend": 0.95, "per_s": 2.5, "out_per_s": 5.0,
+      "anim": "vfx.shield_bow_wide", "fps": 11, "levels": [[0.72, 0.0], [0.75, 0.45], [0.95, 1.0]], "after_blend": 0.95, "per_s": 2.5, "out_per_s": 5.0,
       "stop_rate": 2.5, "min_break": 0.15, "break_anim": "vfx.shield_bow_breakup", "break_fps": 22, "break_drift_r": 0.5,
       "height_r": 1.9, "gap_r": 0.06, "scale_from": 0.85, "alpha": 0.32, "sway_r": 0.08, "tilt_deg": 7,
       "breath": [{ "amp": 0.035, "hz": 1.3 }],
