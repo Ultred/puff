@@ -195,6 +195,144 @@
       6.0
     ]
   },
+  "flow_1": {
+    "texture": "res://assets/ui_kit/flow_1.png",
+    "size": [
+      278,
+      279
+    ],
+    "pivot": [
+      139.9,
+      139.9
+    ]
+  },
+  "flow_2": {
+    "texture": "res://assets/ui_kit/flow_2.png",
+    "size": [
+      295,
+      248
+    ],
+    "pivot": [
+      147.7,
+      125.2
+    ]
+  },
+  "flow_3": {
+    "texture": "res://assets/ui_kit/flow_3.png",
+    "size": [
+      308,
+      343
+    ],
+    "pivot": [
+      157.6,
+      186.7
+    ]
+  },
+  "flow_4": {
+    "texture": "res://assets/ui_kit/flow_4.png",
+    "size": [
+      325,
+      228
+    ],
+    "pivot": [
+      163.0,
+      115.2
+    ]
+  },
+  "flow_5": {
+    "texture": "res://assets/ui_kit/flow_5.png",
+    "size": [
+      383,
+      390
+    ],
+    "pivot": [
+      192.9,
+      198.4
+    ]
+  },
+  "flow_6": {
+    "texture": "res://assets/ui_kit/flow_6.png",
+    "size": [
+      315,
+      299
+    ],
+    "pivot": [
+      150.8,
+      150.5
+    ]
+  },
+  "gauge": {
+    "texture": "res://assets/ui_kit/gauge.png",
+    "size": [
+      2109,
+      399
+    ],
+    "pivot": [
+      1100.3,
+      200.4
+    ],
+    "tube": [
+      554,
+      103,
+      1967,
+      217
+    ],
+    "groove": [
+      604,
+      272,
+      1738,
+      332
+    ],
+    "porthole": [
+      267.5,
+      201.5,
+      121
+    ]
+  },
+  "gauge_gold": {
+    "texture": "res://assets/ui_kit/gauge_gold.png",
+    "size": [
+      1158,
+      77
+    ],
+    "pivot": [
+      578.0,
+      38.5
+    ]
+  },
+  "gauge_icon": {
+    "texture": "res://assets/ui_kit/gauge_icon.png",
+    "size": [
+      265,
+      236
+    ],
+    "pivot": [
+      127.3,
+      113.8
+    ]
+  },
+  "gauge_icon_low": {
+    "texture": "res://assets/ui_kit/gauge_icon_low.png",
+    "size": [
+      266,
+      237
+    ],
+    "pivot": [
+      128.2,
+      114.3
+    ]
+  },
+  "gauge_water": {
+    "texture": "res://assets/ui_kit/gauge_water.png",
+    "size": [
+      1337,
+      125
+    ],
+    "pivot": [
+      669.5,
+      62.7
+    ]
+  },
   "icon_o2": {
     "texture": "res://assets/ui_kit/icon_o2.png",
     "size": [

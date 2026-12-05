@@ -83,7 +83,7 @@ func _shake(delta: float) -> void:
 # A small scale bounce with overshoot: out, back past rest, then settled.
 func _springs(delta: float) -> void:
 	_bounce_t += delta
-	_pulse_scale(_water, _bounce_t, UiTokens.num("o2_life.bounce_s"), UiTokens.num("o2_life.bounce_scale"))
+	_pulse_scale(_board, _bounce_t, UiTokens.num("o2_life.bounce_s"), UiTokens.num("o2_life.bounce_scale"))
 	_pop_t += delta
 	_pulse_scale(_mega, _pop_t, UiTokens.num("o2_life.mega.pop_s"), UiTokens.num("o2_life.mega.pop_scale"))
 

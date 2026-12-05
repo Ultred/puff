@@ -129,7 +129,17 @@
     "mega_span": 0.8,
     "o2_icon": 36,
     "mega_icon": 16,
-    "status_top": 64
+    "status_top": 64,
+    "gauge_w": 280,
+    "gauge_icon": 0.94
+  },
+  "flow_life": {
+    "note": "How the FLOW bubbles move (ui/components/flow_pips.gd). ref_px: the full bubble's width in the sheet; cell_alpha_N: how see-through the glassy drawings (1 empty, 2 half) are.",
+    "ref_px": 308, "cell_alpha_1": 0.55, "cell_alpha_2": 0.8,
+    "gain": {"from_scale": 0.85, "half_s": 0.07, "squash_s": 0.09, "settle_s": 0.4, "pop": 0.2, "stagger_s": 0.07},
+    "loss": {"half_s": 0.14, "sigh_s": 0.2, "sigh": [1.1, 0.86], "stagger_s": 0.12},
+    "bob": {"px": 1.4, "hz": 0.7, "phase": 0.9},
+    "fever": {"flash_s": 0.24, "flash_hz": 6, "burst_s": 0.5, "burst_scale": [0.6, 1.4], "pulse": 0.05, "pulse_hz": 1.6}
   },
   "o2_life": {
     "note": "How the HUD O2 and Mega bars come alive (ui/components/o2_life.gd, meter_bar.gd): a drop of hit_min or more is a hit, a rise of gain_min or more a gulp; hit_words are the status words that also count as a hit (a bonk, a shield saving Puff).",
@@ -138,13 +148,13 @@
     "flash_s": 0.25, "flash_amount": 0.75,
     "ghost_delay_s": 0.3, "ghost_rate": 0.9, "ghost_lighten": 0.5,
     "rise_ease_s": 0.22,
-    "bounce_scale": 0.07, "bounce_s": 0.4,
+    "bounce_scale": 0.04, "bounce_s": 0.4,
     "glow_s": 0.5, "glow_width": 0.025, "glow_strength": 0.8,
     "slosh_idle": 0.003, "slosh_boost": 0.01, "slosh_ease_s": 0.4, "slosh_speed": 2.6,
-    "band": [0.34, 0.66],
-    "bubbles": {"count": 5, "size_px": [8, 12], "rise_s": [2.4, 4.2], "alpha": 0.85, "sway_px": 1.5},
+    "band": [0.2, 0.8],
+    "bubbles": {"count": 5, "size_px": [5, 8], "rise_s": [2.4, 4.2], "alpha": 0.85, "sway_px": 1.5},
     "low": {"pulse_hz": 1.4, "pulse_amp": 0.55, "shiver_px": 1.2, "shiver_deg": 3.0, "shiver_hz": 26.0},
-    "mega": {"glow": 0.55, "glow_hz": 1.1, "full_at": 0.999, "pop_scale": 0.15, "pop_s": 0.4,
+    "mega": {"glow": 0.3, "glow_hz": 1.1, "full_at": 0.999, "pop_scale": 0.15, "pop_s": 0.4,
              "sparkles": 6, "spark_px": 13, "spark_reach_px": 24, "spark_s": 0.55},
     "gulp_sparkles": {"count": 3, "spark_px": 7, "reach_px": 12, "s": 0.4}
   },

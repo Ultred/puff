@@ -1,9 +1,9 @@
 class_name O2Board
-extends HBoxContainer
-## The O2 and Mega meters top-left: the blue bubbles icon, then the kit's long O2 bar (water revealed by amount) as
-## tall as a HUD board, with the star and the thin gold Mega bar tucked under it (hud.mega_span of the water's length).
-## During the low-O2 alarm the bubbles cross-fade to the red ones and shiver while the water pulses red; O2Life
-## (hits, gulps, bubbles, the full Mega pop) does the rest.
+extends Control
+## The air gauge top-left, one painted piece (the plank, its porthole, the O2 tube and the Mega groove with the star):
+## the blue bubble icon sits in the porthole behind the frame, the water strip fills the tube and the gold strip the
+## groove, each revealed by amount (MeterBar). During the low-O2 alarm the bubbles cross-fade to the red ones and
+## shiver while the water pulses red; O2Life (hits, gulps, bubbles, the full Mega pop) does the rest.
 
 var water := MeterBar.new()
 var mega := MeterBar.new()
@@ -17,47 +17,42 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	add_theme_constant_override(&"separation", int(UiTokens.size(&"gap_tight")))
-	var board_h: float = UiTokens.hud(&"board_h")
-	var icon_side: float = UiTokens.hud(&"o2_icon")
-	var icons := Control.new()
-	icons.custom_minimum_size = Vector2(icon_side, board_h)
-	icons.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	icons.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	for piece: StringName in [&"icon_o2", &"icon_o2_low"]:
-		var icon: TextureRect = UiArt.icon(piece, icon_side)
-		icon.size = Vector2(icon_side, icon_side)
-		icon.position.y = (board_h - icon_side) * 0.5
-		icons.add_child(icon)
-		_low_icon = icon
+	var entry: Dictionary = UiArt.entry(&"gauge")
+	var source := Vector2(float(entry["size"][0]), float(entry["size"][1]))
+	var k: float = UiTokens.hud(&"gauge_w") / source.x
+	custom_minimum_size = source * k
+	size = source * k
+	var porthole: Array = entry["porthole"]
+	var side: float = float(porthole[2]) * 2.0 * k * UiTokens.hud(&"gauge_icon")
+	for piece: StringName in [&"gauge_icon", &"gauge_icon_low"]:
+		var icon: TextureRect = UiArt.icon(piece, side)
+		icon.size = Vector2(side, side)
+		icon.position = Vector2(float(porthole[0]), float(porthole[1])) * k - icon.size * 0.5
+		add_child(icon)
 		_icon_list.append(icon)
+		_low_icon = icon
 	_low_icon.modulate.a = 0.0
-	add_child(icons)
-	var meters := VBoxContainer.new()
-	meters.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	meters.add_theme_constant_override(&"separation", int(-UiTokens.hud(&"mega_tuck")))
-	add_child(meters)
-	var o2_size: Array = UiArt.entry(&"bar_o2")["size"]
-	water.divisor = float(o2_size[1]) / board_h
-	meters.add_child(water)
-	var span: Vector2 = UiArt.fill_span(&"bar_o2") * float(o2_size[0]) / water.divisor
-	var line := HBoxContainer.new()
-	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	line.add_theme_constant_override(&"separation", 0)
-	var star: TextureRect = UiArt.icon(&"icon_star", UiTokens.hud(&"mega_icon"))
-	star.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var indent := Control.new()
-	indent.custom_minimum_size.x = maxf(span.x - star.custom_minimum_size.x, 0.0)
-	line.add_child(indent)
-	line.add_child(star)
-	mega.piece = &"bar_gold"
-	mega.divisor = float(UiArt.entry(&"bar_gold")["size"][0]) / ((span.y - span.x) * UiTokens.hud(&"mega_span"))
-	mega.empty_color = &"dark_wood"
-	mega.key_water = false
-	line.add_child(mega)
-	meters.add_child(line)
+	var frame: TextureRect = UiArt.icon(&"gauge", 0.0)
+	frame.texture = UiArt.texture(&"gauge", 1.0 / k)
+	frame.size = source * k
+	frame.stretch_mode = TextureRect.STRETCH_SCALE
+	add_child(frame)
+	_fill(water, &"gauge_water", entry["tube"], k)
+	_fill(mega, &"gauge_gold", entry["groove"], k)
 	add_child(life)
 	life.setup(self, water, mega, _icon_list)
+
+
+## A fill strip stretched over a box of the gauge (source px) and scaled to logic px by k.
+func _fill(bar: MeterBar, piece: StringName, box: Array, k: float) -> void:
+	bar.piece = piece
+	bar.key_water = false
+	bar.hide_empty = true
+	bar.empty_color = &"dark_wood"
+	bar.fit_size = Vector2(float(box[2]) - float(box[0]), float(box[3]) - float(box[1])) * k
+	bar.position = Vector2(float(box[0]), float(box[1])) * k
+	add_child(bar)
+	bar.size = bar.fit_size
 
 
 ## The low-O2 alarm: the water pulses red, the bubbles cross-fade to the red ones and shiver.

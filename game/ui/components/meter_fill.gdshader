@@ -9,6 +9,8 @@ uniform float amount : hint_range(0.0, 1.0) = 1.0;
 uniform float ghost : hint_range(0.0, 1.0) = 0.0;
 uniform float ghost_lighten : hint_range(0.0, 1.0) = 0.5;
 uniform bool key_water = true;
+// A fill drawn over a dark tube hides its empty part instead of tinting it.
+uniform bool hide_empty = false;
 uniform vec4 empty_tint : source_color = vec4(0.16, 0.23, 0.29, 1.0);
 uniform vec4 warn_tint : source_color = vec4(0.91, 0.25, 0.16, 1.0);
 uniform float warn : hint_range(0.0, 1.0) = 0.0;
@@ -39,5 +41,7 @@ void fragment() {
 	vec3 drained = empty_tint.rgb * (0.6 + 0.8 * lum);
 	vec3 col = mix(shown, chunk, (past - past_ghost) * m);
 	col = mix(col, drained, past_ghost * m);
-	COLOR *= vec4(col, c.a);
+	// COLOR already holds the texture times the vertex colour, so only its rgb is replaced and its alpha trimmed.
+	COLOR.rgb = col;
+	COLOR.a *= 1.0 - (hide_empty ? past_ghost * m : 0.0);
 }

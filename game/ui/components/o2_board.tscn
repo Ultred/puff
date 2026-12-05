@@ -2,5 +2,5 @@
 
 [ext_resource type="Script" path="res://ui/components/o2_board.gd" id="1"]
 
-[node name="O2Board" type="HBoxContainer"]
+[node name="O2Board" type="Control"]
 script = ExtResource("1")

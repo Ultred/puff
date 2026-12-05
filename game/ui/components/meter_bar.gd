@@ -18,6 +18,8 @@ const FILL_SHADER := preload("res://ui/components/meter_fill.gdshader")
 @export var scale_token: StringName = &"hud_scale"
 @export var empty_color: StringName = &"track"
 @export var key_water: bool = true
+## A fill strip drawn over a dark tube: its empty part is left clear instead of tinted.
+@export var hide_empty: bool = false
 
 var value: float:
 	get:
@@ -25,6 +27,8 @@ var value: float:
 	set(v):
 		_change(clampf(v, 0.0, 1.0))
 
+## When set before the bar enters the tree, the logic px box the piece is stretched to (a fill strip over its tube).
+var fit_size := Vector2.ZERO
 ## Source px per logic px when set before the bar enters the tree (to fit a height or width); else the scale token.
 var divisor: float = 0.0
 ## How much the fill's edge wobbles (a share of the bar's width); eased toward the target.
@@ -49,12 +53,18 @@ func _ready() -> void:
 	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	custom_minimum_size = texture.get_size()
+	if fit_size != Vector2.ZERO:
+		texture = UiArt.texture(piece, float(UiArt.entry(piece)["size"][0]) / fit_size.x)
+		stretch_mode = TextureRect.STRETCH_SCALE
+		custom_minimum_size = fit_size
+		size = fit_size
 	size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_shader = ShaderMaterial.new()
 	_shader.shader = FILL_SHADER
 	_shader.set_shader_parameter(&"span", UiArt.fill_span(piece))
 	_shader.set_shader_parameter(&"key_water", key_water)
+	_shader.set_shader_parameter(&"hide_empty", hide_empty)
 	_shader.set_shader_parameter(&"empty_tint", UiTokens.color(empty_color))
 	_shader.set_shader_parameter(&"warn_tint", UiTokens.color(&"warn"))
 	_shader.set_shader_parameter(&"ghost_lighten", UiTokens.num("o2_life.ghost_lighten"))

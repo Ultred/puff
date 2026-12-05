@@ -35,6 +35,10 @@ PAD = 4
 FADE = 4  # rows over which a tag's cut rope strand fades out
 IMPORT = '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[params]\n\ncompress/mode=0\nmipmaps/generate=true\n'
 
+# The gauge's inner shapes in its own cut px (measured on gauge.png): the O2 tube and the Mega groove as boxes, the
+# porthole as [centre x, centre y, inner radius]. The HUD lays the fill strips over them.
+GAUGE = {"tube": [554, 103, 1967, 217], "groove": [604, 272, 1738, 332], "porthole": [267.5, 201.5, 121]}
+
 # Per sheet: a strip of bare background, then tight boxes (sheet px) whose strong paint seeds each piece; faint paint
 # goes to the piece it is joined to. "skip" boxes seed repeats that are dropped. A "pale" piece (the pearl's white
 # sticker, paler than the paper) seeds from faint paint inside its circle, minus ink near the rim (a button's).
@@ -62,6 +66,18 @@ SHEETS = {
     "hud-icons.png": {"bare": (0, 0, 2172, 30), "skip": [], "pieces": {
         "icon_o2": {"box": (22, 52, 709, 695)}, "icon_star": {"box": (755, 52, 1406, 676)},
         "icon_o2_low": {"box": (1450, 48, 2156, 700)},
+    }},
+    # The one-piece air gauge (plank with a porthole, the O2 tube and the Mega groove, both empty), the two fill
+    # strips and the bubble icons; and the six FLOW pip drawings (empty, half, full, squash, FEVER glow, burst).
+    "ui/o2_gauge.png": {"bare": (0, 0, 2172, 12), "skip": [], "pieces": {
+        "gauge": {"box": (38, 22, 2129, 407), "holes": True, "geometry": GAUGE}, "gauge_water": {"box": (85, 489, 1403, 600)},
+        "gauge_gold": {"box": (100, 630, 1244, 679)}, "gauge_icon": {"box": (1504, 472, 1749, 652)},
+        "gauge_icon_low": {"box": (1824, 478, 2074, 657)},
+    }},
+    "ui/flow_pips.png": {"bare": (0, 0, 2172, 12), "skip": [], "pieces": {
+        "flow_1": {"box": (54, 223, 320, 483), "holes": True}, "flow_2": {"box": (396, 250, 684, 478), "holes": True},
+        "flow_3": {"box": (744, 206, 1037, 510)}, "flow_4": {"box": (1080, 185, 1401, 500)},
+        "flow_5": {"box": (1433, 152, 1792, 543)}, "flow_6": {"box": (1819, 206, 2128, 500)},
     }},
 }
 
@@ -164,6 +180,8 @@ def manifest(pieces: dict[str, np.ndarray]) -> dict:
         o = opts.get(name, {"hanging": True})
         entry = {"texture": f"{RES}{name}.png", "size": [rgba.shape[1], rgba.shape[0]],
                  "pivot": measure.pivot(rgba, o.get("hanging", False))}
+        if "geometry" in o:
+            entry.update(o["geometry"])
         if "nine" in o:
             entry["nine"], span = measure.nine(rgba, o["nine"])
             if span is not None:
