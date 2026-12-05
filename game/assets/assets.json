@@ -601,73 +601,73 @@
     "shield_speed_0": {
       "texture": "res://assets/vfx/shield_speed_0.png",
       "size": [
-        496,
-        296
+        486,
+        299
       ],
       "pivot": [
         252.5,
-        147.0
+        150.0
       ],
       "source_sheet": "art/approved/sprites/shield_speed.png",
       "source_rect": [
         19,
-        215,
-        515,
+        212,
+        505,
         511
       ]
     },
     "shield_speed_1": {
       "texture": "res://assets/vfx/shield_speed_1.png",
       "size": [
-        518,
-        293
+        508,
+        298
       ],
       "pivot": [
         274.5,
-        148.0
+        150.0
       ],
       "source_sheet": "art/approved/sprites/shield_speed.png",
       "source_rect": [
         540,
-        214,
-        1058,
-        507
+        212,
+        1048,
+        510
       ]
     },
     "shield_speed_2": {
       "texture": "res://assets/vfx/shield_speed_2.png",
       "size": [
-        492,
-        298
+        483,
+        299
       ],
       "pivot": [
         248.5,
-        149.0
+        151.0
       ],
       "source_sheet": "art/approved/sprites/shield_speed.png",
       "source_rect": [
         1109,
-        213,
-        1601,
-        511
+        211,
+        1592,
+        510
       ]
     },
     "shield_speed_3": {
       "texture": "res://assets/vfx/shield_speed_3.png",
       "size": [
-        474,
-        296
+        465,
+        298
       ],
       "pivot": [
-        228.5,
-        149.0
+        229.5,
+        150.0
       ],
       "source_sheet": "art/approved/sprites/shield_speed.png",
       "source_rect": [
-        1672,
-        213,
-        2146,
-        509
+        1671,
+        212,
+        2136,
+        510
       ]
     },
     "water_boost_trail_0": {
