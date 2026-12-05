@@ -28,6 +28,7 @@ var swaps: int = 0
 ## The run's speed feel 0..1 (SpeedFeel), set by the run each frame; the shield turns into its speed teardrop with it.
 var speed_feel: float = 0.0
 
+var _was_puffing: bool = false
 var _picker: PosePicker
 var _swap: PoseSwap
 var _body: PuffBody
@@ -79,6 +80,9 @@ func start(model: PuffModel) -> void:
 
 func show_puff(model: PuffModel, swim_held: bool, delta: float) -> void:
 	var dt: float = motion.read(model, swim_held, delta)
+	if model.puffing and not _was_puffing:
+		_shield.brake()
+	_was_puffing = model.puffing
 	_show_pose(model.puffing, dt)
 	_step_drive(model, swim_held, dt)
 	_cues.step(motion, dt)

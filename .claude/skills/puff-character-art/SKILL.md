@@ -20,6 +20,7 @@ Rules: `CLAUDE.md` (art), `docs/art/STYLE.md`, `docs/art/CHARACTERS.md`. Researc
 3. Restate the character's fixed details every time (Puff: yellow, few orange-brown spots, orange fins, one buck tooth, curled tail, huge eyes).
 4. Expressions are WHOLE drawings (the developer, 2026-12-05): one image per expression, an edit of the approved pose ("keep EVERYTHING, change ONLY the face to X; eyes stay as big as the reference"), used whole in the game. Never cut eyes or mouths out to paste on another drawing. One expression per render keeps it large and on-model; multi-cell face sheets drift.
 4b. Power-up and gameplay effects (boost trail, Mega burst, shield, pickups' effects) are SOLID and BOLD like the characters (the developer, 2026-12-05): solid chunky shapes with thick outlines, PAINTED inside with the same soft brush texture as Puff (painted, not flat vector); never thin wispy strokes or scratchy lines that melt into the background. Only the world/background keeps the loose brushy hazards-sheet look.
+4c. MORE FRAMES (the developer, 2026-12-05): ask for as many frames as the sheet holds so animation is smooth: loops at least 8 frames (2 rows of 4), transitions 6-10 frames, small changes between frames, seamless loop, all in ONE painting.
 5. Sprite strips: one row, equal cells, the anchor point (hinge, bell top, base) at the SAME place in every cell, flat plain WHITE background, no text, no props, small even changes; one strip in one pass.
 
 ## Checks before it goes in

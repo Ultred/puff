@@ -1,6 +1,6 @@
 class_name ShieldDepth
 extends RefCounted
-## Puff inside the Bubble Shield as a sphere: every drawing of the bubble (ring, in-betweens, teardrop, bow wave, hit
+## Puff inside the Bubble Shield as a sphere: every drawing of the bubble (ring, in-betweens, teardrop, hit
 ## and break, rim bubbles) is drawn twice from the same art, a soft mask splitting it across the bubble's middle: the
 ## half toward "front_deg" (where the highlights are painted) over Puff, the other half under him and fainter, so a rim
 ## bubble passes behind him on the back arc and in front on the front arc. Numbers: data/puff_rig.json "shield.depth".

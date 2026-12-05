@@ -167,8 +167,13 @@
       "fade_share": 0.25
     },
     "bow": {
-      "anim": "vfx.shield_bow", "fps": 11, "from": 0.6, "to": 0.9, "after_blend": 0.8, "per_s": 3.0,
-      "height_r": 1.75, "front_r": 1.38, "scale_from": 0.7, "jitter_r": 0.025, "jitter_hz": 2.0, "alpha": 0.35
+      "anim": "vfx.shield_bow_wide", "fps": 11, "from": 0.8, "to": 0.95, "after_blend": 0.95, "per_s": 2.5, "out_per_s": 5.0,
+      "stop_rate": 2.5, "min_break": 0.15, "break_anim": "vfx.shield_bow_breakup", "break_fps": 22, "break_drift_r": 0.5,
+      "height_r": 1.9, "gap_r": 0.06, "scale_from": 0.85, "alpha": 0.32, "sway_r": 0.08, "tilt_deg": 7,
+      "breath": [{ "amp": 0.035, "hz": 1.3 }],
+      "drift": [{ "amp": 0.012, "hz": 0.7 }, { "amp": 0.008, "hz": 1.9 }],
+      "shimmer": [{ "amp": 0.03, "hz": 3.1 }, { "amp": 0.02, "hz": 5.3 }],
+      "flare": { "rate": 1.5, "alpha": 0.1, "s": 0.15 }
     },
     "alpha": 0.95,
     "breath": [{ "amp": 0.018, "hz": 0.37 }, { "amp": 0.011, "hz": 0.91 }],

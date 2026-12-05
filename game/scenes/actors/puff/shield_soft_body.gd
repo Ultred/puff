@@ -35,3 +35,14 @@ func step(travel: Vector2, size: float, dt: float) -> Transform2D:
 	var shape: Transform2D = axis * stretch * axis.affine_inverse()
 	shape.origin = -lag * float(_cfg["trail_r"]) * size
 	return shape
+
+
+## The bubble's uneven breath (a scale): two waves at unrelated rates, x a little out of step with y, at time `t`, from
+## the shield's data "breath", so it never pulses like a machine.
+static func breath(cfg: Dictionary, t: float) -> Vector2:
+	var out := Vector2.ONE
+	var lag: float = float(cfg["breath_xy_phase"])
+	for wave: Dictionary in cfg["breath"]:
+		var at: float = TAU * float(wave["hz"]) * t
+		out += float(wave["amp"]) * Vector2(sin(at), sin(at + lag))
+	return out

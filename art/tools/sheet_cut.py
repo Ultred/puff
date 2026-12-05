@@ -54,8 +54,11 @@ def cut_transparent(sheet: str, spec: dict, img: Image.Image) -> list[dict]:
     empty cell (a drawing or row of the render left out) is skipped. Options: "alpha_floor" drops a glow haze fainter
     than it; "blobs" (px) finds each row's drawings as runs of painted columns (closer runs join) for a render whose
     drawings aren't evenly spaced, the n-th run being the row's n-th cell; "hang": "front" hangs each drawing on its
-    paint's right edge at its middle height (a drawing registered on its front); "anim" may be a list, one per row or one per cell."""
+    paint's right edge at its middle height (a drawing registered on its front), "inner" on the left edge of its solid
+    middle band at its cell's middle height (a crescent registered on its concave side; with "inner_frames" n, the later cells keep
+    the nth's place in their cell, as the arc breaks up and drifts); "anim" may be a list, one per row or one per cell."""
     rgba = np.asarray(img.convert("RGBA")).copy()
+    carry = 0.0
     if "alpha_floor" in spec:
         rgba[rgba[..., 3] < spec["alpha_floor"]] = 0
     h, w = rgba.shape[:2]
@@ -101,6 +104,14 @@ def cut_transparent(sheet: str, spec: dict, img: Image.Image) -> list[dict]:
         pivot = [round(hang[0] - l, 1), round(hang[1] - t, 1)] if hang else [round((r - l) / 2, 1), round((b - t) / 2, 1)]
         if spec.get("hang") == "front":
             pivot = [float(bxs.max() + 1), round((bys.min() + bys.max() + 1) / 2, 1)]
+        elif spec.get("hang") == "inner":
+            if c < int(spec.get("inner_frames", len(spec["cells"]))):
+                band = sub[len(sub) // 2 - 20:len(sub) // 2 + 20, :, 3] > 128
+                inner = float(np.nonzero(band.mean(axis=0) > 0.9)[0].min())
+                carry = l + inner - hang[0]
+                pivot = [inner, pivot[1]]
+            else:
+                pivot = [hang[0] + carry - l, pivot[1]]
         out.append({"kind": spec["kind"], "name": name, "texture": f"res://assets/{rel}",
                     "size": [int(sub.shape[1]), int(sub.shape[0])], "pivot": pivot,
                     "source_sheet": f"art/approved/{sheet}", "source_rect": [int(l), int(t), int(r), int(b)],
