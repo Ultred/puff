@@ -131,7 +131,7 @@ func _step(i: int, delta: float) -> void:
 	_set_cell(i, cell)
 	var face: TextureRect = _faces[i]
 	face.scale = scale
-	face.position.y = (_side - face.size.y) * 0.5 + bob
+	face.position.y = roundf((_side - face.size.y) * 0.5 + bob)
 	face.modulate.a = 1.0
 	if _fever and _fever_t < float(cfg["fever"]["flash_s"]):
 		face.modulate.a = 0.55 + 0.45 * absf(sin(_fever_t * TAU * float(cfg["fever"]["flash_hz"])))
@@ -157,7 +157,7 @@ func _set_cell(i: int, cell: int) -> void:
 	face.texture = _textures[cell - 1]
 	face.size = face.texture.get_size()
 	face.pivot_offset = face.size * 0.5
-	face.position.x = (_side - face.size.x) * 0.5
+	face.position.x = roundf((_side - face.size.x) * 0.5)
 	face.self_modulate.a = UiTokens.num("flow_life.cell_alpha_%d" % cell) if cell < 3 else 1.0
 
 
