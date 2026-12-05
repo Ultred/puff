@@ -139,7 +139,7 @@ def matte(a: np.ndarray, bg: np.ndarray, mask: np.ndarray, solid_at: float, hole
 
 
 def glass(a: np.ndarray, bg: np.ndarray, mask: np.ndarray, full_at: float, from_d: float = 6.0,
-          shine: float = 0.85) -> np.ndarray:
+          shine: float = 0.85, open_share: float = 0.02) -> np.ndarray:
     """Straight-alpha RGBA for see-through paint on paper (a bubble's pastel sheen): the painted colour is kept as
     drawn and its alpha grows with how far it is from the paper (from from_d, the paper's own grain, to 1 at full_at,
     max channel), so a clear middle stays clear and the sheen fades softly into it; the outline ink
@@ -154,7 +154,7 @@ def glass(a: np.ndarray, bg: np.ndarray, mask: np.ndarray, full_at: float, from_
         sizes = nd.sum(np.ones_like(alpha), lab, range(1, n + 1))
         edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
         # The outside and the clear middle are the big open areas; every smaller spot the paint encloses is a highlight.
-        open_ = edge | {k + 1 for k, size in enumerate(sizes) if size > 0.02 * alpha.size}
+        open_ = edge | {k + 1 for k, size in enumerate(sizes) if size > open_share * alpha.size}
         spots = (lab > 0) & ~np.isin(lab, list(open_))
     else:
         spots = np.zeros_like(mask)

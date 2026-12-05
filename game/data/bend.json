@@ -412,6 +412,76 @@
         { "at": [930, 410], "r": 431, "soft": 8 }
       ],
       "wave": { "head_x": 891, "tail_x": 166 }
+    },
+    "puff/fever_0": {
+      "weights": "res://assets/cast/bend/puff/fever_0.png",
+      "tail": { "root": [88, 158], "shapes": [{ "at": [54, 158], "r": 37, "soft": 40 }] },
+      "fins": [
+        { "slot": "near", "root": [258, 223], "shapes": [{ "at": [201, 259], "r": 59, "soft": 20 }] },
+        { "slot": "top", "root": [213, 58], "shapes": [{ "at": [193, 41], "r": 35, "soft": 20 }] },
+        { "slot": "far", "root": [325, 253], "shapes": [{ "at": [355, 270], "r": 32, "soft": 20 }] }
+      ],
+      "cheek": [
+        { "at": [299, 246], "r": 70, "soft": 55 }
+      ],
+      "rigid": [
+        { "at": [298, 118], "r": 54, "soft": 8 },
+        { "at": [394, 86], "r": 50, "soft": 8 },
+        { "at": [359, 164], "r": 181, "soft": 8 }
+      ],
+      "wave": { "head_x": 338, "tail_x": 68 }
+    },
+    "puff/fever_1": {
+      "weights": "res://assets/cast/bend/puff/fever_1.png",
+      "tail": { "root": [90, 175], "shapes": [{ "at": [56, 175], "r": 38, "soft": 40 }] },
+      "fins": [
+        { "slot": "near", "root": [251, 239], "shapes": [{ "at": [187, 259], "r": 61, "soft": 20 }] },
+        { "slot": "top", "root": [256, 58], "shapes": [{ "at": [207, 44], "r": 37, "soft": 20 }] },
+        { "slot": "far", "root": [461, 243], "shapes": [{ "at": [477, 244], "r": 23, "soft": 20 }] }
+      ],
+      "cheek": [
+        { "at": [302, 252], "r": 70, "soft": 55 }
+      ],
+      "rigid": [
+        { "at": [314, 150], "r": 62, "soft": 8 },
+        { "at": [416, 124], "r": 52, "soft": 8 },
+        { "at": [359, 175], "r": 174, "soft": 8 }
+      ],
+      "wave": { "head_x": 341, "tail_x": 68 }
+    },
+    "puff/fever_2": {
+      "weights": "res://assets/cast/bend/puff/fever_2.png",
+      "tail": { "root": [103, 198], "shapes": [{ "at": [63, 198], "r": 44, "soft": 40 }] },
+      "fins": [
+        { "slot": "near", "root": [239, 260], "shapes": [{ "at": [183, 266], "r": 56, "soft": 20 }] },
+        { "slot": "top", "root": [273, 54], "shapes": [{ "at": [211, 42], "r": 38, "soft": 20 }] }
+      ],
+      "cheek": [
+        { "at": [320, 252], "r": 70, "soft": 55 }
+      ],
+      "rigid": [
+        { "at": [336, 172], "r": 56, "soft": 8 },
+        { "at": [436, 168], "r": 56, "soft": 8 },
+        { "at": [371, 174], "r": 172, "soft": 8 }
+      ],
+      "wave": { "head_x": 359, "tail_x": 69 }
+    },
+    "puff/fever_3": {
+      "weights": "res://assets/cast/bend/puff/fever_3.png",
+      "tail": { "root": [97, 172], "shapes": [{ "at": [60, 172], "r": 41, "soft": 40 }] },
+      "fins": [
+        { "slot": "near", "root": [243, 236], "shapes": [{ "at": [180, 254], "r": 60, "soft": 20 }] },
+        { "slot": "top", "root": [265, 55], "shapes": [{ "at": [208, 43], "r": 36, "soft": 20 }] }
+      ],
+      "cheek": [
+        { "at": [312, 250], "r": 70, "soft": 55 }
+      ],
+      "rigid": [
+        { "at": [302, 145], "r": 56, "soft": 8 },
+        { "at": [405, 116], "r": 38, "soft": 8 },
+        { "at": [379, 174], "r": 182, "soft": 8 }
+      ],
+      "wave": { "head_x": 351, "tail_x": 68 }
     }
   }
 }

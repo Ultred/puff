@@ -20,6 +20,7 @@ Needs Pillow, numpy, scipy and scikit-image (about 15 s). It writes:
 - `boost` (`puff_boost_deflate.png` frames 1-6 and `puff_deflate_inbetweens.png` as 7-12, full spiky to small, blowing out). Sorted by ball radius; near copies (ball radius within ~3% of a kept frame) are dropped, listed in `cut_sprites.py`. The game plays it as a flipbook driven by the shrinking size the moment a big puff is let go.
 - `swim` (`puff_swim.png`, 8 drawings of small Puff), a 12 fps loop. All 8 are kept: no two neighbours are near copies (see `consistency.txt`).
 - `fierce` (`puff_full_fierce.png`) and `charge` (`puff_full_charge.png`): one whole drawing each, swapped in for the whole body while Mega is held (fierce) or Puff blasts (charge), by `data/puff_rig.json` "poses.swaps". Each is drawn at the model radius by its own ball, so it lands registered on the full puff-up drawing.
+- `fever` (`puff_fever.png`, 4 drawings): small Puff's FEVER wiggle with star eyes, an 8 fps loop swapped in while FEVER is on and Puff is small or half ("poses.swaps"). A loop's frames are all drawn at the loop's median ball radius (each frame keeps its own as `ball_radius`), so the drawings don't boil.
 
 `bend_rigs.py` then measures each frame's bend rig (tail, fins, cheek, and the face circles kept rigid so no bend moves eyes, brows or mouth) into `game/data/bend.json` "poses" (`puff/<anim>_<n>`); bake the weight maps after it with `godot --headless --path game -s res://tools/bend_weights.gd`.
 

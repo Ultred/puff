@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://vkli0najg33l"
-path="res://.godot/imported/mega_fire_trail_2.png-e830aaa35895d5d438624493a4de4e42.ctex"
+uid="uid://b1v2a7fi1vfta"
+path="res://.godot/imported/0.png-46db748211fc3049dd7df390e7810851.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/vfx/mega_fire_trail_2.png"
-dest_files=["res://.godot/imported/mega_fire_trail_2.png-e830aaa35895d5d438624493a4de4e42.ctex"]
+source_file="res://assets/cast/puff_anim/fever/0.png"
+dest_files=["res://.godot/imported/0.png-46db748211fc3049dd7df390e7810851.ctex"]
 
 [params]
 

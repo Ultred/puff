@@ -54,6 +54,8 @@ ANIMS = {
     # ball of a drawing this much bigger than the strips' frames.
     "fierce": {"sheet": "puff_full_fierce.png", "count": 1, "fps": None, "loop": False, "align": "ball", "drop": {},
                "clip": 900},
+    # FEVER: small Puff's happy wiggle with star eyes, a loop swapped in for the small and half sizes.
+    "fever": {"sheet": "puff_fever.png", "count": 4, "fps": 8, "loop": True, "align": "ball", "drop": {}},
     "charge": {"sheet": "puff_full_charge.png", "count": 1, "fps": None, "loop": False, "align": "ball", "drop": {},
                "clip": 900},
 }
@@ -212,6 +214,9 @@ def write(name: str, spec: dict, frames: list[dict]) -> dict:
     if spec["loop"]:
         # One scale for the whole loop, so the drawings' own small size changes don't boil on screen.
         entry["radius"] = round(float(np.median([f["radius"] for f in frames])), 1)
+        # Each frame is drawn at that scale too (its own ball radius is kept as "ball_radius").
+        for item in entry["frames"]:
+            item["ball_radius"], item["radius"] = item["radius"], entry["radius"]
     entry["source"] = f"art/approved/sprites/{spec['sheet']}"
     entry["dropped_frames"] = {str(k): v for k, v in spec["drop"].items()}
     return entry

@@ -32,6 +32,6 @@
     "dig": { "art": "vfx.sand_puff", "size_px": 70, "at_px": [0, -15], "life_s": 0.5, "fade_s": 0.3, "from": 0.7, "grow": 1.15 }
   },
   "held": {
-    "mega_fire": { "anim": "vfx.mega_fire_trail", "when": { "dash": [0.2, 0.8], "speed": [0.3, 0.9] }, "size_r": 2.6, "scale_from": 0.6, "at_r": [-2.0, 0.15], "behind": true, "alpha": 0.95 }
+    "water_trail": { "anim": "vfx.water_boost_trail", "when": { "dash": [0.2, 0.8], "speed": [0.3, 0.9] }, "size_r": 2.6, "scale_from": 0.6, "at_r": [-2.0, 0.15], "behind": true, "alpha": 0.95 }
   }
 }

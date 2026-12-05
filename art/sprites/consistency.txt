@@ -103,6 +103,25 @@ neighbour differences, all source frames (scaled to the same ball, aligned on th
 neighbour differences, kept frames (scaled to the same ball, aligned on the pivot):
   pair    r ratio  shape 1-IoU  luma change
 
+== fever  (median ball radius 156.2 px, median line 12.4 px)
+frame  ball r  size      area px  line px  body colour (RGB)  dE vs mean  eyes offset   kept
+    1   162.0  490x369    117853     12.4  (253, 205, 64)            0.1  [0.0, 0.0]    yes
+    2   156.0  516x367    120178     13.0  (253, 206, 68)            0.4  [0.0, 0.0]    yes
+    3   156.4  496x367    114708     12.4  (253, 204, 62)            0.3  [0.0, 0.0]    yes
+    4   155.7  516x364    120047     12.4  (253, 204, 64)            0.3  [0.0, 0.0]    yes
+neighbour differences, all source frames (scaled to the same ball, aligned on the pivot):
+  pair    r ratio  shape 1-IoU  luma change
+  1->2     0.963        0.147        0.269
+  2->3     1.003        0.155        0.265
+  3->4     0.995        0.114        0.238
+  4->1     1.041        0.150        0.284
+neighbour differences, kept frames (scaled to the same ball, aligned on the pivot):
+  pair    r ratio  shape 1-IoU  luma change
+  1->2     0.963        0.147        0.269
+  2->3     1.003        0.155        0.265
+  3->4     0.995        0.114        0.238
+  4->1     1.041        0.150        0.284
+
 == charge  (median ball radius 394.4 px, median line 26.2 px)
 frame  ball r  size      area px  line px  body colour (RGB)  dE vs mean  eyes offset   kept
     1   394.4  1258x934    754675     26.2  (253, 199, 31)            0.0  [0.0, 0.0]    yes

@@ -35,6 +35,8 @@ CREAM = {"weak": 6.0, "seed": 40.0, "reach": 8, "solid_at": 70.0, "hole_paint": 
 TEAL = {"weak": 8.0, "seed": 40.0, "reach": 40, "solid_at": 110.0, "hole_paint": 30.0, "hole_frac": 0.9}
 # Glassy paint: only the outline is solid; the pastel sheen keeps its colour with a soft alpha (matting.glass).
 SHEEN = {"glass": 90.0}
+# Foam: glass paint whose every enclosed white (foam, streak cores, bubble middles) is kept at "shine".
+FOAM = {"glass": 90.0, "shine": 0.92, "open_share": 0.5}
 SHEETS = {
     "hazards.png": {"kind": "hazards", "grid": (4, 2), "matte": CREAM, "cells": [
         [("shark", "main", 110, {"fill": [(323, 167), (377, 161), (304, 271), (299, 249)]})],
@@ -81,9 +83,10 @@ SHEETS = {
     "sprites/shield_break.png": {"kind": "vfx", "grid": (6, 1), "matte": CREAM, "pivot": "cell",
                                  "anim": {"name": "shield_break", "fps": 14, "loop": False},
                                  "cells": [[(f"shield_break_{i}", "all", 40, SHEEN)] for i in range(6)]},
-    "sprites/mega_fire_trail.png": {"kind": "vfx", "grid": (4, 1), "matte": CREAM, "pivot": "cell",
-                                    "anim": {"name": "mega_fire_trail", "fps": 11, "loop": True},
-                                    "cells": [[(f"mega_fire_trail_{i}", "all", 70)] for i in range(4)]},
+    # White foam inside its outlines is paint (only the outside is clear), kept a little see-through.
+    "sprites/water_boost_trail.png": {"kind": "vfx", "grid": (4, 1), "matte": CREAM, "pivot": "cell",
+                                      "anim": {"name": "water_boost_trail", "fps": 11, "loop": True},
+                                      "cells": [[(f"water_boost_trail_{i}", "all", 70, FOAM)] for i in range(4)]},
     # Soft glows close to the paper's white keep their light colour with an alpha that fades with them (matting.glass).
     "sprites/mega_powerup.png": {"kind": "vfx", "grid": (6, 1), "matte": CREAM, "pivot": "cell",
                                  "anim": {"name": "mega_powerup", "fps": 14, "loop": False},
@@ -162,7 +165,8 @@ def cut_sheet(sheet: str, spec: dict) -> list[dict]:
             if solid is not None and opts.get("solid_fill"):
                 solid = nd.binary_fill_holes(solid)
             if "glass" in opts:
-                sub = matting.glass(a[t:b, l:r], bg[t:b, l:r], mask[t:b, l:r], opts["glass"])
+                sub = matting.glass(a[t:b, l:r], bg[t:b, l:r], mask[t:b, l:r], opts["glass"],
+                                    shine=opts.get("shine", 0.85), open_share=opts.get("open_share", 0.02))
             else:
                 sub = matting.matte(a[t:b, l:r], bg[t:b, l:r], mask[t:b, l:r], m["solid_at"], m["hole_paint"],
                                     m["hole_frac"], opts.get("soft", False), clear, solid)

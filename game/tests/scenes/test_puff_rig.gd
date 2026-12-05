@@ -99,3 +99,28 @@ func test_the_cut_has_every_size_stage() -> void:
 		var pose: String = key.get_slice("/", 1)
 		if not poses.is_placeholder and poses.has(pose):
 			assert_not_null(poses.bend_of(pose), "pose %s has a weight map but shows as a flat sprite" % pose)
+
+
+# FEVER on a small Puff is his own happy-wiggle drawings, looped; a big Puff in FEVER keeps his size drawings.
+func test_fever_swaps_in_the_happy_wiggle_when_small() -> void:
+	var data: TuningData = TuningScript.load_all()
+	var body := PuffBody.new(data.table("puff_rig"))
+	for big: bool in [false, true]:
+		var rig: PuffRig = RIG.instantiate()
+		add_child_autofree(rig)
+		var model := PuffModel.new(data, false)
+		rig.start(model)
+		var shown: Dictionary = {}
+		for _i: int in roundi(2.0 / STEP):
+			model.flow.level = data.whole("puff.flow.fever_level")
+			model.flow.fever = data.num("puff.flow.fever_s")
+			model.step(false, big, STEP)
+			model.oxygen.level = model.oxygen.capacity
+			model.drain_events()
+			rig.show_puff(model, false, STEP)
+			shown[rig.pose] = true
+		var fever: Array = shown.keys().filter(func(p: String) -> bool: return p.begins_with("fever_"))
+		if big:
+			assert_true(body.stages.has(rig.pose), "a big Puff in FEVER should keep his size drawing, not %s" % rig.pose)
+		else:
+			assert_gt(fever.size(), 2, "the FEVER wiggle should loop through its drawings, saw %s" % [shown.keys()])

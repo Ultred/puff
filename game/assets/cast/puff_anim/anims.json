@@ -410,7 +410,7 @@
           147.0,
           101.0
         ],
-        "radius": 74.7,
+        "radius": 76.6,
         "offset": [
           0.0,
           0.0
@@ -422,7 +422,8 @@
           268,
           450
         ],
-        "sheet": "art/approved/sprites/puff_swim.png"
+        "sheet": "art/approved/sprites/puff_swim.png",
+        "ball_radius": 74.7
       },
       {
         "texture": "res://assets/cast/puff_anim/swim/1.png",
@@ -434,7 +435,7 @@
           146.0,
           99.1
         ],
-        "radius": 76.3,
+        "radius": 76.6,
         "offset": [
           1.6,
           0.8
@@ -446,7 +447,8 @@
           537,
           450
         ],
-        "sheet": "art/approved/sprites/puff_swim.png"
+        "sheet": "art/approved/sprites/puff_swim.png",
+        "ball_radius": 76.3
       },
       {
         "texture": "res://assets/cast/puff_anim/swim/2.png",
@@ -458,7 +460,7 @@
           145.4,
           99.5
         ],
-        "radius": 80.0,
+        "radius": 76.6,
         "offset": [
           3.0,
           0.6
@@ -470,7 +472,8 @@
           806,
           443
         ],
-        "sheet": "art/approved/sprites/puff_swim.png"
+        "sheet": "art/approved/sprites/puff_swim.png",
+        "ball_radius": 80.0
       },
       {
         "texture": "res://assets/cast/puff_anim/swim/3.png",
@@ -482,7 +485,7 @@
           145.3,
           97.5
         ],
-        "radius": 80.5,
+        "radius": 76.6,
         "offset": [
           1.3,
           0.1
@@ -494,7 +497,8 @@
           1076,
           432
         ],
-        "sheet": "art/approved/sprites/puff_swim.png"
+        "sheet": "art/approved/sprites/puff_swim.png",
+        "ball_radius": 80.5
       },
       {
         "texture": "res://assets/cast/puff_anim/swim/4.png",
@@ -506,7 +510,7 @@
           146.8,
           99.2
         ],
-        "radius": 79.9,
+        "radius": 76.6,
         "offset": [
           1.1,
           -1.0
@@ -518,7 +522,8 @@
           1345,
           453
         ],
-        "sheet": "art/approved/sprites/puff_swim.png"
+        "sheet": "art/approved/sprites/puff_swim.png",
+        "ball_radius": 79.9
       },
       {
         "texture": "res://assets/cast/puff_anim/swim/5.png",
@@ -530,7 +535,7 @@
           147.3,
           100.4
         ],
-        "radius": 76.8,
+        "radius": 76.6,
         "offset": [
           1.4,
           0.6
@@ -542,7 +547,8 @@
           1616,
           456
         ],
-        "sheet": "art/approved/sprites/puff_swim.png"
+        "sheet": "art/approved/sprites/puff_swim.png",
+        "ball_radius": 76.8
       },
       {
         "texture": "res://assets/cast/puff_anim/swim/6.png",
@@ -554,7 +560,7 @@
           147.3,
           100.5
         ],
-        "radius": 75.7,
+        "radius": 76.6,
         "offset": [
           3.2,
           1.0
@@ -566,7 +572,8 @@
           1888,
           455
         ],
-        "sheet": "art/approved/sprites/puff_swim.png"
+        "sheet": "art/approved/sprites/puff_swim.png",
+        "ball_radius": 75.7
       },
       {
         "texture": "res://assets/cast/puff_anim/swim/7.png",
@@ -578,7 +585,7 @@
           148.6,
           99.1
         ],
-        "radius": 74.6,
+        "radius": 76.6,
         "offset": [
           -0.0,
           1.3
@@ -590,7 +597,8 @@
           2160,
           455
         ],
-        "sheet": "art/approved/sprites/puff_swim.png"
+        "sheet": "art/approved/sprites/puff_swim.png",
+        "ball_radius": 74.6
       }
     ],
     "fps": 12,
@@ -629,6 +637,115 @@
     "fps": null,
     "loop": false,
     "source": "art/approved/sprites/puff_full_fierce.png",
+    "dropped_frames": {}
+  },
+  "fever": {
+    "frames": [
+      {
+        "texture": "res://assets/cast/puff_anim/fever/0.png",
+        "size": [
+          490,
+          369
+        ],
+        "pivot": [
+          283.0,
+          199.0
+        ],
+        "radius": 156.2,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "source_frame": 1,
+        "source_rect": [
+          30,
+          170,
+          520,
+          539
+        ],
+        "sheet": "art/approved/sprites/puff_fever.png",
+        "ball_radius": 162.0
+      },
+      {
+        "texture": "res://assets/cast/puff_anim/fever/1.png",
+        "size": [
+          516,
+          367
+        ],
+        "pivot": [
+          286.0,
+          205.0
+        ],
+        "radius": 156.2,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "source_frame": 2,
+        "source_rect": [
+          556,
+          181,
+          1072,
+          548
+        ],
+        "sheet": "art/approved/sprites/puff_fever.png",
+        "ball_radius": 156.0
+      },
+      {
+        "texture": "res://assets/cast/puff_anim/fever/2.png",
+        "size": [
+          496,
+          367
+        ],
+        "pivot": [
+          304.0,
+          205.0
+        ],
+        "radius": 156.2,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "source_frame": 3,
+        "source_rect": [
+          1103,
+          199,
+          1599,
+          566
+        ],
+        "sheet": "art/approved/sprites/puff_fever.png",
+        "ball_radius": 156.4
+      },
+      {
+        "texture": "res://assets/cast/puff_anim/fever/3.png",
+        "size": [
+          516,
+          364
+        ],
+        "pivot": [
+          296.0,
+          203.0
+        ],
+        "radius": 156.2,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "source_frame": 4,
+        "source_rect": [
+          1632,
+          189,
+          2148,
+          553
+        ],
+        "sheet": "art/approved/sprites/puff_fever.png",
+        "ball_radius": 155.7
+      }
+    ],
+    "fps": 8,
+    "loop": true,
+    "radius": 156.2,
+    "source": "art/approved/sprites/puff_fever.png",
     "dropped_frames": {}
   },
   "charge": {

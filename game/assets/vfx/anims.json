@@ -111,73 +111,73 @@
       335
     ]
   },
-  "mega_fire_trail": {
+  "water_boost_trail": {
     "frames": [
       {
-        "texture": "res://assets/vfx/mega_fire_trail_0.png",
+        "texture": "res://assets/vfx/water_boost_trail_0.png",
         "size": [
-          500,
+          506,
           318
         ],
         "pivot": [
-          248.5,
+          252.5,
           161.0
         ],
         "source_rect": [
-          23,
+          19,
           201,
-          523,
+          525,
           519
         ]
       },
       {
-        "texture": "res://assets/vfx/mega_fire_trail_1.png",
+        "texture": "res://assets/vfx/water_boost_trail_1.png",
         "size": [
-          510,
-          333
+          519,
+          326
         ],
         "pivot": [
-          253.5,
-          173.0
+          256.5,
+          166.0
         ],
         "source_rect": [
-          561,
-          189,
-          1071,
+          558,
+          196,
+          1077,
           522
         ]
       },
       {
-        "texture": "res://assets/vfx/mega_fire_trail_2.png",
+        "texture": "res://assets/vfx/water_boost_trail_2.png",
         "size": [
-          504,
-          328
+          518,
+          338
         ],
         "pivot": [
-          248.5,
-          167.0
+          254.5,
+          164.0
         ],
         "source_rect": [
-          1109,
-          195,
-          1613,
-          523
+          1103,
+          198,
+          1621,
+          536
         ]
       },
       {
-        "texture": "res://assets/vfx/mega_fire_trail_3.png",
+        "texture": "res://assets/vfx/water_boost_trail_3.png",
         "size": [
-          503,
-          333
+          513,
+          329
         ],
         "pivot": [
-          247.5,
-          173.0
+          249.5,
+          169.0
         ],
         "source_rect": [
-          1653,
-          189,
-          2156,
+          1651,
+          193,
+          2164,
           522
         ]
       }
@@ -185,8 +185,8 @@
     "fps": 11,
     "loop": true,
     "size": [
-      503,
-      330
+      515,
+      327
     ]
   },
   "mega_powerup": {

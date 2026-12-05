@@ -22,7 +22,7 @@ from scipy import ndimage as nd
 ROOT = Path(__file__).resolve().parents[2]
 CAST = ROOT / "game" / "assets" / "cast"
 BEND = ROOT / "game" / "data" / "bend.json"
-ANIMS = ("puffup", "boost", "fierce", "charge")
+ANIMS = ("puffup", "boost", "fierce", "charge", "fever")
 
 MIN_PIECE = 0.004  # an orange piece smaller than this share of the body is a speck, not a fin
 CHEEK = (0.1, 0.3, 0.45, 0.35)  # centre (x, y), radius and softness as shares of the ball radius
