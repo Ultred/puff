@@ -33,7 +33,6 @@
     "dig": { "art": "vfx.sand_puff", "size_px": 70, "at_px": [0, -15], "life_s": 0.5, "fade_s": 0.3, "from": 0.7, "grow": 1.15 }
   },
   "held": {
-    "shield": { "art": "vfx.shield_shimmer", "motion": "shield", "size_r": 3.1, "alpha": 0.4, "pulse": 0.03, "pulse_hz": 1.5 },
-    "fever": { "art": "vfx.fever_aura", "motion": "fever", "size_r": 3.0, "at_r": [-0.9, 0], "behind": true, "alpha": 0.85, "pulse": 0.06, "pulse_hz": 3 }
+    "shield": { "art": "vfx.shield_shimmer", "motion": "shield", "size_r": 3.1, "alpha": 0.4, "pulse": 0.03, "pulse_hz": 1.5 }
   }
 }
