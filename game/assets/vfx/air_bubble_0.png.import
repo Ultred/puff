@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://byb1rj260huyk"
-path="res://.godot/imported/water_boost_trail_0.png-0a4c9f6d459da5d1fc6a647155e9eb17.ctex"
+uid="uid://cbmlunixuhc8n"
+path="res://.godot/imported/air_bubble_0.png-2a17870b76ca7f5c79e86b084041d1c4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/vfx/water_boost_trail_0.png"
-dest_files=["res://.godot/imported/water_boost_trail_0.png-0a4c9f6d459da5d1fc6a647155e9eb17.ctex"]
+source_file="res://assets/vfx/air_bubble_0.png"
+dest_files=["res://.godot/imported/air_bubble_0.png-2a17870b76ca7f5c79e86b084041d1c4.ctex"]
 
 [params]
 

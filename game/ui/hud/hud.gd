@@ -13,6 +13,7 @@ signal pause_pressed
 
 var _low: bool = false
 var _rainbow := RainbowWord.new()
+var _flight := PearlFlight.new()
 var _digits: int = 0
 
 @onready var _root: Control = $Root
@@ -43,6 +44,8 @@ func _ready() -> void:
 	_set_number_size(UiTokens.type_size(&"hud_score"))
 	_pause.pressed.connect(pause_pressed.emit)
 	_root.add_child(_rainbow)
+	_flight.counter = _pearls
+	_root.add_child(_flight)
 
 
 ## Updates whatever the dictionary holds; missing keys keep their last value.
@@ -66,11 +69,30 @@ func show_state(state: Dictionary) -> void:
 	if state.has("distance"):
 		_distance.text = Tuning.data.text("strings.hud.distance_m") % UiFormat.whole(state["distance"])
 	if state.has("pearls"):
-		_pearls.set_count(state["pearls"])
+		_pearls.set_count(maxi(0, int(state["pearls"]) - _flight.pending()))
 	var digits: int = _score.text.length() + _distance.text.length() + _pearls.count_text().length()
 	if digits != _digits:
 		_digits = digits
 		_fit_numbers()
+
+
+## A pearl was taken: the counter waits for its icon (reserve_pearl), which then flies in from `at` (canvas px).
+func reserve_pearl() -> void:
+	_flight.reserve()
+
+
+func fly_pearl(at: Vector2) -> void:
+	_flight.launch(at)
+
+
+## A new run: no icons in flight, nothing held back.
+func clear_flights() -> void:
+	_flight.clear()
+
+
+## The air gauge gives a short pulse (bubbles swallowed).
+func pulse_air() -> void:
+	_o2_board.life.pulse()
 
 
 ## Pops a status word (a strings.status key) beside Puff: `at` is her centre in screen space and `radius` her body

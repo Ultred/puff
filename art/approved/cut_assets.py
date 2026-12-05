@@ -43,7 +43,7 @@ SHEETS = {
     ]},
     "pickups.png": {"kind": "pickups", "grid": (4, 2), "matte": CREAM, "cells": [
         [("bubbles", "all", 22)],
-        [("pearl", "main", 14)],
+        [],
         [],
         [("o2_tank", "all", 36)],
         [("shield", "all", 36)],
@@ -80,11 +80,25 @@ SHEETS = {
     "sprites/shield_speed.png": {"kind": "vfx", "grid": (4, 1), "pivot": "cell",
                                  "anim": {"name": "shield_speed", "fps": 10, "loop": True},
                                  "cells": [[(f"shield_speed_{i}", "all", 100)] for i in range(4)]},
-    # White foam inside its outlines is paint (only the outside is clear), kept a little see-through.
-    # Arrived transparent: cut with its own alpha (cut_transparent).
-    "sprites/water_boost_trail_v2.png": {"kind": "vfx", "grid": (4, 1), "matte": CREAM, "pivot": "cell",
-                                         "anim": {"name": "water_boost_trail", "fps": 11, "loop": True},
-                                         "cells": [[(f"water_boost_trail_{i}", "all", 70)] for i in range(4)]},
+    # Ring to teardrop in six drawings (row 1) and the bow wave in front of the speed teardrop (row 2, a loop): spaced
+    # unevenly, so each row's drawings are found as blobs; each hung on its front (right) edge; the glow haze dropped.
+    "sprites/shield_speed_transition.png": {"kind": "vfx", "grid": (6, 2), "blobs": 3, "alpha_floor": 40, "hang": "front",
+                                            "anim": [{"name": "shield_to_speed", "fps": None, "loop": False},
+                                                     {"name": "shield_bow", "fps": 11, "loop": True}],
+                                            "cells": [[(f"shield_to_speed_{i}", "all", 72)] for i in range(6)]
+                                            + [[(f"shield_bow_{i}", "all", 80)] for i in range(4)] + [[]] * 2},
+    # The lit pickups, transparent, six equal cells a row, each drawing hung on its cell's centre: the pearl's looping
+    # shimmer, the air bubble's looping wobble, then the pearl's collect pop (3) and the air bubble's burst (3). Per
+    # cell anims, since one row holds two.
+    "sprites/pickups_lit.png": {"kind": "vfx", "grid": (6, 3), "pivot": "cell", "alpha_floor": 40,
+                                "anim": [{"name": "pearl_shimmer", "fps": 8, "loop": True}] * 6
+                                + [{"name": "air_bubble", "fps": 8, "loop": True}] * 6
+                                + [{"name": "pearl_pop", "fps": 14, "loop": False}] * 3
+                                + [{"name": "bubble_burst", "fps": 14, "loop": False}] * 3,
+                                "cells": [[(f"pearl_shimmer_{i}", "all", 26)] for i in range(6)]
+                                + [[(f"air_bubble_{i}", "all", 22)] for i in range(6)]
+                                + [[(f"pearl_pop_{i}", "all", None)] for i in range(3)]
+                                + [[(f"bubble_burst_{i}", "all", None)] for i in range(3)]},
     # Eight speed streaks stacked in rows (head on the right), each its own piece for the screen-edge speed lines.
     "sprites/speed_streaks.png": {"kind": "vfx", "grid": (1, 8), "matte": CREAM, "pieces": 30,
                                   "cells": [[(f"speed_streak_{i}", "all", None)] for i in range(8)]},
@@ -103,7 +117,7 @@ SHEETS = {
 }
 
 
-CROPS = ["shark", "seagull_shadow", "bubbles", "o2_tank", "shield_ring_0", "air_jet", "golden", "pearl"]
+CROPS = ["shark", "seagull_shadow", "bubbles", "o2_tank", "shield_ring_0", "air_jet", "golden"]
 
 
 def contact(entries: list[dict]) -> None:

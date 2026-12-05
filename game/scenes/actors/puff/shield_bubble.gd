@@ -2,13 +2,14 @@ class_name ShieldBubble
 extends Node2D
 ## The Bubble Shield round Puff, drawn with the painted cut strips: the clean ring's looping wobble
 ## (art/approved/sprites/shield_ring_idle.png), the little bubbles gliding round its rim (ShieldRim), the speed teardrop
-## (shield_speed.png) and the hit and break (shield_painted_v2.png). Worn, it is a living soap bubble: a soft body on
-## springs that lags behind Puff's travel, stretching along it and wobbling when he turns, bonks or changes size, with
-## an uneven breath on top. As the run's speed feel rises it cross-fades into the teardrop (its round front round Puff)
-## and back as he slows. A hit it doesn't take (the warm-up's) dents it for a moment; the hit it takes flashes the dent
-## with a squash, then the break plays once (bulge and crack, burst, last droplets) and fades, and it is gone. A shield
-## taken while one is on gives a bright pulse instead of a second bubble. Driven only by the rig's step, so a pause or a
-## hit-stop freezes it. Numbers and drawings: data/puff_rig.json "shield".
+## with its in-betweens and bow wave (ShieldSpeedLook) and the hit and break (shield_painted_v2.png). Worn, it is a
+## living soap bubble: a soft body on springs that lags behind Puff's travel, stretching along it and wobbling when he
+## turns, bonks or changes size, with an uneven breath on top. As the run's speed feel rises it pulls out through the
+## in-between drawings into the teardrop (its round front round Puff), the bow wave coming in near full speed, and back
+## the same way as he slows. A hit it doesn't take (the warm-up's) dents it for a moment; the hit it takes flashes the
+## dent with a squash, then the break plays once (bulge and crack, burst, last droplets) and fades, and it is gone. A
+## shield taken while one is on gives a bright pulse instead of a second bubble. Driven only by the rig's step, so a
+## pause or a hit-stop freezes it. Numbers and drawings: data/puff_rig.json "shield".
 
 enum Phase { WORN, HIT, BREAK, GONE }
 
@@ -17,8 +18,9 @@ var phase: Phase = Phase.WORN
 var break_at: int = -1
 ## How many times the break has started since the last reset (a test counts it).
 var breaks: int = 0
-## How far the speed teardrop has taken over from the ring, 0..1.
+## How far the speed teardrop has taken over from the ring, 0..1, and how much bow wave shows.
 var speed_blend: float = 0.0
+var bow_amount: float = 0.0
 
 var _cfg: Dictionary
 ## Holds the drawings; its transform is the soft body's stretch and lag.
@@ -28,10 +30,8 @@ var _soft: ShieldSoftBody
 var _size: Spring
 var _sized: bool = false
 var _up: bool = false
-var _ring: FrameAnim
-var _speed: FrameAnim
+var _look: ShieldSpeedLook
 var _break: FrameAnim
-var _looks: Dictionary = {}
 var _squash: Spring
 var _t: float = 0.0
 var _phase_t: float = 0.0
@@ -46,9 +46,9 @@ func setup(cfg: Dictionary) -> void:
 	_soft = ShieldSoftBody.new(cfg["soft"])
 	_size = Spring.new(cfg["size_spring"], 0.0)
 	add_child(_body)
-	_ring = _strip(cfg["ring"])
-	_speed = _strip(cfg["speed"])
-	_break = _strip(cfg["break"])
+	_look = ShieldSpeedLook.new(cfg, _body)
+	_break = FrameAnim.of(cfg["break"], Vector2(1.0, 0.0))
+	_body.add_child(_break)
 	add_child(_rim)
 	_rim.setup(cfg["rim"])
 	reset()
@@ -60,6 +60,7 @@ func reset() -> void:
 	break_at = -1
 	breaks = 0
 	speed_blend = 0.0
+	bow_amount = 0.0
 	_t = 0.0
 	_phase_t = 0.0
 	_wobble_left = 0.0
@@ -72,11 +73,12 @@ func reset() -> void:
 	_body.transform = Transform2D.IDENTITY
 	_rim.reset()
 	_rim.step(Transform2D.IDENTITY, 0.0, 0.0, 0.0)
-	for sprite: ArtSprite in _all():
-		sprite.visible = false
+	_look.hide()
+	_break.visible = false
 
 
-## The bubble's drawings (ring, speed teardrop, hit and break), for tests and probes; the rim bubbles are separate.
+## The bubble's drawings (ring, speed teardrop, the two in-between players, hit and break), for tests and probes; the
+## rim bubbles and the bow wave are separate.
 func sprites() -> Array[ArtSprite]:
 	return _all()
 
@@ -84,6 +86,11 @@ func sprites() -> Array[ArtSprite]:
 ## The little bubbles on the rim.
 func rim() -> ShieldRim:
 	return _rim
+
+
+## The ring, in-betweens, teardrop and bow wave.
+func speed_look() -> ShieldSpeedLook:
+	return _look
 
 
 ## A model event: data "on" names what it does to the bubble (break, wobble, refresh); others do nothing.
@@ -143,12 +150,15 @@ func step(radius: float, amount: float, stretch_x: float, travel: Vector2, feel:
 	var speed: Dictionary = _cfg["speed"]
 	var want: float = smoothstep(float(speed["from"]), float(speed["full"]), feel)
 	speed_blend = move_toward(speed_blend, want, float(speed["blend_per_s"]) * dt)
+	var bow: Dictionary = _cfg["bow"]
+	var bow_want: float = smoothstep(float(bow["from"]), float(bow["to"]), feel)
+	bow_want *= smoothstep(float(bow["after_blend"]), 1.0, speed_blend)
+	bow_amount = move_toward(bow_amount, bow_want, float(bow["per_s"]) * dt)
 	_phase_t += dt
 	_wobble_left = maxf(0.0, _wobble_left - dt)
 	_glow = maxf(0.0, _glow - dt / float(_cfg["refresh_s"]))
 	_squash.step(dt)
-	_ring.advance(dt)
-	_speed.advance(dt)
+	_look.advance(dt)
 	if phase == Phase.HIT and _phase_t >= float(_cfg["hit_s"]):
 		phase = Phase.BREAK
 		_phase_t = 0.0
@@ -166,8 +176,8 @@ func step(radius: float, amount: float, stretch_x: float, travel: Vector2, feel:
 		_fade_t = 0.0
 	var size: float = _size.value * float(_cfg["ring_r"])
 	_body.transform = _soft.step(travel, size, dt)
-	for sprite: ArtSprite in _all():
-		sprite.visible = false
+	_look.hide()
+	_break.visible = false
 	_up = phase == Phase.WORN and amount > 0.01
 	var look: Vector2 = Vector2(stretch_x, 1.0)
 	match phase:
@@ -182,39 +192,32 @@ func step(radius: float, amount: float, stretch_x: float, travel: Vector2, feel:
 	_rim.step(_body.transform.scaled_local(look * Vector2(squash, 1.0 / squash) * size), size, calm, dt)
 
 
-# The ring (or the dent, in a wobble) fading into the speed teardrop, brightened by a refresh.
+# The ring through its in-betweens to the teardrop (or the dent, in a wobble), brightened by a refresh.
 func _show_worn(size: float, amount: float, look: Vector2) -> void:
 	if not _up:
 		return
 	var alpha: float = float(_cfg["alpha"]) * amount
 	var bright: float = 1.0 + float(_cfg["refresh_bright"]) * _glow
-	_show(_break if _wobble_left > 0.0 else _ring, size, look, alpha * (1.0 - speed_blend), bright)
-	_show(_speed, size, look, alpha * speed_blend, bright)
+	if _wobble_left > 0.0:
+		_show(_break, size, look, alpha, bright)
+	else:
+		var squash: float = _squash.value
+		_look.show(size, look * Vector2(squash, 1.0 / squash), alpha, bright, speed_blend, bow_amount, _t)
 
 
-# Each drawing is fitted so its ring's radius is `size` and its ring's centre sits on Puff ("centre": where the ring's
-# centre is from the drawing's pivot, in ring radii), with the squash spring on top (x and y inverse).
+# The hit and break drawings, with the squash spring on top (x and y inverse).
 func _show(sprite: FrameAnim, size: float, look: Vector2, alpha: float, bright: float = 1.0) -> void:
-	var entry: Dictionary = _looks[sprite]
 	var squash: float = _squash.value
-	var stretch: Vector2 = look * Vector2(squash, 1.0 / squash)
+	var entry: Dictionary = _cfg["break"]
 	var centre: Array = entry["centre"]
-	sprite.visible = alpha > 0.0
-	sprite.pose(stretch * size / float(entry["ring"]), 0.0, -Vector2(float(centre[0]), float(centre[1])) * stretch * size)
-	sprite.modulate = Color(bright, bright, bright, alpha)
-
-
-# A strip made 1 px wide, so pose() scales it straight to logic px.
-func _strip(look: Dictionary) -> FrameAnim:
-	var sprite: FrameAnim = FrameAnim.of(look, Vector2(1.0, 0.0))
-	sprite.visible = false
-	_body.add_child(sprite)
-	_looks[sprite] = look
-	return sprite
+	ShieldSpeedLook.fit(sprite, float(entry["ring"]), Vector2(float(centre[0]), float(centre[1])), size,
+		look * Vector2(squash, 1.0 / squash), alpha, bright)
 
 
 func _all() -> Array[ArtSprite]:
-	return [_ring, _speed, _break]
+	var out: Array[ArtSprite] = _look.sprites()
+	out.append(_break)
+	return out
 
 
 # Two breaths at unrelated rates, x a little out of step with y, so the bubble never pulses like a machine.

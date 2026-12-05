@@ -57,6 +57,11 @@ static func piece_texture(entry: Dictionary) -> Texture2D:
 	return load(String(entry["texture"]))
 
 
+## A sprite of the look: a player when it names an `anim`, else a cut piece (`art`).
+static func sprite_of(look: Dictionary, size: Vector2 = Vector2.ZERO) -> ArtSprite:
+	return of(look, size) if look.has("anim") else ArtSprite.make(look, size)
+
+
 ## A player of the look, `size` (logic px) overriding the look's size_px when given; it starts playing when it loops.
 static func of(look: Dictionary, size: Vector2 = Vector2.ZERO) -> FrameAnim:
 	var entry: Dictionary = anim(String(look["anim"]))

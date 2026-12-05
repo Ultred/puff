@@ -47,6 +47,11 @@ func hit() -> void:
 	_water.flash_hit()
 
 
+## A short bounce of the board, as a gulp gives, without its glow or sparkles.
+func pulse() -> void:
+	_bounce_t = 0.0
+
+
 func set_low(on: bool) -> void:
 	_low = on
 	if not on:

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cucjjrri8uw"
-path="res://.godot/imported/pearl.png-d3221183b823ecd704a55727076203ec.ctex"
+uid="uid://dg1y2lca8lj5l"
+path="res://.godot/imported/pearl_shimmer_3.png-89a53b6dff9e7731e75442683e3f102c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/pickups/pearl.png"
-dest_files=["res://.godot/imported/pearl.png-d3221183b823ecd704a55727076203ec.ctex"]
+source_file="res://assets/vfx/pearl_shimmer_3.png"
+dest_files=["res://.godot/imported/pearl_shimmer_3.png-89a53b6dff9e7731e75442683e3f102c.ctex"]
 
 [params]
 

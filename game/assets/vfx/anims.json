@@ -311,82 +311,540 @@
       298
     ]
   },
-  "water_boost_trail": {
+  "shield_to_speed": {
     "frames": [
       {
-        "texture": "res://assets/vfx/water_boost_trail_0.png",
+        "texture": "res://assets/vfx/shield_to_speed_0.png",
         "size": [
-          530,
-          331
+          236,
+          230
         ],
         "pivot": [
-          258.5,
-          159.0
+          232.0,
+          115.5
         ],
         "source_rect": [
           13,
-          203,
-          543,
-          534
+          181,
+          249,
+          411
         ]
       },
       {
-        "texture": "res://assets/vfx/water_boost_trail_1.png",
+        "texture": "res://assets/vfx/shield_to_speed_1.png",
         "size": [
-          537,
-          357
+          228,
+          217
         ],
         "pivot": [
-          268.5,
-          174.0
+          225.0,
+          108.5
         ],
         "source_rect": [
-          546,
+          260,
+          184,
+          488,
+          401
+        ]
+      },
+      {
+        "texture": "res://assets/vfx/shield_to_speed_2.png",
+        "size": [
+          249,
+          209
+        ],
+        "pivot": [
+          246.0,
+          105.0
+        ],
+        "source_rect": [
+          490,
           188,
-          1083,
-          545
+          739,
+          397
         ]
       },
       {
-        "texture": "res://assets/vfx/water_boost_trail_2.png",
+        "texture": "res://assets/vfx/shield_to_speed_3.png",
         "size": [
-          540,
-          365
+          257,
+          202
         ],
         "pivot": [
-          269.5,
-          191.0
+          254.0,
+          100.5
         ],
         "source_rect": [
-          1088,
-          171,
-          1628,
-          536
+          742,
+          191,
+          999,
+          393
         ]
       },
       {
-        "texture": "res://assets/vfx/water_boost_trail_3.png",
+        "texture": "res://assets/vfx/shield_to_speed_4.png",
         "size": [
-          541,
-          376
+          260,
+          196
         ],
         "pivot": [
-          269.5,
-          188.0
+          256.0,
+          98.0
         ],
         "source_rect": [
-          1631,
-          174,
-          2172,
-          550
+          1002,
+          191,
+          1262,
+          387
+        ]
+      },
+      {
+        "texture": "res://assets/vfx/shield_to_speed_5.png",
+        "size": [
+          268,
+          190
+        ],
+        "pivot": [
+          265.0,
+          95.0
+        ],
+        "source_rect": [
+          1266,
+          193,
+          1534,
+          383
+        ]
+      }
+    ],
+    "fps": null,
+    "loop": false,
+    "size": [
+      253,
+      205
+    ]
+  },
+  "shield_bow": {
+    "frames": [
+      {
+        "texture": "res://assets/vfx/shield_bow_0.png",
+        "size": [
+          180,
+          267
+        ],
+        "pivot": [
+          177.0,
+          133.5
+        ],
+        "source_rect": [
+          162,
+          639,
+          342,
+          906
+        ]
+      },
+      {
+        "texture": "res://assets/vfx/shield_bow_1.png",
+        "size": [
+          211,
+          275
+        ],
+        "pivot": [
+          208.0,
+          138.0
+        ],
+        "source_rect": [
+          511,
+          634,
+          722,
+          909
+        ]
+      },
+      {
+        "texture": "res://assets/vfx/shield_bow_2.png",
+        "size": [
+          249,
+          272
+        ],
+        "pivot": [
+          246.0,
+          135.5
+        ],
+        "source_rect": [
+          852,
+          636,
+          1101,
+          908
+        ]
+      },
+      {
+        "texture": "res://assets/vfx/shield_bow_3.png",
+        "size": [
+          238,
+          275
+        ],
+        "pivot": [
+          234.0,
+          137.0
+        ],
+        "source_rect": [
+          1242,
+          635,
+          1480,
+          910
         ]
       }
     ],
     "fps": 11,
     "loop": true,
     "size": [
-      538,
-      361
+      224,
+      273
+    ]
+  },
+  "pearl_shimmer": {
+    "frames": [
+      {
+        "texture": "res://assets/vfx/pearl_shimmer_0.png",
+        "size": [
+          211,
+          206
+        ],
+        "pivot": [
+          85.8,
+          87.8
+        ],
+        "source_rect": [
+          62,
+          60,
+          273,
+          266
+        ]
+      },
+      {
+        "texture": "res://assets/vfx/pearl_shimmer_1.png",
+        "size": [
+          217,
+          219
+        ],
+        "pivot": [
+          103.5,
+          99.8
+        ],
+        "source_rect": [
+          340,
+          48,
+          557,
+          267
+        ]
+      },
+      {
+        "texture": "res://assets/vfx/pearl_shimmer_2.png",
+        "size": [
+          209,
+          246
+        ],
+        "pivot": [
+          102.2,
+          127.8
+        ],
+        "source_rect": [
+          637,
+          20,
+          846,
+          266
+        ]
+      },
+      {
+        "texture": "res://assets/vfx/pearl_shimmer_3.png",
+        "size": [
+          242,
+          215
+        ],
+        "pivot": [
+          109.8,
+          96.8
+        ],
+        "source_rect": [
+          925,
+          51,
+          1167,
+          266
+        ]
+      },
+      {
+        "texture": "res://assets/vfx/pearl_shimmer_4.png",
+        "size": [
+          226,
+          207
+        ],
+        "pivot": [
+          116.5,
+          87.8
+        ],
+        "source_rect": [
+          1214,
+          60,
+          1440,
+          267
+        ]
+      },
+      {
+        "texture": "res://assets/vfx/pearl_shimmer_5.png",
+        "size": [
+          211,
+          208
+        ],
+        "pivot": [
+          122.2,
+          87.8
+        ],
+        "source_rect": [
+          1504,
+          60,
+          1715,
+          268
+        ]
+      }
+    ],
+    "fps": 8,
+    "loop": true,
+    "size": [
+      214,
+      211
+    ]
+  },
+  "air_bubble": {
+    "frames": [
+      {
+        "texture": "res://assets/vfx/air_bubble_0.png",
+        "size": [
+          212,
+          210
+        ],
+        "pivot": [
+          87.8,
+          101.5
+        ],
+        "source_rect": [
+          60,
+          342,
+          272,
+          552
+        ]
+      },
+      {
+        "texture": "res://assets/vfx/air_bubble_1.png",
+        "size": [
+          241,
+          175
+        ],
+        "pivot": [
+          110.5,
+          82.5
+        ],
+        "source_rect": [
+          333,
+          361,
+          574,
+          536
+        ]
+      },
+      {
+        "texture": "res://assets/vfx/air_bubble_2.png",
+        "size": [
+          220,
+          217
+        ],
+        "pivot": [
+          107.2,
+          106.5
+        ],
+        "source_rect": [
+          632,
+          337,
+          852,
+          554
+        ]
+      },
+      {
+        "texture": "res://assets/vfx/air_bubble_3.png",
+        "size": [
+          207,
+          238
+        ],
+        "pivot": [
+          110.8,
+          120.5
+        ],
+        "source_rect": [
+          924,
+          323,
+          1131,
+          561
+        ]
+      },
+      {
+        "texture": "res://assets/vfx/air_bubble_4.png",
+        "size": [
+          220,
+          235
+        ],
+        "pivot": [
+          124.5,
+          127.5
+        ],
+        "source_rect": [
+          1206,
+          316,
+          1426,
+          551
+        ]
+      },
+      {
+        "texture": "res://assets/vfx/air_bubble_5.png",
+        "size": [
+          211,
+          246
+        ],
+        "pivot": [
+          124.2,
+          136.5
+        ],
+        "source_rect": [
+          1502,
+          307,
+          1713,
+          553
+        ]
+      }
+    ],
+    "fps": 8,
+    "loop": true,
+    "size": [
+      216,
+      226
+    ]
+  },
+  "pearl_pop": {
+    "frames": [
+      {
+        "texture": "res://assets/vfx/pearl_pop_0.png",
+        "size": [
+          243,
+          230
+        ],
+        "pivot": [
+          104.8,
+          136.2
+        ],
+        "source_rect": [
+          43,
+          603,
+          286,
+          833
+        ]
+      },
+      {
+        "texture": "res://assets/vfx/pearl_pop_1.png",
+        "size": [
+          255,
+          255
+        ],
+        "pivot": [
+          117.5,
+          149.2
+        ],
+        "source_rect": [
+          326,
+          590,
+          581,
+          845
+        ]
+      },
+      {
+        "texture": "res://assets/vfx/pearl_pop_2.png",
+        "size": [
+          254,
+          252
+        ],
+        "pivot": [
+          131.2,
+          148.2
+        ],
+        "source_rect": [
+          608,
+          591,
+          862,
+          843
+        ]
+      }
+    ],
+    "fps": 14,
+    "loop": false,
+    "size": [
+      254,
+      252
+    ]
+  },
+  "bubble_burst": {
+    "frames": [
+      {
+        "texture": "res://assets/vfx/bubble_burst_0.png",
+        "size": [
+          251,
+          228
+        ],
+        "pivot": [
+          135.8,
+          134.2
+        ],
+        "source_rect": [
+          899,
+          605,
+          1150,
+          833
+        ]
+      },
+      {
+        "texture": "res://assets/vfx/bubble_burst_1.png",
+        "size": [
+          232,
+          223
+        ],
+        "pivot": [
+          126.5,
+          134.2
+        ],
+        "source_rect": [
+          1204,
+          605,
+          1436,
+          828
+        ]
+      },
+      {
+        "texture": "res://assets/vfx/bubble_burst_2.png",
+        "size": [
+          191,
+          162
+        ],
+        "pivot": [
+          106.2,
+          101.2
+        ],
+        "source_rect": [
+          1520,
+          638,
+          1711,
+          800
+        ]
+      }
+    ],
+    "fps": 14,
+    "loop": false,
+    "size": [
+      232,
+      223
     ]
   },
   "mega_powerup": {

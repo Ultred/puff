@@ -11,6 +11,9 @@ var item: RefCounted
 var view_width: float = 0.0
 ## Seconds this view has been shown, for its bob and sway.
 var clock: float = 0.0
+## Puff's centre and shown radius in this view's parent space, set by the layer each frame (what a pickup shies from).
+var puff_at: Vector2 = Vector2.INF
+var puff_r: float = 0.0
 
 var _path: String
 var _fx: FxSpawner
@@ -64,7 +67,7 @@ func add_art(key: String = "body", size: Vector2 = Vector2.ZERO) -> ArtSprite:
 
 ## A sprite of a look given as a table.
 func add_art_of(look_table: Dictionary, size: Vector2 = Vector2.ZERO) -> ArtSprite:
-	var sprite: ArtSprite = ArtSprite.make(look_table, size)
+	var sprite: ArtSprite = FrameAnim.sprite_of(look_table, size)
 	# Warnings (_draw) stay on top of the art.
 	sprite.show_behind_parent = true
 	add_child(sprite)
@@ -133,11 +136,20 @@ func outline() -> float:
 	return Tuning.data.num("views.outline_px")
 
 
-## A gentle up-and-down (data bob_px, bob_hz), out of step with others of its kind.
+## A gentle up-and-down (data bob_px, bob_hz), out of step with others of its kind: their own phase and, with
+## hz_spread, their own speed (a share either way).
 func bob() -> Vector2:
 	if not has_look("bob_px"):
 		return Vector2.ZERO
-	return Vector2(0.0, sin(clock * TAU * look("bob_hz") + _phase_offset) * look("bob_px"))
+	return Vector2(0.0, sin(clock * TAU * look("bob_hz") * rate("hz_spread") + _phase_offset) * look("bob_px"))
+
+
+## This view's own speed factor: 1 +- the look's `spread_key` share, fixed for the view (and different per key).
+func rate(spread_key: String) -> float:
+	if not has_look(spread_key):
+		return 1.0
+	var luck: float = fposmod((_phase_offset + float(spread_key.hash() % 1000)) * 7.31, 1.0)
+	return 1.0 + look(spread_key) * (luck * 2.0 - 1.0)
 
 
 ## A gentle sway in radians (data sway_deg, sway_hz).

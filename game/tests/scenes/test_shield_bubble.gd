@@ -3,7 +3,8 @@ extends GutTest
 ## the hit it takes plays the break once and leaves Puff alive; a hit it doesn't take only wobbles it; a second
 ## shield brightens the one bubble; Mega leaves it on and it grows with him; it follows his size without a pop; it
 ## fades quietly when the run ends; a new run clears it; it only moves when the rig steps (a pause freezes it); its rim
-## bubbles glide smoothly and now and then one floats away; and speed turns it into the teardrop and back with no pop.
+## bubbles glide smoothly and now and then one floats away; speed turns it into the teardrop through every in-between
+## drawing in order and back with no pop; and its bow wave only shows near full speed.
 
 const RIG := preload("res://scenes/actors/puff/puff_rig.tscn")
 const TuningScript := preload("res://autoload/tuning.gd")
@@ -262,6 +263,52 @@ func test_speed_blends_into_the_teardrop_and_back() -> void:
 	assert_almost_eq(shield.speed_blend, 0.0, 0.01, "slowing down should bring the ring back")
 	assert_true(ring.visible)
 	assert_false(tear.visible)
+
+
+# Speeding up shows ring, each in-between drawing in turn, then the teardrop; slowing down plays them back in reverse.
+func test_the_in_betweens_play_in_order_both_ways() -> void:
+	var made: Array = _shielded(false)
+	var model: PuffModel = made[0]
+	var rig: PuffRig = made[1]
+	var look: ShieldSpeedLook = rig.shield().speed_look()
+	var count: int = FrameAnim.anim("vfx.shield_to_speed")["frames"].size()
+	for way: float in [1.0, 0.0]:
+		var seen: Array[int] = [_drawn_layer(look)]
+		for i: int in roundi(2.0 / STEP):
+			rig.speed_feel = way
+			_run(rig, model, STEP)
+			var now: int = _drawn_layer(look)
+			assert_lte(absi(now - seen[-1]), 1, "a drawing was skipped at frame %d" % i)
+			if now != seen[-1]:
+				seen.append(now)
+		var want: Array[int] = []
+		for k: int in range(-1, count + 1):
+			want.append(k)
+		if way == 0.0:
+			want.reverse()
+		assert_eq(seen, want, "the drawings should play in order")
+
+
+# The bow wave stays off while calm and partway through the change, and comes in near full speed.
+func test_the_bow_wave_only_shows_at_speed() -> void:
+	var made: Array = _shielded(false)
+	var model: PuffModel = made[0]
+	var rig: PuffRig = made[1]
+	var bow: FrameAnim = rig.shield().speed_look().bow
+	assert_false(bow.visible, "a bow wave while calm")
+	rig.speed_feel = 0.4
+	_run(rig, model, 2.0)
+	assert_false(bow.visible, "a bow wave at middling speed")
+	rig.speed_feel = 1.0
+	_run(rig, model, 2.0)
+	assert_true(bow.visible, "no bow wave at full speed")
+	assert_gt(bow.position.x, rig.shield().speed_look().teardrop.position.x, "the bow wave should be in front")
+	assert_lte(bow.modulate.a, 0.4, "the bow wave should stay subtle")
+
+
+# The layer drawn strongest: the nearer neighbour.
+func _drawn_layer(look: ShieldSpeedLook) -> int:
+	return roundi(look.layer)
 
 
 func _rim_points(rig: PuffRig) -> Array[Vector2]:

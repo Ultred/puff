@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://x0gajcg3hg40"
-path="res://.godot/imported/water_boost_trail_2.png-4414498772072a874741e9ef9b779c05.ctex"
+uid="uid://cif7dgbis14jo"
+path="res://.godot/imported/pearl_pop_0.png-cebcef128b08daacef708ecd29e3bfea.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/vfx/water_boost_trail_2.png"
-dest_files=["res://.godot/imported/water_boost_trail_2.png-4414498772072a874741e9ef9b779c05.ctex"]
+source_file="res://assets/vfx/pearl_pop_0.png"
+dest_files=["res://.godot/imported/pearl_pop_0.png-cebcef128b08daacef708ecd29e3bfea.ctex"]
 
 [params]
 

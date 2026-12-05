@@ -13,5 +13,8 @@
     "bonk": { "event": "bonk" },
     "smash": { "cue": { "shake": true } }
   },
-  "beaten_fast": { "status": "fast" }
+  "beaten_fast": { "status": "fast" },
+  "ladders": {
+    "pearl_chime": { "gap_s": 0.8, "step_semitones": 1.0, "max_steps": 12, "jitter_semitones": 0.2, "volume_jitter": 0.12 }
+  }
 }

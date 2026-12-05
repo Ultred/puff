@@ -2,6 +2,12 @@ class_name ActorLayer
 extends Node2D
 ## Keeps one view per live core hazard or pickup, made from a kind -> view registry, and drops it when the item leaves.
 
+## A pickup was taken by core, and where it popped (kind, canvas position); only pickup layers have any.
+signal taken(kind: StringName)
+signal popped(kind: StringName, at: Vector2)
+
+var _puff_at: Vector2 = Vector2.INF
+var _puff_r: float = 0.0
 var _views: Dictionary[RefCounted, ActorView] = {}
 var _classes: Dictionary[StringName, GDScript] = {}
 var _look_root: String
@@ -15,6 +21,12 @@ func setup(classes: Dictionary[StringName, GDScript], look_root: String, fx: FxS
 	_fx = fx
 
 
+## Puff's centre and shown radius, in this layer's space, for the views that react to him.
+func set_puff(at: Vector2, radius: float) -> void:
+	_puff_at = at
+	_puff_r = radius
+
+
 ## `items` are Hazard or Pickup objects (each has a `kind`); `scroll` is the world x at the screen's left edge.
 func show_items(items: Array, scroll: float) -> void:
 	var width: float = get_viewport_rect().size.x
@@ -24,6 +36,8 @@ func show_items(items: Array, scroll: float) -> void:
 		var view: ActorView = _views.get(item)
 		if view == null:
 			view = _make(item)
+		view.puff_at = _puff_at
+		view.puff_r = _puff_r
 		view.show_at(scroll, width)
 	for item: RefCounted in _views.keys():
 		if not seen.has(item):
@@ -56,5 +70,8 @@ func _make(item: RefCounted) -> ActorView:
 	var view: ActorView = _classes[kind].new()
 	add_child(view)
 	view.setup(item, "%s.%s." % [_look_root, kind], _fx)
+	if view.has_signal(&"taken_now"):
+		view.connect(&"taken_now", taken.emit)
+		view.connect(&"popped", popped.emit)
 	_views[item] = view
 	return view

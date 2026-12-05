@@ -9,7 +9,7 @@ func test_every_kind_has_a_view_and_cut_art() -> void:
 	var data: TuningData = TuningScript.load_all()
 	_check_kinds(data, HazardRegistry.classes().keys(), HazardViews.classes(), "views.hazards")
 	_check_kinds(data, PickupRegistry.classes().keys(), PickupViews.classes(), "views.pickups")
-	_assert_cut(String(data.text("views.bubble.art")))
+	_assert_look(data.table("views.bubble"))
 
 
 func test_every_effect_is_cut_art_fired_by_something_real() -> void:
@@ -23,7 +23,8 @@ func test_every_effect_is_cut_art_fired_by_something_real() -> void:
 		var head: String = trigger.get_slice(".", 0)
 		var tail: String = trigger.get_slice(".", 1)
 		var real: bool = events.has(StringName(trigger)) or (events.has(StringName(head)) and hazards.has(StringName(tail)))
-		real = real or (head == "taken" and PickupRegistry.classes().has(StringName(tail)))
+		# A swallowed air bubble is not a pickup kind, but bursts like one.
+		real = real or (head == "taken" and (PickupRegistry.classes().has(StringName(tail)) or tail == BubbleStream.KIND))
 		real = real or (hazards.has(StringName(head)) and tail == "splash")
 		# Puff's own cues (data/puff_rig.json "cues") are fired by the rig.
 		real = real or cues.has(trigger)

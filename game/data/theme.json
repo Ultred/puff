@@ -107,6 +107,11 @@
     "gauge_w": 280,
     "gauge_icon": 0.94
   },
+  "pearl_flight": {
+    "note": "Pearls flying to the HUD counter (ui/components/pearl_flight.gd): at most cap at once, leaving stagger_s apart, fly_s each on an arc bent arc_px [min, max] either way, shrinking to end_scale; the counter then punches to punch_scale in up_s and settles in down_s.",
+    "cap": 10, "stagger_s": 0.05, "fly_s": 0.42, "arc_px": [30, 70], "icon_px": 22, "end_scale": 0.7,
+    "punch_scale": 1.3, "up_s": 0.05, "down_s": 0.18
+  },
   "rainbow": {
     "note": "The FEVER word (ui/components/rainbow_word.gd): the gradient stops and how fast and tightly they slide, the pop-in after the FLOW bubbles' flash (big, then shrunk under the FLOW pips for as long as FEVER lasts), the letter wave and the sparkles.",
     "stops": ["#FF4B4B", "#FF9A2E", "#FFD93B", "#5CD65C", "#3FB6FF", "#7A6BFF", "#D85CFF"],

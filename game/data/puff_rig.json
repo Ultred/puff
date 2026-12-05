@@ -153,8 +153,16 @@
     "ring": { "anim": "vfx.shield_ring", "fps": 8, "ring": 0.48, "centre": [-0.02, 0.04] },
     "break": { "anim": "vfx.shield_break", "fps": 10, "ring": 0.45, "centre": [0.0, 0.02] },
     "speed": {
-      "anim": "vfx.shield_speed", "fps": 10, "ring": 0.293, "centre": [0.54, 0.0],
-      "from": 0.2, "full": 0.6, "blend_per_s": 2.5
+      "anim": "vfx.shield_speed", "fps": 10, "ring": 0.2986, "centre": [0.54, 0.0],
+      "from": 0.2, "full": 0.6, "blend_per_s": 1.6
+    },
+    "to_speed": {
+      "anim": "vfx.shield_to_speed", "radii_px": [111.5, 104.5, 101.0, 97.5, 95.0, 92.0], "centre": [-1.0, 0.0],
+      "fade_share": 0.25
+    },
+    "bow": {
+      "anim": "vfx.shield_bow", "fps": 11, "from": 0.6, "to": 0.9, "after_blend": 0.8, "per_s": 3.0,
+      "height_r": 1.75, "front_r": 1.38, "scale_from": 0.7, "jitter_r": 0.025, "jitter_hz": 2.0, "alpha": 0.35
     },
     "alpha": 0.95,
     "breath": [{ "amp": 0.018, "hz": 0.37 }, { "amp": 0.011, "hz": 0.91 }],

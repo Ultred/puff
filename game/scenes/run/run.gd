@@ -7,6 +7,7 @@ var _puff_x: float
 var _last_centre: Vector2
 var _boost_full: float
 var _feel: SpeedFeel
+var _collect := PickupCollect.new()
 
 @onready var _input: ThumbInput = $ThumbInput
 @onready var _puff: PuffRig = $Play/Puff
@@ -37,6 +38,7 @@ func _ready() -> void:
 	_fx.setup(_puff, $Play/FxBack as Node2D)
 	_hazards.setup(HazardViews.classes(), "views.hazards", _fx)
 	_pickups.setup(PickupViews.classes(), "views.pickups", _fx)
+	_bubbles.setup(_fx)
 	get_viewport().size_changed.connect(_fit_view)
 	_fit_view()
 	_events.setup(_puff)
@@ -46,6 +48,11 @@ func _ready() -> void:
 	_events.happened.connect(_fx.on_event)
 	_hud.pause_pressed.connect(_pause)
 	_hud.low_o2_changed.connect(_alarm.set_active)
+	_collect.setup(_hud)
+	add_child(_collect)
+	_pickups.taken.connect(_collect.on_taken)
+	_pickups.popped.connect(_collect.on_popped)
+	_bubbles.swallowed.connect(_pulse_air)
 	_over.tapped.connect(_start)
 	_paused.tapped.connect(_resume)
 	_start()
@@ -77,6 +84,7 @@ func _start() -> void:
 	_hazards.clear()
 	_pickups.clear()
 	_fx.clear()
+	_hud.clear_flights()
 	_over.hide()
 
 
@@ -104,8 +112,9 @@ func _show(centre: Vector2, blend: float, delta: float) -> void:
 	_puff.position = Vector2(_puff_x, centre.y)
 	_puff.speed_feel = _feel.value
 	_puff.show_puff(model, _input.swim, delta)
-	_bubbles.show_stream(_world.stream, scroll, blend)
+	_bubbles.show_stream(_world.stream, scroll, blend, delta)
 	_hazards.show_items(_world.field.hazards, scroll)
+	_pickups.set_puff(_puff.position, _puff.motion.r)
 	_pickups.show_items(_world.pickups.pickups, scroll)
 	_fx.show_at(scroll, delta)
 	_feel.advance(model.flow.is_fever(), model.mega.is_active(), _boost_share(model), delta)
@@ -140,6 +149,10 @@ func _show_world(model: PuffModel, scroll: float, delta: float) -> void:
 # Only boosts count (the background zooms, the HUD water sloshes), not the run's slow speed-up.
 func _boost_share(model: PuffModel) -> float:
 	return (model.speed / model.ramp.at(model.distance) - 1.0) / (_boost_full - 1.0)
+
+
+func _pulse_air(_count: int) -> void:
+	_hud.pulse_air()
 
 
 func _pop_status(key: String) -> void:

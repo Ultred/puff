@@ -51,8 +51,13 @@ def cut_transparent(sheet: str, spec: dict, img: Image.Image) -> list[dict]:
     """A sheet that arrived on a transparent background: each item's paint as it is (its own alpha, only trimmed and
     its edge colour decontaminated). Items are the grid's cells, hung on the cell's centre, or with "pieces" the
     sheet's separate pieces (each with the specks within "pieces" px of it), top to bottom, hung on their middle. An
-    empty cell (a drawing or row of the render left out) is skipped."""
-    rgba = np.asarray(img.convert("RGBA"))
+    empty cell (a drawing or row of the render left out) is skipped. Options: "alpha_floor" drops a glow haze fainter
+    than it; "blobs" (px) finds each row's drawings as runs of painted columns (closer runs join) for a render whose
+    drawings aren't evenly spaced, the n-th run being the row's n-th cell; "hang": "front" hangs each drawing on its
+    paint's right edge at its middle height (a drawing registered on its front); "anim" may be a list, one per row or one per cell."""
+    rgba = np.asarray(img.convert("RGBA")).copy()
+    if "alpha_floor" in spec:
+        rgba[rgba[..., 3] < spec["alpha_floor"]] = 0
     h, w = rgba.shape[:2]
     cols, rows = spec["grid"]
     boxes = []
@@ -69,13 +74,19 @@ def cut_transparent(sheet: str, spec: dict, img: Image.Image) -> list[dict]:
             col, row = (c - 1) % cols, (c - 1) // cols
             y0, x0, y1, x1 = row * h // rows, col * w // cols, (row + 1) * h // rows, (col + 1) * w // cols
             mask = np.zeros((h, w), bool)
+            if "blobs" in spec:
+                runs = _runs(rgba[y0:y1, :, 3] > TRIM_ALPHA, int(spec["blobs"]))
+                x0, x1 = runs[col] if col < len(runs) else (0, 0)
             mask[y0:y1, x0:x1] = True
             ys, xs = np.nonzero(mask & (rgba[..., 3] > TRIM_ALPHA))
             if not ys.size:
                 ys, xs = np.array([y0, y1 - 1]), np.array([x0, x1 - 1])
             boxes.append((mask, ys.min(), xs.min(), ys.max() + 1, xs.max() + 1, ((col + 0.5) * w / cols, (row + 0.5) * h / rows)))
     out = []
-    for items, (mask, t, l, b, r, hang) in zip(spec["cells"], boxes):
+    for c, (items, (mask, t, l, b, r, hang)) in enumerate(zip(spec["cells"], boxes)):
+        anim = spec.get("anim")
+        if isinstance(anim, list):
+            anim = anim[c] if len(anim) == len(spec["cells"]) else anim[c // cols]
         if not items:
             continue
         t, l, b, r = max(t - PAD, 0), max(l - PAD, 0), min(b + PAD, h), min(r + PAD, w)
@@ -88,13 +99,23 @@ def cut_transparent(sheet: str, spec: dict, img: Image.Image) -> list[dict]:
         Image.fromarray(sub, "RGBA").save(OUT / rel, optimize=True)
         bys, bxs = np.nonzero(sub[..., 3] > 128)
         pivot = [round(hang[0] - l, 1), round(hang[1] - t, 1)] if hang else [round((r - l) / 2, 1), round((b - t) / 2, 1)]
+        if spec.get("hang") == "front":
+            pivot = [float(bxs.max() + 1), round((bys.min() + bys.max() + 1) / 2, 1)]
         out.append({"kind": spec["kind"], "name": name, "texture": f"res://assets/{rel}",
                     "size": [int(sub.shape[1]), int(sub.shape[0])], "pivot": pivot,
                     "source_sheet": f"art/approved/{sheet}", "source_rect": [int(l), int(t), int(r), int(b)],
                     "_visible": [int(np.ptp(bxs)) + 1, int(np.ptp(bys)) + 1], "_logic": logic, "_err": 0.0,
-                    "_anim": spec.get("anim")})
+                    "_anim": anim})
         print(f"{rel}: {tuple(out[-1]['size'])} (own alpha)")
     return out
+
+
+def _runs(painted: np.ndarray, gap: int) -> list[tuple[int, int]]:
+    """The [start, end) x spans of a band's painted columns, spans closer than `gap` px joined, left to right."""
+    lab, n = nd.label(nd.binary_dilation(painted.any(axis=0), iterations=gap))
+    w = painted.shape[1]
+    return [(int(sl[0].start) + gap if sl[0].start > 0 else 0, int(sl[0].stop) - gap if sl[0].stop < w else w)
+            for sl in nd.find_objects(lab)]
 
 
 def cut_sheet(sheet: str, spec: dict) -> list[dict]:
