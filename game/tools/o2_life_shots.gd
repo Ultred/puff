@@ -10,7 +10,7 @@ const DRAIN_OUT := "../build/ui/drain_frames/"
 const DRAIN_FRAMES := 560
 const FLOW_BEATS: Dictionary = {
 	0: {"flow": 0}, 30: {"flow": 1}, 55: {"flow": 2}, 80: {"flow": 3}, 105: {"flow": 4}, 130: {"flow": 5},
-	260: {"fever": true}, 380: {"fever": false}, 420: {"flow": 3}, 500: {"flow": 0}, 600: {},
+	260: {"fever": true}, 460: {"fever": false}, 500: {"flow": 3}, 560: {"flow": 0}, 640: {},
 }
 const EVERY := 3
 ## frame -> {o2, mega, boost, word}: the state from that frame on (o2 and mega are 0..1).

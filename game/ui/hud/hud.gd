@@ -12,6 +12,7 @@ signal low_o2_changed(low: bool)
 signal pause_pressed
 
 var _low: bool = false
+var _rainbow := RainbowWord.new()
 var _digits: int = 0
 
 @onready var _root: Control = $Root
@@ -42,6 +43,7 @@ func _ready() -> void:
 	_distance.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_set_number_size(UiTokens.type_size(&"hud_score"))
 	_pause.pressed.connect(pause_pressed.emit)
+	_root.add_child(_rainbow)
 
 
 ## Updates whatever the dictionary holds; missing keys keep their last value.
@@ -54,6 +56,8 @@ func show_state(state: Dictionary) -> void:
 		_o2_board.mega.value = state["mega"]
 	if state.has("boost"):
 		_o2_board.life.set_boost(state["boost"])
+	if state.has("fever") and not state["fever"]:
+		_rainbow.finish()
 	if state.has("flow") or state.has("fever"):
 		_flow.set_level(state.get("flow", 0), state.get("fever", false))
 	if state.has("score"):
@@ -74,6 +78,9 @@ func show_state(state: Dictionary) -> void:
 func pop_status(key: String, at: Vector2, radius: float = 0.0) -> void:
 	if UiTokens.list("o2_life.hit_words").has(key):
 		_o2_board.life.hit()
+	if RainbowWord.is_rainbow(key):
+		_rainbow.show_word(key)
+		return
 	_status.pop(key, at, radius)
 
 

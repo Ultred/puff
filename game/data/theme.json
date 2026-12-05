@@ -133,6 +133,15 @@
     "gauge_w": 280,
     "gauge_icon": 0.94
   },
+  "rainbow": {
+    "note": "The FEVER word (ui/components/rainbow_word.gd): the gradient stops and how fast and tightly they slide, the pop-in after the FLOW bubbles' flash (big, then shrunk under the FLOW pips for as long as FEVER lasts), the letter wave and the sparkles.",
+    "stops": ["#FF4B4B", "#FF9A2E", "#FFD93B", "#5CD65C", "#3FB6FF", "#7A6BFF", "#D85CFF"],
+    "speed": 0.5, "freq": 0.0035, "font_mult": 1.9,
+    "big_y": 150, "small_y": 18, "big_scale": 1.0, "small_scale": 0.5,
+    "pop_s": 0.45, "overshoot": 0.5, "hold_s": 1.0, "shrink_s": 0.5, "out_s": 0.3,
+    "wave": {"amp": 7, "hz": 1.3, "step": 0.1, "tilt_deg": 5},
+    "sparkles": {"count": 8, "size_px": 18, "ring": [1.0, 0.75], "hz": 0.8}
+  },
   "flow_life": {
     "note": "How the FLOW bubbles move (ui/components/flow_pips.gd). ref_px: the full bubble's width in the sheet; cell_alpha_N: how see-through the glassy drawings (1 empty, 2 half) are.",
     "ref_px": 308, "cell_alpha_1": 0.9, "cell_alpha_2": 0.95,
@@ -186,7 +195,8 @@
       },
       "fever": {
         "color": "fever_orange",
-        "tilt": -8
+        "tilt": -8,
+        "rainbow": true
       }
     },
     "default": {
