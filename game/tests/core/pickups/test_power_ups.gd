@@ -32,6 +32,23 @@ func test_the_shield_saves_exactly_one_hit_and_is_used_up() -> void:
 	assert_true(_puff.hit(), "the second hit ends the run")
 
 
+# RULES gap 4 is open, so shields don't stack: a second one only refreshes the bubble (its event says it was taken).
+func test_a_second_shield_does_not_stack() -> void:
+	assert_true(_take(&"shield"))
+	assert_true(_take(&"shield"))
+	assert_eq(Kit.count(_puff, Events.SHIELD_UP), 2)
+	assert_false(_puff.hit())
+	assert_true(_puff.hit(), "two shields saved two hits")
+
+
+func test_mega_smashes_through_without_using_the_shield() -> void:
+	assert_true(_take(&"shield"))
+	_puff.start_mega()
+	assert_false(_puff.hit())
+	assert_true(_puff.has_shield, "Mega used the shield up")
+	assert_eq(Kit.count(_puff, Events.SHIELD_SAVED), 0)
+
+
 func test_the_mega_power_up_starts_mega_and_counts_as_a_mega() -> void:
 	assert_true(_take(&"mega"))
 	assert_true(_puff.mega.is_active())

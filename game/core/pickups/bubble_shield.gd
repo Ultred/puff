@@ -4,4 +4,4 @@ extends TouchPickup
 
 
 func _apply(puff: PuffModel) -> void:
-	puff.has_shield = true
+	puff.take_shield()

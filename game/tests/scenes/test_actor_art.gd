@@ -18,26 +18,37 @@ func test_every_effect_is_cut_art_fired_by_something_real() -> void:
 	var hazards: Array = HazardRegistry.classes().keys()
 	var effects: Dictionary = data.table("fx.effects")
 	var on: Dictionary = data.table("fx.on")
-	var cues: Array = data.list("puff_rig.face.moods").map(func(m: Dictionary) -> String: return m.get("cue", ""))
+	var cues: Array = data.list("puff_rig.cues.list").map(func(c: Dictionary) -> String: return c["cue"])
 	for trigger: String in on:
 		var head: String = trigger.get_slice(".", 0)
 		var tail: String = trigger.get_slice(".", 1)
 		var real: bool = events.has(StringName(trigger)) or (events.has(StringName(head)) and hazards.has(StringName(tail)))
 		real = real or (head == "taken" and PickupRegistry.classes().has(StringName(tail)))
 		real = real or (hazards.has(StringName(head)) and tail == "splash")
-		# Puff's face cues (data/puff_rig.json "face.moods") are fired by the rig.
+		# Puff's own cues (data/puff_rig.json "cues") are fired by the rig.
 		real = real or cues.has(trigger)
 		assert_true(real, "fx.json fires %s, which nothing sends" % trigger)
 		var ids: Variant = on[trigger]
 		for id: String in (ids if ids is Array else [ids]):
 			assert_has(effects, id, "fx.json %s names no effect %s" % [trigger, id])
+	var reactions: Dictionary = data.table("puff_rig.reactions")
 	for id: String in effects:
-		_assert_cut(String(effects[id]["art"]))
+		_assert_look(effects[id])
+		if effects[id].has("cue"):
+			assert_has(reactions, String(effects[id]["cue"]), "effect %s cues a reaction the rig lacks" % id)
 	var motion := PuffMotion.new(data)
 	var held: Dictionary = data.table("fx.held")
 	for name: String in held:
-		_assert_cut(String(held[name]["art"]))
-		assert_true(String(held[name]["motion"]) in motion, "the rig has no motion value %s" % held[name]["motion"])
+		_assert_look(held[name])
+		for value: String in held[name]["when"]:
+			assert_true(value in motion, "the rig has no motion value %s" % value)
+
+
+func _assert_look(look: Dictionary) -> void:
+	if look.has("anim"):
+		_assert_anim(String(look["anim"]))
+	else:
+		_assert_cut(String(look["art"]))
 
 
 func _check_kinds(data: TuningData, kinds: Array, views: Dictionary, root: String) -> void:

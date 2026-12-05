@@ -100,6 +100,12 @@ func hit() -> bool:
 	return true
 
 
+## A Bubble Shield: one saves one hit, and a second taken while one is on doesn't stack (RULES gap 4).
+func take_shield() -> void:
+	has_shield = true
+	Events.add(_events, Events.SHIELD_UP)
+
+
 ## Mega from a power-up or the opening script, as well as from a full overflow charge.
 func start_mega() -> void:
 	mega.start()

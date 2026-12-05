@@ -38,7 +38,6 @@ var cheek_swell: float = 0.0
 ## Body wave height as a share of the pose's ball radius, and its phase.
 var wave_amp: float = 0.0
 var wave_phase: float = 0.0
-var eye_squash: float = 0.0
 var body_scale := Vector2.ONE
 ## The whole body's breath (uniform scale) and bob (px in the holder's space), for the node that holds the pose.
 var lungs: float = 1.0
@@ -90,7 +89,6 @@ func reset(seed_offset: int = 0) -> void:
 	fin_angles.fill(0.0)
 	cheek_swell = 0.0
 	wave_amp = 0.0
-	eye_squash = 0.0
 	body_scale = Vector2.ONE
 	lungs = 1.0
 	bob = Vector2.ZERO
@@ -125,7 +123,6 @@ func step(v: Values, dt: float) -> void:
 	_cheek.step(dt)
 	var belly: float = float(breath["belly"]) * depth * (0.5 + 0.5 * sin(_breath))
 	cheek_swell = _cheek.value + belly + float(pulse["cheek"]) * idle.pulse
-	eye_squash = float(pulse["eyes"]) * idle.pulse
 	var wave: Dictionary = _cfg["wave"]
 	_wave.target = float(wave["idle_r"]) * heavy + float(wave["rise_r"]) * clampf(v.rise, 0.0, 1.0)
 	_wave.target += float(wave["swim_r"]) * clampf(v.swim, 0.0, 1.0) * heavy

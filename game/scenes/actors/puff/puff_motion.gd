@@ -21,6 +21,8 @@ var speed: float = 0.0
 var gasp: float = 0.0
 var fever: float = 0.0
 var mega: float = 0.0
+## Mega let go (blasting forward rather than held), eased.
+var dash: float = 0.0
 var jet: float = 0.0
 var flicker: float = 0.0
 var flash: float = 0.0
@@ -81,7 +83,8 @@ func reset(model: PuffModel) -> void:
 	drawn_r = r
 	_update_size()
 	for value: String in [
-		"swim", "sink", "rise", "flow", "speed", "gasp", "fever", "mega", "jet", "flicker", "flash", "shield", "faint",
+		"swim", "sink", "rise", "flow", "speed", "gasp", "fever", "mega", "dash", "jet", "flicker", "flash", "shield",
+		"faint",
 	]:
 		set(value, 0.0)
 	base = 1.0
@@ -158,9 +161,12 @@ func _ease_inputs(model: PuffModel, swim_held: bool, dt: float) -> void:
 	gasp = _ease(gasp, 1.0 if low else 0.0, "gasp", dt)
 	fever = _ease(fever, 1.0 if model.flow.is_fever() else 0.0, "fever", dt)
 	mega = _ease(mega, smoothstep(0.0, float(_cfg["mega"]["fade_share"]), model.mega.share()), "mega", dt)
+	var dashing: bool = model.mega.is_active() and not model.puffing and not model.is_over
+	dash = _ease(dash, 1.0 if dashing else 0.0, "dash", dt)
 	jet = _ease(jet, model.boost.jet, "jet", dt)
 	flicker = _ease(flicker, 1.0 if model.warm_up.is_invulnerable() else 0.0, "flicker", dt)
-	shield = _ease(shield, 1.0 if model.has_shield else 0.0, "shield", dt)
+	# A run that ends (a faint, a catch) lets the bubble fade out quietly; only the hit it takes breaks it.
+	shield = _ease(shield, 1.0 if model.has_shield and not model.is_over else 0.0, "shield", dt)
 
 
 func _update_size() -> void:

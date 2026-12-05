@@ -49,24 +49,35 @@ func test_thumbs_alone_never_swap() -> void:
 		assert_eq(rig.swaps, 0, "swim taps swapped the picture at size %.2f (now %s)" % [a, rig.pose])
 
 
-# A full Puff going Mega keeps his full drawing; the glow, flash and squash show the change.
-func test_mega_keeps_the_full_drawing() -> void:
+# Mega swaps in whole drawings, never pasted faces: the fierce Puff while he holds, the charging Puff while he
+# blasts, each one cut (the pop test checks the ball doesn't jump), and his own size drawings once it ends.
+func test_mega_swaps_whole_drawings() -> void:
 	var data: TuningData = TuningScript.load_all()
 	var rig: PuffRig = RIG.instantiate()
 	add_child_autofree(rig)
 	var model := PuffModel.new(data, true)
 	model.size.radius = data.num("puff.size.radius_max")
 	rig.start(model)
-	var biggest: String = PuffBody.new(data.table("puff_rig")).stages.back()
-	assert_eq(rig.pose, biggest, "a full-size Puff should start on the full drawing")
+	var body := PuffBody.new(data.table("puff_rig"))
+	assert_eq(rig.pose, body.stages.back(), "a full-size Puff should start on the full drawing")
 	model.start_mega()
-	for _i: int in roundi(2.0 / STEP):
-		model.step(false, true, STEP)
+	_play(rig, model, 1.0, true)
+	assert_eq(rig.pose, "fierce_0", "Mega held should show the fierce Puff")
+	_play(rig, model, 0.5, false)
+	assert_eq(rig.pose, "charge_0", "Mega let go should show the charging Puff")
+	assert_lte(rig.swaps, 3, "Mega swapped the picture %d times" % rig.swaps)
+	_play(rig, model, 8.0, false)
+	assert_false(model.mega.is_active(), "Mega should have run out")
+	assert_true(body.stages.has(rig.pose) or body.deflate.has(rig.pose), "after Mega Puff shows %s" % rig.pose)
+
+
+func _play(rig: PuffRig, model: PuffModel, seconds: float, puff: bool) -> void:
+	for _i: int in roundi(seconds / STEP):
+		model.step(false, puff, STEP)
+		model.oxygen.level = model.oxygen.capacity
 		for event: Dictionary in model.drain_events():
 			rig.react(event)
 		rig.show_puff(model, false, STEP)
-	assert_true(model.mega.share() > 0.0, "Mega ended before the check")
-	assert_eq(rig.swaps, 0, "a full Puff swapped to %s on Mega" % rig.pose)
 
 
 func test_the_cut_has_every_size_stage() -> void:
@@ -76,10 +87,10 @@ func test_the_cut_has_every_size_stage() -> void:
 	add_child_autofree(holder)
 	var poses := PuffPoses.new()
 	var body := PuffBody.new(cfg)
-	var wanted: Array[String] = body.stages + body.deflate + PosePicker.wanted(cfg)
+	var wanted: Array[String] = body.stages + body.deflate + body.swaps + PosePicker.wanted(cfg)
 	poses.build(holder, wanted, Color.WHITE, Color.BLACK, data, BendDrive.new(data.table("bend.drive")))
 	assert_eq(poses.is_placeholder, not FileAccess.file_exists(PuffPoses.PATH), "placeholders only until the cut lands")
-	for pose: String in body.stages + body.deflate:
+	for pose: String in body.stages + body.deflate + body.swaps:
 		assert_true(poses.has(pose), "the cut has no %s frame for Puff" % pose)
 	for sprite: Node2D in poses.sprites:
 		assert_not_null(sprite.get(&"texture"), "pose %s has no picture" % sprite.name)

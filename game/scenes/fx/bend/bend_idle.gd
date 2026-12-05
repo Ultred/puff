@@ -1,6 +1,6 @@
 class_name BendIdle
 extends RefCounted
-## The part of a BendDrive that keeps a character from looking looped: a blink-like pulse every few seconds at a
+## The part of a BendDrive that keeps a character from looking looped: a small cheek pulse every few seconds at a
 ## random gap, and slow random drifts (tail rest angle, fin rate, breath depth, bob). Seeded, so a run repeats.
 ## Numbers: data/bend.json "drive.pulse" and "drive.wander".
 

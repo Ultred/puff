@@ -15,6 +15,8 @@ const MEGA_BOOST := &"mega_boost"
 const MEGA_END := &"mega_end"
 const THUD := &"thud"
 const HURT := &"hurt"
+## A Bubble Shield was taken; one while a shield is already on doesn't stack (the bubble only refreshes).
+const SHIELD_UP := &"shield_up"
 const SHIELD_SAVED := &"shield_saved"
 const CAUGHT := &"caught"
 const FAINT := &"faint"

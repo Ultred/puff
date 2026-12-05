@@ -1,14 +1,13 @@
 class_name Bend
 extends MeshInstance2D
 ## One painted pose on a fine grid mesh, bent by bend.gdshader from a BendDrive: a tail that trails the body, fin
-## flutter, cheek and belly swell, a body wave and a blink-like eye squeeze, weighted per region by the pose's weight
+## flutter, cheek and belly swell and a body wave, weighted per region by the pose's weight
 ## map (data/bend.json "poses", built by tools/bend_weights.gd). At rest it draws the pose's exact pixels (same UVs as
 ## a Sprite2D); it only ever moves them, never redraws. The node's origin is the pose's pivot (the ball centre).
 ## Several Bends of one character share one drive, so a pose swap carries every spring and phase across.
 
 const SHADER := preload("res://scenes/fx/bend/bend.gdshader")
 const FINS := 3
-const EYES := 2
 
 var drive: BendDrive
 ## The ball's radius in texture px (poses.json), so a caller can fit the pose to a shown radius.
@@ -28,6 +27,7 @@ var fixed: Dictionary = {}
 
 var _material := ShaderMaterial.new()
 var _slots := PackedInt32Array()
+var _fin_share := PackedFloat32Array()
 
 
 ## A Bend for one pose, or null when the pose, its bend entry or its weight map is missing. `shared` is the
@@ -56,16 +56,11 @@ func setup(pose: Texture2D, entry: Dictionary, rig: Dictionary, cfg: Dictionary,
 	for i: int in FINS:
 		roots.append(_point(fins[i]["root"], pivot) if i < fins.size() else Vector2.INF)
 		_slots.append(drive.slot_index(String(fins[i]["slot"])) if i < fins.size() else -1)
-	var eyes: Array = (rig["rigid"] as Array).filter(func(shape: Dictionary) -> bool: return shape.get("eye", false))
-	var eye_at := PackedVector2Array()
-	var eye_r := PackedFloat32Array()
-	for i: int in EYES:
-		# A missing eye sits far off the drawing (not at infinity, which the squeeze maths would turn into NaN).
-		eye_at.append(_point(eyes[i]["at"], pivot) if i < eyes.size() else Vector2.ONE * 1.0e6)
-		eye_r.append(float(eyes[i]["r"]) if i < eyes.size() else 1.0)
+		# A long fin swings through less of the drive's angle, so its tip moves no faster than a short one's.
+		_fin_share.append(float(fins[i].get("share", 1.0)) if i < fins.size() else 0.0)
 	weights = (load(String(rig["weights"])) as Texture2D).get_image()
 	fixed = {
-		&"tail_root": _point(rig["tail"]["root"], pivot), &"fin_root": roots, &"eye_at": eye_at, &"eye_r": eye_r,
+		&"tail_root": _point(rig["tail"]["root"], pivot), &"fin_root": roots,
 		&"wave_len": float(cfg["drive"]["wave"]["len_r"]) * radius,
 		&"wave_head_x": float(rig["wave"]["head_x"]) - pivot.x, &"wave_tail_x": float(rig["wave"]["tail_x"]) - pivot.x,
 	}
@@ -91,11 +86,11 @@ func show_drive() -> void:
 ## This frame's uniforms from the drive, in this pose's own pixels.
 func amounts() -> Dictionary:
 	var angles := PackedFloat32Array()
-	for slot: int in _slots:
-		angles.append(drive.fin_angles[slot] if slot >= 0 else 0.0)
+	for i: int in _slots.size():
+		angles.append(drive.fin_angles[_slots[i]] * _fin_share[i] if _slots[i] >= 0 else 0.0)
 	return {
 		&"tail_angle": drive.tail_angle, &"fin_angle": angles, &"cheek_swell": drive.cheek_swell,
-		&"eye_squash": drive.eye_squash, &"wave_amp": drive.wave_amp * radius, &"wave_phase": drive.wave_phase,
+		&"wave_amp": drive.wave_amp * radius, &"wave_phase": drive.wave_phase,
 		&"body_scale": drive.body_scale,
 	}
 

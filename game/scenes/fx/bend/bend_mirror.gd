@@ -28,11 +28,6 @@ static func _vertex(rest: Vector2, w: Color, fixed: Dictionary, now: Dictionary)
 	var back: float = smoothstep(0.0, 1.0, clampf((rest.x - float(fixed[&"wave_head_x"])) / span, 0.0, 1.0))
 	var wave: float = sin(rest.x / float(fixed[&"wave_len"]) * TAU - float(now[&"wave_phase"]))
 	p.y += float(now[&"wave_amp"]) * back * free * wave
-	var eyes: PackedVector2Array = fixed[&"eye_at"]
-	for i: int in eyes.size():
-		var r: float = (fixed[&"eye_r"] as PackedFloat32Array)[i]
-		var near_eye: float = 1.0 - smoothstep(r, r * 1.35, rest.distance_to(eyes[i]))
-		p.y = lerpf(p.y, eyes[i].y + (p.y - eyes[i].y) * (1.0 - float(now[&"eye_squash"])), near_eye)
 	return p * (now[&"body_scale"] as Vector2)
 
 

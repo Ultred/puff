@@ -1,0 +1,185 @@
+extends GutTest
+## The Bubble Shield's bubble (RULES: it saves one hit; the warm-up takes hits before it; a second one doesn't stack):
+## the hit it takes plays the break once and leaves Puff alive; a hit it doesn't take only wobbles it; a second
+## shield brightens the one bubble; Mega leaves it on and it grows with him; it follows his size without a pop; it
+## fades quietly when the run ends; a new run clears it; and it only moves when the rig steps (a pause freezes it).
+
+const RIG := preload("res://scenes/actors/puff/puff_rig.tscn")
+const TuningScript := preload("res://autoload/tuning.gd")
+const STEP := 1.0 / 60.0
+
+var _data: TuningData = TuningScript.load_all()
+
+
+func _rig(model: PuffModel) -> PuffRig:
+	var rig: PuffRig = RIG.instantiate()
+	add_child_autofree(rig)
+	rig.start(model)
+	return rig
+
+
+func _run(rig: PuffRig, model: PuffModel, seconds: float, puff: bool = false) -> void:
+	for _i: int in roundi(seconds / STEP):
+		model.step(false, puff, STEP)
+		model.oxygen.level = maxf(model.oxygen.level, model.oxygen.capacity * 0.5) if not model.is_over else 0.0
+		for event: Dictionary in model.drain_events():
+			rig.react(event)
+		rig.show_puff(model, false, STEP)
+
+
+func _shown(rig: PuffRig) -> int:
+	return rig.shield().get_children().filter(func(n: Node) -> bool: return (n as CanvasItem).visible).size()
+
+
+func _shielded(warm_up: bool) -> Array:
+	var model := PuffModel.new(_data, warm_up)
+	var rig: PuffRig = _rig(model)
+	model.take_shield()
+	_run(rig, model, 1.0)
+	return [model, rig]
+
+
+func test_the_hit_it_takes_breaks_it_once_and_puff_lives() -> void:
+	var made: Array = _shielded(false)
+	var model: PuffModel = made[0]
+	var rig: PuffRig = made[1]
+	assert_eq(_shown(rig), 1, "one bubble should show while shielded")
+	assert_false(model.hit(), "the shield takes the hit")
+	var frames: Dictionary = {}
+	var hit_seen: bool = false
+	for _i: int in roundi(1.0 / STEP):
+		for event: Dictionary in model.drain_events():
+			rig.react(event)
+		model.step(false, false, STEP)
+		rig.show_puff(model, false, STEP)
+		hit_seen = hit_seen or rig.shield().phase == ShieldBubble.Phase.HIT
+		if rig.shield().break_at >= 0:
+			frames[rig.shield().break_at] = true
+	assert_true(hit_seen, "the hit squash never showed")
+	assert_eq(frames.size(), FrameAnim.anim("vfx.shield_break")["frames"].size(), "the break skipped drawings")
+	assert_eq(rig.shield().phase, ShieldBubble.Phase.GONE, "the bubble is still there after its break")
+	assert_eq(_shown(rig), 0)
+	assert_false(model.is_over, "Puff should survive the hit the shield took")
+
+
+func test_a_warm_up_hit_only_wobbles_it() -> void:
+	var made: Array = _shielded(true)
+	var model: PuffModel = made[0]
+	var rig: PuffRig = made[1]
+	model.hit()
+	_run(rig, model, 1.0)
+	assert_true(model.has_shield, "the warm-up takes the hit before the shield")
+	assert_eq(rig.shield().breaks, 0, "the bubble broke on a hit it didn't take")
+	assert_eq(rig.shield().phase, ShieldBubble.Phase.WORN)
+
+
+func test_a_second_shield_brightens_the_one_bubble() -> void:
+	var made: Array = _shielded(false)
+	var model: PuffModel = made[0]
+	var rig: PuffRig = made[1]
+	model.take_shield()
+	var brightest: float = 0.0
+	for _i: int in 20:
+		_run(rig, model, STEP)
+		for sprite: Node in rig.shield().get_children():
+			if (sprite as CanvasItem).visible:
+				brightest = maxf(brightest, (sprite as CanvasItem).modulate.r)
+	assert_gt(brightest, 1.1, "a second shield should flash the bubble")
+	assert_eq(_shown(rig), 1, "a second shield drew a second bubble")
+	assert_false(model.hit())
+	assert_true(model.hit(), "two shields don't stack: the second hit ends the run")
+
+
+func test_mega_keeps_it_and_it_grows_with_him() -> void:
+	var made: Array = _shielded(false)
+	var model: PuffModel = made[0]
+	var rig: PuffRig = made[1]
+	var before: float = _bubble_width(rig)
+	model.start_mega()
+	_run(rig, model, 1.0, true)
+	assert_false(model.hit(), "Mega smashes through")
+	assert_true(model.has_shield, "Mega used the shield up")
+	_run(rig, model, 0.2, true)
+	assert_eq(rig.shield().breaks, 0)
+	assert_gt(_bubble_width(rig), before * 1.5, "the bubble should grow with the giant Puff")
+
+
+func test_it_follows_his_size_without_a_pop() -> void:
+	var made: Array = _shielded(false)
+	var model: PuffModel = made[0]
+	var rig: PuffRig = made[1]
+	var last: float = _bubble_width(rig)
+	# A full puff-up, then let go into the boost's deflate.
+	for i: int in roundi(3.0 / STEP):
+		model.step(false, i < roundi(1.5 / STEP), STEP)
+		for event: Dictionary in model.drain_events():
+			rig.react(event)
+		rig.show_puff(model, false, STEP)
+		var now: float = _bubble_width(rig)
+		assert_lt(absf(now - last) / last, 0.08, "the bubble jumped %.1f -> %.1f at frame %d" % [last, now, i])
+		last = now
+
+
+func test_a_second_hit_during_the_break_ends_the_run_without_replaying_it() -> void:
+	var made: Array = _shielded(false)
+	var model: PuffModel = made[0]
+	var rig: PuffRig = made[1]
+	model.hit()
+	_run(rig, model, 0.15)
+	assert_true(model.hit(), "the shield is already gone")
+	_run(rig, model, 0.1)
+	assert_eq(rig.shield().breaks, 1, "the break played again")
+
+
+func test_the_run_ending_fades_it_without_a_break() -> void:
+	var made: Array = _shielded(false)
+	var model: PuffModel = made[0]
+	var rig: PuffRig = made[1]
+	model.oxygen.level = 0.0
+	# Puff gasps at empty for puff.oxygen.gasp_s before he faints.
+	for _i: int in roundi(4.0 / STEP):
+		model.step(false, false, STEP)
+		for event: Dictionary in model.drain_events():
+			rig.react(event)
+		rig.show_puff(model, false, STEP)
+	assert_true(model.is_over, "out of air should end the run, shield or not")
+	assert_eq(rig.shield().breaks, 0, "fainting broke the bubble")
+	assert_eq(_shown(rig), 0, "the bubble stayed after the run ended")
+
+
+func test_a_new_run_clears_a_half_played_break() -> void:
+	var made: Array = _shielded(false)
+	var model: PuffModel = made[0]
+	var rig: PuffRig = made[1]
+	model.hit()
+	_run(rig, model, 0.2)
+	assert_gte(rig.shield().break_at, 0, "the break should be playing")
+	rig.start(PuffModel.new(_data, false))
+	assert_eq(_shown(rig), 0, "a bubble was left over from the last run")
+	assert_eq(rig.shield().break_at, -1)
+
+
+func test_it_holds_still_while_the_rig_does_not_step() -> void:
+	var made: Array = _shielded(false)
+	var model: PuffModel = made[0]
+	var rig: PuffRig = made[1]
+	model.hit()
+	_run(rig, model, 0.2)
+	var at: int = rig.shield().break_at
+	var shown: Transform2D = _visible_sprite(rig).transform
+	for _i: int in 30:
+		rig.show_puff(model, false, 0.0)
+	assert_eq(rig.shield().break_at, at, "the break moved on while paused")
+	assert_eq(_visible_sprite(rig).transform, shown, "the bubble moved while paused")
+
+
+func _visible_sprite(rig: PuffRig) -> Node2D:
+	for sprite: Node in rig.shield().get_children():
+		if (sprite as CanvasItem).visible:
+			return sprite
+	return null
+
+
+func _bubble_width(rig: PuffRig) -> float:
+	var sprite: Sprite2D = _visible_sprite(rig) as Sprite2D
+	return sprite.texture.get_width() * absf(sprite.scale.x)

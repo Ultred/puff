@@ -2,13 +2,15 @@ class_name FrameAnim
 extends ArtSprite
 ## A frame animation cut from an approved sprite sheet, and the one loader for cut frames and pieces: the manifests are
 ## assets/hazards/anim/anims.json (art/hazard_anims/cut_hazard_anims.py) and assets/cast/puff_anim/anims.json
-## (art/sprites/cut_sprites.py), each {anim: {frames: [{texture, size, pivot}], fps, loop, size, ...pieces}}. A look is
-## {anim: "<group>.<id>", size_px: [w, h] (fits the animation's median frame; 0 keeps its shape), flip}. Every
-## frame keeps one scale and hangs on its own registered pivot, so the drawing holds still while it moves.
+## (art/sprites/cut_sprites.py) and assets/vfx/anims.json (art/approved/cut_assets.py), each {anim: {frames:
+## [{texture, size, pivot}], fps, loop, size, ...pieces}}. A look is {anim: "<group>.<id>", size_px: [w, h] (fits
+## the animation's median frame; 0 keeps its shape), flip}. Every frame keeps one scale and hangs on its own
+## registered pivot, so the drawing holds still while it moves.
 
 const ANIM_MANIFESTS: Dictionary[String, String] = {
 	"hazards": "res://assets/hazards/anim/anims.json",
 	"puff": "res://assets/cast/puff_anim/anims.json",
+	"vfx": "res://assets/vfx/anims.json",
 }
 
 static var _anims: Dictionary = {}

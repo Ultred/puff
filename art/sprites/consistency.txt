@@ -95,3 +95,19 @@ neighbour differences, kept frames (scaled to the same ball, aligned on the pivo
   7->8     0.986        0.042        0.097
   8->1     1.001        0.057        0.113
 
+== fierce  (median ball radius 490.0 px, median line 29.5 px)
+frame  ball r  size      area px  line px  body colour (RGB)  dE vs mean  eyes offset   kept
+    1   490.0  1197x1271   975423     29.5  (253, 200, 34)            0.0  [0.0, 0.0]    yes
+neighbour differences, all source frames (scaled to the same ball, aligned on the pivot):
+  pair    r ratio  shape 1-IoU  luma change
+neighbour differences, kept frames (scaled to the same ball, aligned on the pivot):
+  pair    r ratio  shape 1-IoU  luma change
+
+== charge  (median ball radius 394.4 px, median line 26.2 px)
+frame  ball r  size      area px  line px  body colour (RGB)  dE vs mean  eyes offset   kept
+    1   394.4  1258x934    754675     26.2  (253, 199, 31)            0.0  [0.0, 0.0]    yes
+neighbour differences, all source frames (scaled to the same ball, aligned on the pivot):
+  pair    r ratio  shape 1-IoU  luma change
+neighbour differences, kept frames (scaled to the same ball, aligned on the pivot):
+  pair    r ratio  shape 1-IoU  luma change
+

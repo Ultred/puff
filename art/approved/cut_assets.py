@@ -33,6 +33,8 @@ GAP = 4  # marks closer than this belong to one piece
 SPECK = 120  # px; paper-coloured specks this small and ringed by ink are paint (tooth tips, highlights)
 CREAM = {"weak": 6.0, "seed": 40.0, "reach": 8, "solid_at": 70.0, "hole_paint": 6.0, "hole_frac": 0.5}
 TEAL = {"weak": 8.0, "seed": 40.0, "reach": 40, "solid_at": 110.0, "hole_paint": 30.0, "hole_frac": 0.9}
+# Glassy paint: only the outline is solid; the pastel sheen keeps its colour with a soft alpha (matting.glass).
+SHEEN = {"glass": 90.0}
 SHEETS = {
     "hazards.png": {"kind": "hazards", "grid": (4, 2), "matte": CREAM, "cells": [
         [("shark", "main", 110, {"fill": [(323, 167), (377, 161), (304, 271), (299, 249)]})],
@@ -64,10 +66,28 @@ SHEETS = {
         [("sand_puff", "all", None)],
         [("fever_aura", "all", None)],
         [("mega_ring", "all", None)],
-        [("shield_shimmer", "all", None)],
+        [],
         [("jelly_zap", "all", None)],
         [("dizzy", "all", None)],
     ]},
+    # The painted shield bubble: worn, a blocked hit, popped; its clear middle is cut see-through.
+    "sprites/shield_bubble.png": {"kind": "vfx", "grid": (3, 1), "matte": CREAM, "cells": [
+        [("shield_bubble", "all", 40, SHEEN)],
+        [("shield_hit", "all", 40, SHEEN)],
+        [("shield_pop", "all", 40, SHEEN)],
+    ]},
+    # Strips played as animations (FrameAnim "vfx.<anim>", assets/vfx/anims.json): one frame per cell, each hung on its
+    # cell's centre, as the renders are drawn registered to it.
+    "sprites/shield_break.png": {"kind": "vfx", "grid": (6, 1), "matte": CREAM, "pivot": "cell",
+                                 "anim": {"name": "shield_break", "fps": 14, "loop": False},
+                                 "cells": [[(f"shield_break_{i}", "all", 40, SHEEN)] for i in range(6)]},
+    "sprites/mega_fire_trail.png": {"kind": "vfx", "grid": (4, 1), "matte": CREAM, "pivot": "cell",
+                                    "anim": {"name": "mega_fire_trail", "fps": 11, "loop": True},
+                                    "cells": [[(f"mega_fire_trail_{i}", "all", 70)] for i in range(4)]},
+    # Soft glows close to the paper's white keep their light colour with an alpha that fades with them (matting.glass).
+    "sprites/mega_powerup.png": {"kind": "vfx", "grid": (6, 1), "matte": CREAM, "pivot": "cell",
+                                 "anim": {"name": "mega_powerup", "fps": 14, "loop": False},
+                                 "cells": [[(f"mega_powerup_{i}", "all", 100, {"glass": 110.0})] for i in range(6)]},
     "skins.png": {"kind": "skins", "grid": (3, 2), "matte": CREAM, "cells": [
         [("sunny", "main", None, {"fill": [(312, 193), (400, 175), (396, 267)]})],
         [("blush", "main", None, {"fill": [(818, 193), (905, 175), (901, 266)]})],
@@ -118,6 +138,12 @@ def cut_sheet(sheet: str, spec: dict) -> list[dict]:
     out = []
     for c, items in enumerate(spec["cells"], 1):
         cell = owner == c
+        if spec.get("pivot") == "cell":
+            # A registered strip's frame is everything inside its cell, so a soft glow spanning two cells is split.
+            col, row = (c - 1) % cols, (c - 1) // cols
+            cell = np.zeros_like(cell)
+            cell[row * h // rows:(row + 1) * h // rows, col * w // cols:(col + 1) * w // cols] = True
+            cell &= lab > 0
         for item in items:
             name, how, logic = item[:3]
             opts = item[3] if len(item) > 3 else {}
@@ -135,8 +161,11 @@ def cut_sheet(sheet: str, spec: dict) -> list[dict]:
             solid = mask[t:b, l:r] & (d[t:b, l:r] > opts["solid_core"]) if "solid_core" in opts else None
             if solid is not None and opts.get("solid_fill"):
                 solid = nd.binary_fill_holes(solid)
-            sub = matting.matte(a[t:b, l:r], bg[t:b, l:r], mask[t:b, l:r], m["solid_at"], m["hole_paint"], m["hole_frac"],
-                                opts.get("soft", False), clear, solid)
+            if "glass" in opts:
+                sub = matting.glass(a[t:b, l:r], bg[t:b, l:r], mask[t:b, l:r], opts["glass"])
+            else:
+                sub = matting.matte(a[t:b, l:r], bg[t:b, l:r], mask[t:b, l:r], m["solid_at"], m["hole_paint"],
+                                    m["hole_frac"], opts.get("soft", False), clear, solid)
             # Nothing of a neighbouring piece leaks in through the dilated zone.
             sub[(lab[t:b, l:r] > 0) & ~mask[t:b, l:r]] = 0
             ys, xs = np.nonzero(sub[..., 3])
@@ -148,6 +177,9 @@ def cut_sheet(sheet: str, spec: dict) -> list[dict]:
             img.save(OUT / rel, optimize=True)
             al = rgba[..., 3].astype(np.float32)
             cy, cx = nd.center_of_mass(al)
+            if spec.get("pivot") == "cell":
+                col, row = (c - 1) % cols, (c - 1) // cols
+                cx, cy = (col + 0.5) * w / cols - (l + l2), (row + 0.5) * h / rows - (t + t2)
             body = al > 128 if (al > 128).any() else al > 0
             bys, bxs = np.nonzero(body)
             visible = [int(bxs.max() - bxs.min() + 1), int(bys.max() - bys.min() + 1)]
@@ -159,7 +191,8 @@ def cut_sheet(sheet: str, spec: dict) -> list[dict]:
             out.append({"kind": spec["kind"], "name": name, "texture": f"res://assets/{rel}", "size": list(img.size),
                         "pivot": [round(float(cx), 1), round(float(cy), 1)], "source_sheet": f"art/approved/{sheet}",
                         "source_rect": [int(l + l2), int(t + t2), int(l + r2), int(t + b2)],
-                        "_visible": visible, "_logic": logic, "_err": float(np.percentile(err, 99.9))})
+                        "_visible": visible, "_logic": logic, "_err": float(np.percentile(err, 99.9)),
+                        "_anim": spec.get("anim")})
             e = out[-1]
             need = f" need {3 * logic}" if logic else ""
             print(f"{rel}: {img.size} visible {visible}{need} recon err99.9={e['_err']:.1f}")
@@ -169,7 +202,7 @@ def cut_sheet(sheet: str, spec: dict) -> list[dict]:
 BLUE = (58, 110, 165, 255)
 DARK = (24, 22, 30, 255)
 WHITE = (255, 255, 255, 255)
-CROPS = ["shark", "seagull_shadow", "net", "jellyfish", "bubbles", "o2_tank", "fever_aura", "mega_ring", "shield_shimmer", "air_jet", "golden", "pearl"]
+CROPS = ["shark", "seagull_shadow", "net", "jellyfish", "bubbles", "o2_tank", "fever_aura", "mega_ring", "shield_bubble", "air_jet", "golden", "pearl"]
 
 
 def contact(entries: list[dict]) -> None:
@@ -207,6 +240,23 @@ def contact(entries: list[dict]) -> None:
     sheet.convert("RGB").save(HERE / "cut_contact.png", optimize=True)
 
 
+def write_anims(entries: list[dict]) -> None:
+    """The strips as FrameAnim manifests, assets/<kind>/anims.json: {anim: {frames, fps, loop, size}}, size the median
+    frame's, so every frame of a strip keeps one scale."""
+    anims: dict = {}
+    for e in entries:
+        if e["_anim"]:
+            spec = e["_anim"]
+            entry = {"frames": [], "fps": spec["fps"], "loop": spec["loop"]}
+            anim = anims.setdefault(e["kind"], {}).setdefault(spec["name"], entry)
+            anim["frames"].append({k: e[k] for k in ("texture", "size", "pivot", "source_rect")})
+    for kind, table in anims.items():
+        for anim in table.values():
+            sizes = np.array([f["size"] for f in anim["frames"]])
+            anim["size"] = [int(np.median(sizes[:, 0])), int(np.median(sizes[:, 1]))]
+        (GAME / kind / "anims.json").write_text(json.dumps(table, indent=2) + "\n", encoding="utf-8")
+
+
 def main() -> None:
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -228,6 +278,7 @@ def main() -> None:
             shutil.copy2(f, dest / f.name)
             set_import(dest / f"{f.name}.import")
     (GAME / "assets.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    write_anims(entries)
     print("\nsize check (visible px vs 3x logic):")
     for e in entries:
         if e["_logic"]:

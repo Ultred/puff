@@ -65,3 +65,18 @@ func test_it_carries_its_pearl_linked_to_it() -> void:
 	assert_eq(carried[0]["kind"], "clam_pearl")
 	assert_eq(carried[0]["link"], 14)
 	assert_eq(carried[0]["y"], MIDDLE)
+
+
+# A shielded Puff the clam shuts on loses the shield once and swims on; one contact is one hit.
+func test_a_shield_is_broken_once_by_one_shut() -> void:
+	var field: HazardField = Kit.field()
+	var puff: PuffModel = Kit.puff(MIDDLE)
+	Kit.set_size(puff, 1.0)
+	puff.has_shield = true
+	Kit.place(field, &"clam", puff, 1100.0, {"cy": MIDDLE, "min_gap": 56.0})
+	var events: Array[Dictionary] = Kit.glide(puff, field, 5.0, 345.0)
+	assert_eq(Kit.hits(events), 1)
+	for _i: int in Kit.hits(events):
+		puff.hit()
+	assert_false(puff.is_over, "the shield should have saved Puff")
+	assert_false(puff.has_shield)

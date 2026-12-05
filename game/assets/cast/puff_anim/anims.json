@@ -598,5 +598,69 @@
     "radius": 76.6,
     "source": "art/approved/sprites/puff_swim.png",
     "dropped_frames": {}
+  },
+  "fierce": {
+    "frames": [
+      {
+        "texture": "res://assets/cast/puff_anim/fierce/0.png",
+        "size": [
+          1197,
+          1271
+        ],
+        "pivot": [
+          608.0,
+          661.0
+        ],
+        "radius": 490.0,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "source_frame": 1,
+        "source_rect": [
+          7,
+          5,
+          1204,
+          1276
+        ],
+        "sheet": "art/approved/sprites/puff_full_fierce.png"
+      }
+    ],
+    "fps": null,
+    "loop": false,
+    "source": "art/approved/sprites/puff_full_fierce.png",
+    "dropped_frames": {}
+  },
+  "charge": {
+    "frames": [
+      {
+        "texture": "res://assets/cast/puff_anim/charge/0.png",
+        "size": [
+          1258,
+          934
+        ],
+        "pivot": [
+          753.0,
+          484.0
+        ],
+        "radius": 394.4,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "source_frame": 1,
+        "source_rect": [
+          98,
+          264,
+          1356,
+          1198
+        ],
+        "sheet": "art/approved/sprites/puff_full_charge.png"
+      }
+    ],
+    "fps": null,
+    "loop": false,
+    "source": "art/approved/sprites/puff_full_charge.png",
+    "dropped_frames": {}
   }
 }

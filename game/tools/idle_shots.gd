@@ -1,6 +1,6 @@
 extends SceneTree
 ## Films 3 s of Puff idling on every base pose that has a bend entry (data/bend.json "poses"): breath, bob, tail
-## swish, fin flutter, body wave, the blink-like pulse and the drifts, each pose on its own seeded drive. Saves every
+## swish, fin flutter, body wave, the cheek pulse and the drifts, each pose on its own seeded drive. Saves every
 ## 3rd frame (20 fps) to build/feel/idle_<pose>_NN.png and all poses side by side as idle_all_NN.png, and prints the
 ## biggest per-frame vertex step (BendMirror) in game px. Needs a window:
 ## godot --path game --fixed-fps 60 -s res://tools/idle_shots.gd

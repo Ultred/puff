@@ -1,6 +1,6 @@
 extends SceneTree
 ## Films Puff's rig through three scripted moments for the feel GIFs: the puff-up (small to full, hold, boost), the
-## face (idle blinks at each size, then FEVER) and the swim (taps at speed, a boost). Saves every 60 Hz frame of the
+## sizes (each size held still, then FEVER) and the swim (taps at speed, a boost). Saves every 60 Hz frame of the
 ## puff-up (for a slow-motion GIF) and every other one of the rest as build/feel/frames/<tag>/<clip>_NNN.png, which
 ## the feel GIFs are put together from. Needs a window:
 ## godot --path game -s res://tools/rig_gifs.gd -- --tag new

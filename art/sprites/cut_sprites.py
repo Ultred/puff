@@ -50,6 +50,12 @@ ANIMS = {
                   7: "a near copy of 1 (ball radius 145 vs 146)",
                   9: "a near copy of 3 (ball radius 104 vs 103, shape differs by 6%)"}},
     "swim": {"sheet": "puff_swim.png", "count": 8, "fps": 12, "loop": True, "align": "face", "drop": {}},
+    # Whole-body drawings swapped in for the full size (data/puff_rig.json "poses.swaps"); "clip" reaches the whole
+    # ball of a drawing this much bigger than the strips' frames.
+    "fierce": {"sheet": "puff_full_fierce.png", "count": 1, "fps": None, "loop": False, "align": "ball", "drop": {},
+               "clip": 900},
+    "charge": {"sheet": "puff_full_charge.png", "count": 1, "fps": None, "loop": False, "align": "ball", "drop": {},
+               "clip": 900},
 }
 
 
@@ -162,7 +168,7 @@ def size_ranges(frames: list[dict]) -> None:
 def cut_anim(name: str, spec: dict) -> list[dict]:
     frames = []
     for sheet, count in [(spec["sheet"], spec["count"])] + spec.get("more", []):
-        frames += cut_sheet(name, sheet, count, len(frames))
+        frames += cut_sheet(name, sheet, count, len(frames), spec.get("clip", 300))
     if spec["align"] == "face":
         register(frames)
     else:
@@ -171,7 +177,7 @@ def cut_anim(name: str, spec: dict) -> list[dict]:
     return frames
 
 
-def cut_sheet(name: str, sheet: str, count: int, first: int) -> list[dict]:
+def cut_sheet(name: str, sheet: str, count: int, first: int, clip: int) -> list[dict]:
     a = np.asarray(Image.open(SRC / sheet).convert("RGB")).astype(np.float32)
     bg = matting.background(a)
     masks, dropped = find_frames(a, bg, count)
@@ -183,7 +189,7 @@ def cut_sheet(name: str, sheet: str, count: int, first: int) -> list[dict]:
         cy, cx = nd.center_of_mass(mask)
         full = np.zeros(a.shape[:2] + (4,), np.uint8)
         full[t:t + rgba.shape[0], l:l + rgba.shape[1]] = rgba
-        (bx, by), rad, _ = ball(a, full, (int(cx), int(cy)), 300)
+        (bx, by), rad, _ = ball(a, full, (int(cx), int(cy)), clip)
         frames.append({"source_frame": n, "rgba": rgba, "pivot": (bx - l, by - t), "radius": rad,
                        "source_rect": [l, t, l + rgba.shape[1], t + rgba.shape[0]], "sheet_ball": (bx, by),
                        "sheet": sheet})

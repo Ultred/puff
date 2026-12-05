@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://h12fqiuntqdh"
-path="res://.godot/imported/shield_shimmer.png-d7b7a24a129339c8522ad8a382132210.ctex"
+uid="uid://sfxrq5xctwq3"
+path="res://.godot/imported/shield_break_4.png-78bd58f26724040cebc8e29bd6799ea3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/vfx/shield_shimmer.png"
-dest_files=["res://.godot/imported/shield_shimmer.png-d7b7a24a129339c8522ad8a382132210.ctex"]
+source_file="res://assets/vfx/shield_break_4.png"
+dest_files=["res://.godot/imported/shield_break_4.png-78bd58f26724040cebc8e29bd6799ea3.ctex"]
 
 [params]
 

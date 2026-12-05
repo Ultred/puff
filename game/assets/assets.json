@@ -472,24 +472,6 @@
         1036
       ]
     },
-    "shield_shimmer": {
-      "texture": "res://assets/vfx/shield_shimmer.png",
-      "size": [
-        313,
-        300
-      ],
-      "pivot": [
-        154.6,
-        151.0
-      ],
-      "source_sheet": "art/approved/vfx.png",
-      "source_rect": [
-        391,
-        723,
-        704,
-        1023
-      ]
-    },
     "jelly_zap": {
       "texture": "res://assets/vfx/jelly_zap.png",
       "size": [
@@ -524,6 +506,348 @@
         720,
         1435,
         1012
+      ]
+    },
+    "shield_bubble": {
+      "texture": "res://assets/vfx/shield_bubble.png",
+      "size": [
+        596,
+        599
+      ],
+      "pivot": [
+        302.1,
+        291.2
+      ],
+      "source_sheet": "art/approved/sprites/shield_bubble.png",
+      "source_rect": [
+        69,
+        55,
+        665,
+        654
+      ]
+    },
+    "shield_hit": {
+      "texture": "res://assets/vfx/shield_hit.png",
+      "size": [
+        609,
+        581
+      ],
+      "pivot": [
+        308.8,
+        287.2
+      ],
+      "source_sheet": "art/approved/sprites/shield_bubble.png",
+      "source_rect": [
+        776,
+        63,
+        1385,
+        644
+      ]
+    },
+    "shield_pop": {
+      "texture": "res://assets/vfx/shield_pop.png",
+      "size": [
+        649,
+        650
+      ],
+      "pivot": [
+        333.0,
+        313.2
+      ],
+      "source_sheet": "art/approved/sprites/shield_bubble.png",
+      "source_rect": [
+        1485,
+        32,
+        2134,
+        682
+      ]
+    },
+    "shield_break_0": {
+      "texture": "res://assets/vfx/shield_break_0.png",
+      "size": [
+        323,
+        334
+      ],
+      "pivot": [
+        145.0,
+        157.0
+      ],
+      "source_sheet": "art/approved/sprites/shield_break.png",
+      "source_rect": [
+        36,
+        205,
+        359,
+        539
+      ]
+    },
+    "shield_break_1": {
+      "texture": "res://assets/vfx/shield_break_1.png",
+      "size": [
+        330,
+        338
+      ],
+      "pivot": [
+        146.0,
+        157.0
+      ],
+      "source_sheet": "art/approved/sprites/shield_break.png",
+      "source_rect": [
+        397,
+        205,
+        727,
+        543
+      ]
+    },
+    "shield_break_2": {
+      "texture": "res://assets/vfx/shield_break_2.png",
+      "size": [
+        356,
+        334
+      ],
+      "pivot": [
+        184.0,
+        154.0
+      ],
+      "source_sheet": "art/approved/sprites/shield_break.png",
+      "source_rect": [
+        721,
+        208,
+        1077,
+        542
+      ]
+    },
+    "shield_break_3": {
+      "texture": "res://assets/vfx/shield_break_3.png",
+      "size": [
+        349,
+        337
+      ],
+      "pivot": [
+        169.0,
+        157.0
+      ],
+      "source_sheet": "art/approved/sprites/shield_break.png",
+      "source_rect": [
+        1098,
+        205,
+        1447,
+        542
+      ]
+    },
+    "shield_break_4": {
+      "texture": "res://assets/vfx/shield_break_4.png",
+      "size": [
+        307,
+        356
+      ],
+      "pivot": [
+        132.0,
+        164.0
+      ],
+      "source_sheet": "art/approved/sprites/shield_break.png",
+      "source_rect": [
+        1497,
+        198,
+        1804,
+        554
+      ]
+    },
+    "shield_break_5": {
+      "texture": "res://assets/vfx/shield_break_5.png",
+      "size": [
+        229,
+        327
+      ],
+      "pivot": [
+        107.0,
+        168.0
+      ],
+      "source_sheet": "art/approved/sprites/shield_break.png",
+      "source_rect": [
+        1884,
+        194,
+        2113,
+        521
+      ]
+    },
+    "mega_fire_trail_0": {
+      "texture": "res://assets/vfx/mega_fire_trail_0.png",
+      "size": [
+        500,
+        318
+      ],
+      "pivot": [
+        248.5,
+        161.0
+      ],
+      "source_sheet": "art/approved/sprites/mega_fire_trail.png",
+      "source_rect": [
+        23,
+        201,
+        523,
+        519
+      ]
+    },
+    "mega_fire_trail_1": {
+      "texture": "res://assets/vfx/mega_fire_trail_1.png",
+      "size": [
+        510,
+        333
+      ],
+      "pivot": [
+        253.5,
+        173.0
+      ],
+      "source_sheet": "art/approved/sprites/mega_fire_trail.png",
+      "source_rect": [
+        561,
+        189,
+        1071,
+        522
+      ]
+    },
+    "mega_fire_trail_2": {
+      "texture": "res://assets/vfx/mega_fire_trail_2.png",
+      "size": [
+        504,
+        328
+      ],
+      "pivot": [
+        248.5,
+        167.0
+      ],
+      "source_sheet": "art/approved/sprites/mega_fire_trail.png",
+      "source_rect": [
+        1109,
+        195,
+        1613,
+        523
+      ]
+    },
+    "mega_fire_trail_3": {
+      "texture": "res://assets/vfx/mega_fire_trail_3.png",
+      "size": [
+        503,
+        333
+      ],
+      "pivot": [
+        247.5,
+        173.0
+      ],
+      "source_sheet": "art/approved/sprites/mega_fire_trail.png",
+      "source_rect": [
+        1653,
+        189,
+        2156,
+        522
+      ]
+    },
+    "mega_powerup_0": {
+      "texture": "res://assets/vfx/mega_powerup_0.png",
+      "size": [
+        313,
+        320
+      ],
+      "pivot": [
+        145.0,
+        167.0
+      ],
+      "source_sheet": "art/approved/sprites/mega_powerup.png",
+      "source_rect": [
+        36,
+        195,
+        349,
+        515
+      ]
+    },
+    "mega_powerup_1": {
+      "texture": "res://assets/vfx/mega_powerup_1.png",
+      "size": [
+        302,
+        309
+      ],
+      "pivot": [
+        149.0,
+        160.0
+      ],
+      "source_sheet": "art/approved/sprites/mega_powerup.png",
+      "source_rect": [
+        394,
+        202,
+        696,
+        511
+      ]
+    },
+    "mega_powerup_2": {
+      "texture": "res://assets/vfx/mega_powerup_2.png",
+      "size": [
+        368,
+        436
+      ],
+      "pivot": [
+        184.0,
+        226.0
+      ],
+      "source_sheet": "art/approved/sprites/mega_powerup.png",
+      "source_rect": [
+        721,
+        136,
+        1089,
+        572
+      ]
+    },
+    "mega_powerup_3": {
+      "texture": "res://assets/vfx/mega_powerup_3.png",
+      "size": [
+        367,
+        393
+      ],
+      "pivot": [
+        184.0,
+        210.0
+      ],
+      "source_sheet": "art/approved/sprites/mega_powerup.png",
+      "source_rect": [
+        1083,
+        152,
+        1450,
+        545
+      ]
+    },
+    "mega_powerup_4": {
+      "texture": "res://assets/vfx/mega_powerup_4.png",
+      "size": [
+        361,
+        366
+      ],
+      "pivot": [
+        183.0,
+        196.0
+      ],
+      "source_sheet": "art/approved/sprites/mega_powerup.png",
+      "source_rect": [
+        1446,
+        166,
+        1807,
+        532
+      ]
+    },
+    "mega_powerup_5": {
+      "texture": "res://assets/vfx/mega_powerup_5.png",
+      "size": [
+        294,
+        312
+      ],
+      "pivot": [
+        149.0,
+        162.0
+      ],
+      "source_sheet": "art/approved/sprites/mega_powerup.png",
+      "source_rect": [
+        1842,
+        200,
+        2136,
+        512
       ]
     }
   },

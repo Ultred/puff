@@ -4,10 +4,10 @@ extends Node2D
 ## model's continuous size as one inflating body (PuffBody) and scaled so the ball always matches the radius
 ## (through a spring, so it settles with a little overshoot), with a procedural layer on top (tilt, rock, squash and
 ## stretch, springs kicked by events) and the bend underneath: one BendDrive shared by every bent pose gives the
-## breath, bob, tail, fins and cheeks, so the life carries straight across a blend. Each puff-up frame carries its
-## face (PuffFace), driven by one FaceLook (blinks, moods swapped behind a blink). Only death's drawings (faint,
-## caught) are cuts under a squash pulse (PoseSwap). Only Squash scales non-uniformly (the squash spring,
-## 0.75-1.3); every tint is summed here.
+## breath, bob, tail, fins and cheeks, so the life carries straight across a blend. Every drawing is whole, its face
+## as drawn: an expression is its own drawing (Mega's fierce and charging Puff, swapped in by PuffBody), never pasted
+## eyes or mouths. Only death's drawings (faint, caught) are cuts under a squash pulse (PoseSwap). Only Squash scales
+## non-uniformly (the squash spring, 0.75-1.3); every tint is summed here. The Bubble Shield is ShieldBubble.
 
 const TuningScript := preload("res://autoload/tuning.gd")
 ## The swap's name for "the blended size drawings".
@@ -31,16 +31,16 @@ var swaps: int = 0
 var _picker: PosePicker
 var _swap: PoseSwap
 var _body: PuffBody
-var _look: FaceLook
-var _faces: Array[PuffFace] = []
+var _cues: PuffCues
 var _swapped: bool = false
 var _cfg: Dictionary
 var _reactions: Dictionary
 var _values := BendDrive.Values.new()
+var _stretch_x: float = 1.0
 
 @onready var _squash: Node2D = $Squash
 @onready var _shape: Node2D = $Squash/Shape
-@onready var _shield: ShieldRing = $Shield
+@onready var _shield: ShieldBubble = $Shield
 
 
 func _ready() -> void:
@@ -51,11 +51,14 @@ func _ready() -> void:
 	drive = BendDrive.new(data.table("bend.drive"))
 	_picker = PosePicker.new(_cfg)
 	_body = PuffBody.new(_cfg)
-	var wanted: Array[String] = _body.stages + _body.deflate + PosePicker.wanted(_cfg)
+	var wanted: Array[String] = []
+	# A swap drawing may be named by more than one swap; each pose gets one node.
+	for name: String in _body.stages + _body.deflate + _body.swaps + PosePicker.wanted(_cfg):
+		if not wanted.has(name):
+			wanted.append(name)
 	poses.build(_shape, wanted, placeholder_fill, placeholder_line, data, drive)
 	_swap = PoseSwap.new(_cfg["swap"])
-	_look = FaceLook.new(_cfg)
-	_add_faces()
+	_cues = PuffCues.new(_cfg)
 	_shield.setup(_cfg["shield"])
 
 
@@ -65,7 +68,9 @@ func start(model: PuffModel) -> void:
 	drive.reset()
 	_picker.reset()
 	_body.reset(motion.a)
-	_look.reset()
+	_cues.reset()
+	_shield.reset()
+	_stretch_x = 1.0
 	_swap.snap(_body_or(_picker.pick(motion, poses, "", 0.0)))
 	swaps = 0
 	show_puff(model, false, 0.0)
@@ -75,10 +80,8 @@ func show_puff(model: PuffModel, swim_held: bool, delta: float) -> void:
 	var dt: float = motion.read(model, swim_held, delta)
 	_show_pose(model.puffing, dt)
 	_step_drive(model, swim_held, dt)
-	_look.step(motion, dt)
-	for face: PuffFace in _faces:
-		face.show_look(_look)
-	_pose_layer()
+	_cues.step(motion, dt)
+	_pose_layer(dt)
 
 
 ## A model event; its look comes from data/puff_rig.json "reactions" and data/bend.json "drive.kicks", so an event
@@ -92,6 +95,7 @@ func react(event: Dictionary) -> void:
 		_picker.react(reaction)
 		strength = PuffMotion.strength_of(reaction, event)
 	drive.kick(name, strength)
+	_shield.react(name)
 
 
 ## True on the frame the leading picture changed.
@@ -104,20 +108,20 @@ func played() -> bool:
 	return _body.played
 
 
-## True on a frame the face's pictures changed (a blink step or a mood put on under one).
-func face_changed() -> bool:
-	return _look.changed
-
-
-## A face cue ("gasp") on the frame it fires, else "" (data/puff_rig.json "face.moods").
+## A cue Puff fires himself ("gasp") on the frame it fires, else "" (data/puff_rig.json "cues").
 func cue() -> String:
-	return _look.cue
+	return _cues.cue
+
+
+## The Bubble Shield's view (tests read its phase).
+func shield() -> ShieldBubble:
+	return _shield
 
 
 func _show_pose(model_puffing: bool, dt: float) -> void:
 	var wanted: String = _body_or(_picker.pick(motion, poses, pose, dt))
 	_swap.step(wanted, _picker.rank(wanted) > _picker.rank(_swap.shown), dt)
-	_body.step(motion.a, model_puffing, dt)
+	_body.step(motion, model_puffing, dt)
 	var body: bool = _swap.shown == BODY
 	# A puff-up frame change lands inside a squash kick, so the cross-fade reads as the body swelling.
 	if body and _body.flipped != 0:
@@ -144,20 +148,6 @@ func _body_or(wanted: String) -> String:
 	return BODY if wanted.is_empty() else wanted
 
 
-# Each puff-up frame that has cut face overlays gets its face as a child, so it bends, scales and fades with it.
-func _add_faces() -> void:
-	for name: String in _body.stages:
-		var bend: Bend = poses.bend_of(name)
-		var entry: Dictionary = PuffFace.entry_for(name)
-		if bend == null or entry.is_empty():
-			continue
-		var face := PuffFace.new()
-		face.name = "Face"
-		face.setup(entry)
-		bend.add_child(face)
-		_faces.append(face)
-
-
 # The drive steps on the rig's own delta (0 in a hit-stop) and only the pose that is up uploads it.
 func _step_drive(model: PuffModel, swim_held: bool, dt: float) -> void:
 	var m: PuffMotion = motion
@@ -177,7 +167,7 @@ func _step_drive(model: PuffModel, swim_held: bool, dt: float) -> void:
 		bend.show_drive()
 
 
-func _pose_layer() -> void:
+func _pose_layer(dt: float) -> void:
 	var base: Dictionary = _cfg["base"]
 	var faint: Dictionary = _cfg["faint"]
 	var look: Dictionary = _cfg["swim_look"]
@@ -197,7 +187,10 @@ func _pose_layer() -> void:
 	_shape.scale = Vector2.ONE * breath * throb
 	_shape.position = drive.bob * m.base
 	_squash.modulate = _tint()
-	_shield.show_ring(m.r * breath + float(_cfg["shield"]["gap"]), m.shield)
+	# The bubble widens with a drawing that is longer than it is tall (the charge), eased so it never pops.
+	var rate: float = float(_cfg["shield"]["stretch_per_s"]) * dt
+	_stretch_x = move_toward(_stretch_x, _body.stretch_x if _swap.shown == BODY else 1.0, rate)
+	_shield.step(m.drawn_r * breath + float(_cfg["shield"]["gap"]), m.shield, _stretch_x, dt)
 
 
 # The whole body's turn: pitch, wobble, the swim and sink lean, and the faint's roll.

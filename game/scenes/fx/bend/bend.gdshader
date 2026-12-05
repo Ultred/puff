@@ -4,7 +4,6 @@
 shader_type canvas_item;
 
 const int FINS = 3;
-const int EYES = 2;
 
 uniform sampler2D weights : filter_linear, repeat_disable;
 uniform vec2 tail_root;
@@ -12,9 +11,6 @@ uniform float tail_angle;
 uniform vec2 fin_root[FINS];
 uniform float fin_angle[FINS];
 uniform float cheek_swell;
-uniform vec2 eye_at[EYES];
-uniform float eye_r[EYES];
-uniform float eye_squash;
 uniform float wave_amp;
 uniform float wave_phase;
 uniform float wave_len = 320.0;
@@ -50,10 +46,5 @@ void vertex() {
 	float back = clamp((rest.x - wave_head_x) / (wave_tail_x - wave_head_x), 0.0, 1.0);
 	back = back * back * (3.0 - 2.0 * back);
 	p.y += wave_amp * back * free * sin(rest.x / wave_len * TAU - wave_phase);
-	// A blink-like squeeze: each eye's region (rigid, so it never bends) squashes toward its own centre line.
-	for (int i = 0; i < EYES; i++) {
-		float near_eye = 1.0 - smoothstep(eye_r[i], eye_r[i] * 1.35, distance(rest, eye_at[i]));
-		p.y = mix(p.y, eye_at[i].y + (p.y - eye_at[i].y) * (1.0 - eye_squash), near_eye);
-	}
 	VERTEX = p * body_scale;
 }

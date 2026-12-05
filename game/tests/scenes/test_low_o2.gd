@@ -1,6 +1,6 @@
 extends GutTest
-## Low O2 is clearly warned (RULES fairness): Puff himself gasps (his face changes behind a blink, he pales and puffs
-## gasp bubbles) and the screen's edges pulse red, while he keeps his own body; spiral eyes are for death only.
+## Low O2 is clearly warned (RULES fairness): Puff himself gasps (he pales and puffs gasp bubbles) and the screen's
+## edges pulse red, while he keeps his own whole drawings (no pasted face); the faint's spiral eyes are for death only.
 
 const RIG := preload("res://scenes/actors/puff/puff_rig.tscn")
 const TuningScript := preload("res://autoload/tuning.gd")
@@ -16,7 +16,6 @@ func test_puff_gasps_while_o2_is_low() -> void:
 	rig.start(model)
 	var calm: Color = rig.get_node("Squash").modulate
 	var cues: int = 0
-	var face_shown: bool = false
 	var body: PuffBody = PuffBody.new(data.table("puff_rig"))
 	for i: int in roundi(4.0 / STEP):
 		model.oxygen.level = model.oxygen.capacity * data.num("theme.hud.low_o2") * 0.5
@@ -27,10 +26,9 @@ func test_puff_gasps_while_o2_is_low() -> void:
 			rig.react(event)
 		rig.show_puff(model, false, STEP)
 		cues += 1 if rig.cue() == "gasp" else 0
-		face_shown = face_shown or _face_up(rig)
 		assert_true(body.stages.has(rig.pose) or body.deflate.has(rig.pose), "gasping Puff showed %s" % rig.pose)
+		assert_eq(rig.find_children("Face", "", true, false).size(), 0, "a face overlay is on the rig")
 	assert_gt(rig.motion.gasp, 0.9, "Puff never took on the out-of-air look")
-	assert_true(face_shown, "the gasping face never showed")
 	assert_gt(cues, 1, "no gasp bubbles in 4 s")
 	var pale: Color = rig.get_node("Squash").modulate
 	assert_lt(pale.r / pale.b, calm.r / calm.b, "Puff should look paler and cooler while gasping")
@@ -50,8 +48,3 @@ func test_the_screen_edges_pulse_red() -> void:
 		alarm._process(STEP)
 	assert_false(alarm.visible, "the alarm stayed after O2 recovered")
 
-
-func _face_up(rig: PuffRig) -> bool:
-	var lead: Node = rig.poses.sprites[rig.poses.index(rig.pose)]
-	var face: Node2D = lead.get_node_or_null(^"Face")
-	return face != null and face.visible

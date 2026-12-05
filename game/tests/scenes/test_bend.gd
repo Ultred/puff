@@ -1,6 +1,6 @@
 extends GutTest
 ## The bend (scenes/fx/bend): at rest it is the painted pose, untouched; driven hard it never makes a vertex jump
-## between two frames on any pose; its blink-like pulse never starts during a pose swap.
+## between two frames on any pose; its idle cheek pulse never starts during a pose swap.
 
 const TuningScript := preload("res://autoload/tuning.gd")
 const STEP := 1.0 / 60.0

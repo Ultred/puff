@@ -1,7 +1,8 @@
 class_name BendWeights
 extends RefCounted
 ## A pose's weight map for bend.gdshader, built from simple masks in data/bend.json plus the pose's own alpha:
-## r tail, g fins, b cheek, a free (0 = rigid). Rigid = the listed circles (eyes) and every painted stroke that is
+## r tail, g fins, b cheek, a free (0 = rigid). Rigid = the listed circles (the face: eyes, brows, mouth, so no bend
+## ever moves a face part, even a fin that reaches into it) and every painted stroke that is
 ## not joined to the body (motion lines, marks), found as the alpha's smaller islands. Written to assets by
 ## tools/bend_weights.gd; the game only loads the PNG.
 

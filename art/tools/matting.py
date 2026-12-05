@@ -9,6 +9,7 @@ from scipy import ndimage as nd
 NOISE = 2.0  # channel differences this small are background, not paint
 RIM = 6  # px from the opaque core where alpha also follows the nearest solid paint
 MIN_ALPHA = 0.02
+CLEAR = 0.15  # glass: alpha under this is a see-through gap; one enclosed by paint is a highlight
 LUMA = np.array([0.299, 0.587, 0.114], np.float32)
 
 
@@ -134,6 +135,32 @@ def matte(a: np.ndarray, bg: np.ndarray, mask: np.ndarray, solid_at: float, hole
     keep = core | (a_proj >= 0.98)
     colour[keep] = a[keep]
     colour[alpha == 0] = 0.0
+    return np.dstack([colour.clip(0, 255), alpha * 255.0]).round().astype(np.uint8)
+
+
+def glass(a: np.ndarray, bg: np.ndarray, mask: np.ndarray, full_at: float, from_d: float = 6.0,
+          shine: float = 0.85) -> np.ndarray:
+    """Straight-alpha RGBA for see-through paint on paper (a bubble's pastel sheen): the painted colour is kept as
+    drawn and its alpha grows with how far it is from the paper (from from_d, the paper's own grain, to 1 at full_at,
+    max channel), so a clear middle stays clear and the sheen fades softly into it; the outline ink
+    is opaque. Unmixing pastel from white would turn it dark, so this keeps the drawing's light colours instead. A paper-
+    white spot enclosed by paint (a highlight), unlike the big clear middle, is kept as white paint at alpha shine."""
+    d = np.abs(a - bg).max(axis=2)
+    alpha = np.clip((d - from_d) / (full_at - from_d), 0.0, 1.0)
+    alpha[ink(a, bg)] = 1.0
+    alpha[~nd.binary_dilation(mask, iterations=1)] = 0.0
+    lab, n = nd.label(alpha < CLEAR)
+    if n:
+        sizes = nd.sum(np.ones_like(alpha), lab, range(1, n + 1))
+        edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+        # The outside and the clear middle are the big open areas; every smaller spot the paint encloses is a highlight.
+        open_ = edge | {k + 1 for k, size in enumerate(sizes) if size > 0.02 * alpha.size}
+        spots = (lab > 0) & ~np.isin(lab, list(open_))
+    else:
+        spots = np.zeros_like(mask)
+    alpha[spots] = np.maximum(alpha[spots], shine)
+    alpha[alpha < MIN_ALPHA] = 0.0
+    colour = np.where(alpha[..., None] > 0, a, 0.0)
     return np.dstack([colour.clip(0, 255), alpha * 255.0]).round().astype(np.uint8)
 
 
