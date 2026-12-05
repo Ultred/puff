@@ -382,148 +382,292 @@
         1012
       ]
     },
-    "shield_bubble": {
-      "texture": "res://assets/vfx/shield_bubble.png",
+    "shield_ring_0": {
+      "texture": "res://assets/vfx/shield_ring_0.png",
       "size": [
-        596,
-        599
+        371,
+        292
       ],
       "pivot": [
-        302.1,
-        291.2
+        183.8,
+        134.8
       ],
-      "source_sheet": "art/approved/sprites/shield_bubble.png",
+      "source_sheet": "art/approved/sprites/shield_ring_idle.png",
       "source_rect": [
-        69,
-        55,
-        665,
-        654
+        38,
+        87,
+        409,
+        379
       ]
     },
-    "shield_hit": {
-      "texture": "res://assets/vfx/shield_hit.png",
+    "shield_ring_1": {
+      "texture": "res://assets/vfx/shield_ring_1.png",
       "size": [
-        609,
-        581
+        369,
+        334
       ],
       "pivot": [
-        308.8,
-        287.2
+        187.2,
+        154.8
       ],
-      "source_sheet": "art/approved/sprites/shield_bubble.png",
+      "source_sheet": "art/approved/sprites/shield_ring_idle.png",
       "source_rect": [
-        776,
-        63,
-        1385,
-        644
+        478,
+        67,
+        847,
+        401
+      ]
+    },
+    "shield_ring_2": {
+      "texture": "res://assets/vfx/shield_ring_2.png",
+      "size": [
+        370,
+        364
+      ],
+      "pivot": [
+        188.8,
+        177.8
+      ],
+      "source_sheet": "art/approved/sprites/shield_ring_idle.png",
+      "source_rect": [
+        920,
+        44,
+        1290,
+        408
+      ]
+    },
+    "shield_ring_3": {
+      "texture": "res://assets/vfx/shield_ring_3.png",
+      "size": [
+        371,
+        355
+      ],
+      "pivot": [
+        193.2,
+        168.8
+      ],
+      "source_sheet": "art/approved/sprites/shield_ring_idle.png",
+      "source_rect": [
+        1359,
+        53,
+        1730,
+        408
       ]
     },
     "shield_break_0": {
       "texture": "res://assets/vfx/shield_break_0.png",
       "size": [
-        323,
-        334
+        369,
+        327
       ],
       "pivot": [
-        145.0,
-        157.0
+        184.8,
+        160.2
       ],
-      "source_sheet": "art/approved/sprites/shield_break.png",
+      "source_sheet": "art/approved/sprites/shield_painted_v2.png",
       "source_rect": [
-        36,
-        205,
-        359,
-        539
+        37,
+        505,
+        406,
+        832
       ]
     },
     "shield_break_1": {
       "texture": "res://assets/vfx/shield_break_1.png",
       "size": [
-        330,
-        338
+        392,
+        341
       ],
       "pivot": [
-        146.0,
-        157.0
+        189.2,
+        167.2
       ],
-      "source_sheet": "art/approved/sprites/shield_break.png",
+      "source_sheet": "art/approved/sprites/shield_painted_v2.png",
       "source_rect": [
-        397,
-        205,
-        727,
-        543
+        476,
+        498,
+        868,
+        839
       ]
     },
     "shield_break_2": {
       "texture": "res://assets/vfx/shield_break_2.png",
       "size": [
-        356,
-        334
+        386,
+        360
       ],
       "pivot": [
-        184.0,
-        154.0
+        185.8,
+        182.2
       ],
-      "source_sheet": "art/approved/sprites/shield_break.png",
+      "source_sheet": "art/approved/sprites/shield_painted_v2.png",
       "source_rect": [
-        721,
-        208,
-        1077,
-        542
+        923,
+        483,
+        1309,
+        843
       ]
     },
     "shield_break_3": {
       "texture": "res://assets/vfx/shield_break_3.png",
       "size": [
-        349,
-        337
+        197,
+        262
       ],
       "pivot": [
-        169.0,
-        157.0
+        86.2,
+        174.2
       ],
-      "source_sheet": "art/approved/sprites/shield_break.png",
+      "source_sheet": "art/approved/sprites/shield_painted_v2.png",
       "source_rect": [
-        1098,
-        205,
-        1447,
-        542
+        1466,
+        491,
+        1663,
+        753
       ]
     },
-    "shield_break_4": {
-      "texture": "res://assets/vfx/shield_break_4.png",
+    "shield_rim_bubble_0": {
+      "texture": "res://assets/vfx/shield_rim_bubble_0.png",
       "size": [
-        307,
-        356
+        354,
+        362
       ],
       "pivot": [
-        132.0,
-        164.0
+        180.5,
+        181.0
       ],
-      "source_sheet": "art/approved/sprites/shield_break.png",
+      "source_sheet": "art/approved/sprites/shield_rim_bubble.png",
       "source_rect": [
-        1497,
-        198,
-        1804,
-        554
+        91,
+        181,
+        445,
+        543
       ]
     },
-    "shield_break_5": {
-      "texture": "res://assets/vfx/shield_break_5.png",
+    "shield_rim_bubble_1": {
+      "texture": "res://assets/vfx/shield_rim_bubble_1.png",
       "size": [
-        229,
-        327
+        398,
+        297
       ],
       "pivot": [
-        107.0,
-        168.0
+        200.5,
+        144.0
       ],
-      "source_sheet": "art/approved/sprites/shield_break.png",
+      "source_sheet": "art/approved/sprites/shield_rim_bubble.png",
       "source_rect": [
-        1884,
-        194,
-        2113,
-        521
+        614,
+        218,
+        1012,
+        515
+      ]
+    },
+    "shield_rim_bubble_2": {
+      "texture": "res://assets/vfx/shield_rim_bubble_2.png",
+      "size": [
+        385,
+        411
+      ],
+      "pivot": [
+        191.5,
+        222.0
+      ],
+      "source_sheet": "art/approved/sprites/shield_rim_bubble.png",
+      "source_rect": [
+        1166,
+        140,
+        1551,
+        551
+      ]
+    },
+    "shield_rim_bubble_3": {
+      "texture": "res://assets/vfx/shield_rim_bubble_3.png",
+      "size": [
+        345,
+        427
+      ],
+      "pivot": [
+        173.5,
+        214.0
+      ],
+      "source_sheet": "art/approved/sprites/shield_rim_bubble.png",
+      "source_rect": [
+        1727,
+        148,
+        2072,
+        575
+      ]
+    },
+    "shield_speed_0": {
+      "texture": "res://assets/vfx/shield_speed_0.png",
+      "size": [
+        496,
+        296
+      ],
+      "pivot": [
+        252.5,
+        147.0
+      ],
+      "source_sheet": "art/approved/sprites/shield_speed.png",
+      "source_rect": [
+        19,
+        215,
+        515,
+        511
+      ]
+    },
+    "shield_speed_1": {
+      "texture": "res://assets/vfx/shield_speed_1.png",
+      "size": [
+        518,
+        293
+      ],
+      "pivot": [
+        274.5,
+        148.0
+      ],
+      "source_sheet": "art/approved/sprites/shield_speed.png",
+      "source_rect": [
+        540,
+        214,
+        1058,
+        507
+      ]
+    },
+    "shield_speed_2": {
+      "texture": "res://assets/vfx/shield_speed_2.png",
+      "size": [
+        492,
+        298
+      ],
+      "pivot": [
+        248.5,
+        149.0
+      ],
+      "source_sheet": "art/approved/sprites/shield_speed.png",
+      "source_rect": [
+        1109,
+        213,
+        1601,
+        511
+      ]
+    },
+    "shield_speed_3": {
+      "texture": "res://assets/vfx/shield_speed_3.png",
+      "size": [
+        474,
+        296
+      ],
+      "pivot": [
+        228.5,
+        149.0
+      ],
+      "source_sheet": "art/approved/sprites/shield_speed.png",
+      "source_rect": [
+        1672,
+        213,
+        2146,
+        509
       ]
     },
     "water_boost_trail_0": {

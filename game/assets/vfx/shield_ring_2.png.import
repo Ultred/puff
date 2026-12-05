@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bd8ahtj642dx0"
-path="res://.godot/imported/shield_break_5.png-d1d9eb71227602c84d3ea0b9149f641f.ctex"
+uid="uid://cx7fwv0wxm5o5"
+path="res://.godot/imported/shield_ring_2.png-c6dda9b67a31bc7af192766ba6d93be7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/vfx/shield_break_5.png"
-dest_files=["res://.godot/imported/shield_break_5.png-d1d9eb71227602c84d3ea0b9149f641f.ctex"]
+source_file="res://assets/vfx/shield_ring_2.png"
+dest_files=["res://.godot/imported/shield_ring_2.png-c6dda9b67a31bc7af192766ba6d93be7.ctex"]
 
 [params]
 

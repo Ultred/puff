@@ -15,8 +15,6 @@ TRIM_ALPHA = 8  # a transparent render is trimmed to its paint above this alpha;
 SPECK = 120  # px; paper-coloured specks this small and ringed by ink are paint (tooth tips, highlights)
 CREAM = {"weak": 6.0, "seed": 40.0, "reach": 8, "solid_at": 70.0, "hole_paint": 6.0, "hole_frac": 0.5}
 TEAL = {"weak": 8.0, "seed": 40.0, "reach": 40, "solid_at": 110.0, "hole_paint": 30.0, "hole_frac": 0.9}
-# Glassy paint: only the outline is solid; the pastel sheen keeps its colour with a soft alpha (matting.glass).
-SHEEN = {"glass": 90.0}
 
 SRC = Path()  # where the sheets are
 OUT = Path()  # where the cuts are staged
@@ -52,7 +50,8 @@ def pick(cell: np.ndarray, d: np.ndarray, how, m: dict) -> np.ndarray:
 def cut_transparent(sheet: str, spec: dict, img: Image.Image) -> list[dict]:
     """A sheet that arrived on a transparent background: each item's paint as it is (its own alpha, only trimmed and
     its edge colour decontaminated). Items are the grid's cells, hung on the cell's centre, or with "pieces" the
-    sheet's separate pieces (each with the specks within "pieces" px of it), top to bottom, hung on their middle."""
+    sheet's separate pieces (each with the specks within "pieces" px of it), top to bottom, hung on their middle. An
+    empty cell (a drawing or row of the render left out) is skipped."""
     rgba = np.asarray(img.convert("RGBA"))
     h, w = rgba.shape[:2]
     cols, rows = spec["grid"]
@@ -72,10 +71,13 @@ def cut_transparent(sheet: str, spec: dict, img: Image.Image) -> list[dict]:
             mask = np.zeros((h, w), bool)
             mask[y0:y1, x0:x1] = True
             ys, xs = np.nonzero(mask & (rgba[..., 3] > TRIM_ALPHA))
+            if not ys.size:
+                ys, xs = np.array([y0, y1 - 1]), np.array([x0, x1 - 1])
             boxes.append((mask, ys.min(), xs.min(), ys.max() + 1, xs.max() + 1, ((col + 0.5) * w / cols, (row + 0.5) * h / rows)))
     out = []
-    for items, (mask, t, l, b, r) in zip(spec["cells"], [box[:5] for box in boxes]):
-        hang = boxes[len(out)][5]
+    for items, (mask, t, l, b, r, hang) in zip(spec["cells"], boxes):
+        if not items:
+            continue
         t, l, b, r = max(t - PAD, 0), max(l - PAD, 0), min(b + PAD, h), min(r + PAD, w)
         sub = rgba[t:b, l:r].copy()
         sub[~mask[t:b, l:r]] = 0

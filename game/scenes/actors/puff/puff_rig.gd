@@ -25,6 +25,8 @@ var drive: BendDrive
 var pose: String = ""
 ## How many times the picture has changed since start (the pop test counts them).
 var swaps: int = 0
+## The run's speed feel 0..1 (SpeedFeel), set by the run each frame; the shield turns into its speed teardrop with it.
+var speed_feel: float = 0.0
 
 var _picker: PosePicker
 var _swap: PoseSwap
@@ -57,7 +59,7 @@ func _ready() -> void:
 	poses.build(_shape, wanted, data, drive)
 	_swap = PoseSwap.new(_cfg["swap"])
 	_cues = PuffCues.new(_cfg)
-	_shield.setup(_cfg["shield"], data)
+	_shield.setup(_cfg["shield"])
 
 
 ## A new run: everything settles on the model's current state, with no blend from the last run.
@@ -196,7 +198,8 @@ func _pose_layer(dt: float) -> void:
 	var shield_stretch: float = lerpf(1.0, _stretch_x, share)
 	var hug: float = lerpf(1.0, float(shield["big_ring_r"]) / float(shield["ring_r"]), m.a)
 	var travel := Vector2(m.speed, m.sink - m.rise)
-	_shield.step((m.drawn_r * breath + float(shield["gap"])) * hug, m.shield, shield_stretch, travel, dt)
+	var radius: float = (m.drawn_r * breath + float(shield["gap"])) * hug
+	_shield.step(radius, m.shield, shield_stretch, travel, speed_feel, dt)
 
 
 # The whole body's turn: pitch, wobble, the swim and sink lean, and the faint's roll.

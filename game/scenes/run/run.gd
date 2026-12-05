@@ -102,6 +102,7 @@ func _show(centre: Vector2, blend: float, delta: float) -> void:
 	var model: PuffModel = _world.model
 	var scroll: float = centre.x - _puff_x
 	_puff.position = Vector2(_puff_x, centre.y)
+	_puff.speed_feel = _feel.value
 	_puff.show_puff(model, _input.swim, delta)
 	_bubbles.show_stream(_world.stream, scroll, blend)
 	_hazards.show_items(_world.field.hazards, scroll)

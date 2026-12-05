@@ -2,7 +2,8 @@ extends GutTest
 ## The Bubble Shield's bubble (RULES: it saves one hit; the warm-up takes hits before it; a second one doesn't stack):
 ## the hit it takes plays the break once and leaves Puff alive; a hit it doesn't take only wobbles it; a second
 ## shield brightens the one bubble; Mega leaves it on and it grows with him; it follows his size without a pop; it
-## fades quietly when the run ends; a new run clears it; and it only moves when the rig steps (a pause freezes it).
+## fades quietly when the run ends; a new run clears it; it only moves when the rig steps (a pause freezes it); its rim
+## bubbles glide smoothly and now and then one floats away; and speed turns it into the teardrop and back with no pop.
 
 const RIG := preload("res://scenes/actors/puff/puff_rig.tscn")
 const TuningScript := preload("res://autoload/tuning.gd")
@@ -187,7 +188,7 @@ func _bubble_width(rig: PuffRig) -> float:
 
 
 # A living soap bubble: it breathes and trails Puff's swimming enough to see, never jumps between two frames, and now
-# and then a little bubble forms on its rim and floats away.
+# and then a rim bubble lets go and floats away.
 func test_it_lives_without_jitter() -> void:
 	var made: Array = _shielded(false)
 	var model: PuffModel = made[0]
@@ -195,7 +196,6 @@ func test_it_lives_without_jitter() -> void:
 	var last: Transform2D = _shown_transform(rig)
 	var low: float = INF
 	var high: float = 0.0
-	var states: Dictionary = {}
 	for i: int in roundi(8.0 / STEP):
 		var swim: bool = fmod(i * STEP, 0.9) < 0.4
 		model.step(swim, false, STEP)
@@ -207,12 +207,66 @@ func test_it_lives_without_jitter() -> void:
 		assert_lt(absf(r / last.get_scale().x - 1.0), 0.03, "the bubble jumped at frame %d" % i)
 		low = minf(low, r)
 		high = maxf(high, r)
-		states[rig.shield().drip().state] = true
 		last = now
 	assert_gt(high / low, 1.03, "the bubble never moved: it should breathe and trail Puff")
-	assert_has(states, ShieldDrip.State.FLOAT, "no little bubble floated away in 8 s")
+	assert_gt(rig.shield().rim().drifts, 0, "no rim bubble floated away in 8 s")
 
 
 func _shown_transform(rig: PuffRig) -> Transform2D:
 	var sprite: Node2D = _visible_sprite(rig)
 	return sprite.get_parent().get_transform() * sprite.get_transform()
+
+
+# The rim bubbles glide round continuously: each moves every frame, never by a jump, and all show while calm.
+func test_rim_bubbles_glide_without_jumps() -> void:
+	var made: Array = _shielded(false)
+	var model: PuffModel = made[0]
+	var rig: PuffRig = made[1]
+	var last: Array[Vector2] = _rim_points(rig)
+	assert_eq(last.size(), int(_data.table("puff_rig")["shield"]["rim"]["count"]), "every rim bubble should show")
+	var size: float = rig.motion.r * float(_data.table("puff_rig")["shield"]["ring_r"])
+	for i: int in roundi(2.0 / STEP):
+		_run(rig, model, STEP)
+		var now: Array[Vector2] = _rim_points(rig)
+		if now.size() != last.size():
+			last = now
+			continue
+		var moved: float = 0.0
+		for k: int in now.size():
+			var step: float = now[k].distance_to(last[k])
+			assert_lt(step, size * 0.08, "a rim bubble jumped at frame %d" % i)
+			moved = maxf(moved, step)
+		assert_gt(moved, 0.0, "the rim bubbles stood still at frame %d" % i)
+		last = now
+
+
+# As the speed feel rises the ring hands over to the teardrop (rim bubbles fading with it) and back, never popping.
+func test_speed_blends_into_the_teardrop_and_back() -> void:
+	var made: Array = _shielded(false)
+	var model: PuffModel = made[0]
+	var rig: PuffRig = made[1]
+	var shield: ShieldBubble = rig.shield()
+	var ring: CanvasItem = shield.sprites()[0]
+	var tear: CanvasItem = shield.sprites()[1]
+	var last: float = shield.speed_blend
+	for i: int in roundi(3.0 / STEP):
+		rig.speed_feel = 1.0 if i < roundi(1.5 / STEP) else 0.0
+		_run(rig, model, STEP)
+		assert_lt(absf(shield.speed_blend - last), 0.06, "the teardrop popped in at frame %d" % i)
+		last = shield.speed_blend
+		if i == roundi(1.4 / STEP):
+			assert_almost_eq(shield.speed_blend, 1.0, 0.01, "full speed should show the teardrop")
+			assert_true(tear.visible, "the teardrop is hidden at speed")
+			assert_false(ring.visible, "the ring still shows at full speed")
+			assert_eq(_rim_points(rig).size(), 0, "rim bubbles should fade out at speed")
+	assert_almost_eq(shield.speed_blend, 0.0, 0.01, "slowing down should bring the ring back")
+	assert_true(ring.visible)
+	assert_false(tear.visible)
+
+
+func _rim_points(rig: PuffRig) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for sprite: Node in rig.shield().rim().get_children():
+		if (sprite as CanvasItem).visible:
+			out.append((sprite as Node2D).position)
+	return out

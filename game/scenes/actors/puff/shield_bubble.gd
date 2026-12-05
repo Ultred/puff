@@ -1,34 +1,35 @@
 class_name ShieldBubble
 extends Node2D
-## The Bubble Shield round Puff, drawn with the painted bubble's cut drawings (art/approved/sprites/shield_bubble.png
-## and the six-drawing break, shield_break.png). Worn, it is a living soap bubble: a soft body on springs that lags
-## behind Puff's travel, stretching along it and wobbling when he turns, bonks or changes size; an uneven breath; its
-## sheen turning, drifting and shimmering (shield_sheen.gdshader, never the brown rim); and now and then a little bubble
-## forms on the rim and floats away (ShieldDrip). A hit it doesn't take (the warm-up's) only makes it wobble; the hit
-## it takes squashes it, then the break plays once (dent, bulge, crack, burst, pieces, last droplets) and fades, and it
-## is gone. A shield taken while one is on gives a bright pulse instead of a second bubble. Driven only by the rig's
-## step, so a pause or a hit-stop freezes it. Numbers and drawings: data/puff_rig.json "shield".
+## The Bubble Shield round Puff, drawn with the painted cut strips: the clean ring's looping wobble
+## (art/approved/sprites/shield_ring_idle.png), the little bubbles gliding round its rim (ShieldRim), the speed teardrop
+## (shield_speed.png) and the hit and break (shield_painted_v2.png). Worn, it is a living soap bubble: a soft body on
+## springs that lags behind Puff's travel, stretching along it and wobbling when he turns, bonks or changes size, with
+## an uneven breath on top. As the run's speed feel rises it cross-fades into the teardrop (its round front round Puff)
+## and back as he slows. A hit it doesn't take (the warm-up's) dents it for a moment; the hit it takes flashes the dent
+## with a squash, then the break plays once (bulge and crack, burst, last droplets) and fades, and it is gone. A shield
+## taken while one is on gives a bright pulse instead of a second bubble. Driven only by the rig's step, so a pause or a
+## hit-stop freezes it. Numbers and drawings: data/puff_rig.json "shield".
 
 enum Phase { WORN, HIT, BREAK, GONE }
 
-const SHEEN := preload("res://scenes/actors/puff/shield_sheen.gdshader")
-
 var phase: Phase = Phase.WORN
-## The break drawing on show, -1 when none.
+## The hit or break drawing on show, -1 when none.
 var break_at: int = -1
 ## How many times the break has started since the last reset (a test counts it).
 var breaks: int = 0
+## How far the speed teardrop has taken over from the ring, 0..1.
+var speed_blend: float = 0.0
 
 var _cfg: Dictionary
 ## Holds the drawings; its transform is the soft body's stretch and lag.
 var _body := Node2D.new()
-var _drip := ShieldDrip.new()
-var _sheen := ShaderMaterial.new()
+var _rim := ShieldRim.new()
 var _soft: ShieldSoftBody
 var _size: Spring
 var _sized: bool = false
-var _worn: ArtSprite
-var _hit: ArtSprite
+var _up: bool = false
+var _ring: FrameAnim
+var _speed: FrameAnim
 var _break: FrameAnim
 var _looks: Dictionary = {}
 var _squash: Spring
@@ -39,27 +40,17 @@ var _glow: float = 0.0
 var _fade_t: float = 0.0
 
 
-## `data` is the game's tuning (the drip's look comes from data/views.json).
-func setup(cfg: Dictionary, data: TuningData) -> void:
+func setup(cfg: Dictionary) -> void:
 	_cfg = cfg
 	_squash = Spring.new(cfg["squash"], 1.0)
 	_soft = ShieldSoftBody.new(cfg["soft"])
 	_size = Spring.new(cfg["size_spring"], 0.0)
 	add_child(_body)
-	_sheen.shader = SHEEN
-	var sheen: Dictionary = cfg["sheen"]
-	for key: String in sheen:
-		_sheen.set_shader_parameter(key, float(sheen[key]))
-	_worn = _piece(cfg["worn"])
-	_hit = _piece(cfg["hit"])
-	_worn.material = _sheen
-	_hit.material = _sheen
-	_break = FrameAnim.of(cfg["break"], Vector2(1.0, 0.0))
-	_break.visible = false
-	_body.add_child(_break)
-	_looks[_break] = cfg["break"]
-	add_child(_drip)
-	_drip.setup(cfg["drip"], data.table(String(cfg["drip"]["look"])))
+	_ring = _strip(cfg["ring"])
+	_speed = _strip(cfg["speed"])
+	_break = _strip(cfg["break"])
+	add_child(_rim)
+	_rim.setup(cfg["rim"])
 	reset()
 
 
@@ -68,28 +59,31 @@ func reset() -> void:
 	phase = Phase.WORN
 	break_at = -1
 	breaks = 0
+	speed_blend = 0.0
 	_t = 0.0
 	_phase_t = 0.0
 	_wobble_left = 0.0
 	_glow = 0.0
 	_fade_t = 0.0
+	_up = false
 	_squash.settle(1.0)
 	_soft.reset()
 	_sized = false
 	_body.transform = Transform2D.IDENTITY
-	_drip.reset()
+	_rim.reset()
+	_rim.step(Transform2D.IDENTITY, 0.0, 0.0, 0.0)
 	for sprite: ArtSprite in _all():
 		sprite.visible = false
 
 
-## The bubble's drawings (worn, hit, break), for tests and probes; the drip is separate.
+## The bubble's drawings (ring, speed teardrop, hit and break), for tests and probes; the rim bubbles are separate.
 func sprites() -> Array[ArtSprite]:
 	return _all()
 
 
-## The little bubble that forms on the rim and floats away.
-func drip() -> ShieldDrip:
-	return _drip
+## The little bubbles on the rim.
+func rim() -> ShieldRim:
+	return _rim
 
 
 ## A model event: data "on" names what it does to the bubble (break, wobble, refresh); others do nothing.
@@ -99,7 +93,7 @@ func react(event_name: String) -> void:
 		call(action)
 
 
-## The hit the shield takes: a squash on the hit drawing, then the break.
+## The hit the shield takes: the dent drawing with a squash, then the break.
 func take_hit() -> void:
 	if phase != Phase.WORN:
 		return
@@ -110,9 +104,10 @@ func take_hit() -> void:
 	_squash.kick(float(_cfg["hit_kick"]))
 
 
-## A hit the shield doesn't take: a short wobble on the hit drawing while it is up.
+## A hit the shield doesn't take: the dent drawing for a moment and a wobble, while it is up.
 func wobble() -> void:
-	if phase == Phase.WORN and _worn.visible:
+	if phase == Phase.WORN and _up:
+		_break.show_frame(0)
 		_wobble_left = float(_cfg["wobble_s"])
 		_squash.kick(float(_cfg["wobble_kick"]))
 
@@ -127,33 +122,37 @@ func jiggle() -> void:
 func refresh() -> void:
 	if phase == Phase.GONE:
 		phase = Phase.WORN
-	elif phase == Phase.WORN and _worn.visible:
+	elif phase == Phase.WORN and _up:
 		_glow = 1.0
 		_squash.kick(float(_cfg["refresh_kick"]))
 
 
 ## `radius` the bubble's middle (Puff's radius plus the gap), `amount` the shield 0..1, `stretch_x` how much wider
 ## than tall Puff's drawing is (a charge), `travel` Puff's way through the water (x forward speed, y down speed, each
-## about -1 .. 1).
-func step(radius: float, amount: float, stretch_x: float, travel: Vector2, dt: float) -> void:
+## about -1 .. 1), `feel` the run's speed feel 0..1 (the teardrop takes over as it rises).
+func step(radius: float, amount: float, stretch_x: float, travel: Vector2, feel: float, dt: float) -> void:
 	if dt <= 0.0:
 		return
 	_t += dt
-	_sheen.set_shader_parameter(&"clock", _t)
 	# The size follows Puff's through an underdamped spring: it lags a puff-up or a deflate, then wobbles.
 	if not _sized or amount <= 0.01:
 		_size.settle(radius)
 		_sized = true
 	_size.target = radius
 	_size.step(dt)
+	var speed: Dictionary = _cfg["speed"]
+	var want: float = smoothstep(float(speed["from"]), float(speed["full"]), feel)
+	speed_blend = move_toward(speed_blend, want, float(speed["blend_per_s"]) * dt)
 	_phase_t += dt
 	_wobble_left = maxf(0.0, _wobble_left - dt)
 	_glow = maxf(0.0, _glow - dt / float(_cfg["refresh_s"]))
 	_squash.step(dt)
+	_ring.advance(dt)
+	_speed.advance(dt)
 	if phase == Phase.HIT and _phase_t >= float(_cfg["hit_s"]):
 		phase = Phase.BREAK
 		_phase_t = 0.0
-		_break.play()
+		_break.play(1)
 	elif phase == Phase.BREAK:
 		_break.advance(dt)
 	var fade: float = 1.0
@@ -169,47 +168,45 @@ func step(radius: float, amount: float, stretch_x: float, travel: Vector2, dt: f
 	_body.transform = _soft.step(travel, size, dt)
 	for sprite: ArtSprite in _all():
 		sprite.visible = false
+	_up = phase == Phase.WORN and amount > 0.01
+	var look: Vector2 = Vector2(stretch_x, 1.0)
 	match phase:
 		Phase.WORN:
-			_show_worn(size, amount, stretch_x)
-		Phase.HIT:
-			_show(_hit, size, Vector2(stretch_x, 1.0), 1.0, 0.0)
-		Phase.BREAK:
-			_show(_break, size, Vector2(stretch_x, 1.0), fade, 0.0)
-	break_at = _break.at if phase == Phase.BREAK else -1
-	_drip.step(_body.transform.scaled_local(Vector2.ONE * size), size, phase == Phase.WORN and amount > 0.5, dt)
+			look *= _breath() * (1.0 + float(_cfg["refresh_grow"]) * _glow)
+			_show_worn(size, amount, look)
+		Phase.HIT, Phase.BREAK:
+			_show(_break, size, look, fade, 1.0 + float(_cfg["hit_bright"]) if phase == Phase.HIT else 1.0)
+	break_at = _break.at if phase == Phase.HIT or phase == Phase.BREAK else -1
+	var calm: float = amount * (1.0 - speed_blend) if _up and _wobble_left <= 0.0 else 0.0
+	var squash: float = _squash.value
+	_rim.step(_body.transform.scaled_local(look * Vector2(squash, 1.0 / squash) * size), size, calm, dt)
 
 
-func _show_worn(size: float, amount: float, stretch_x: float) -> void:
-	if amount <= 0.01:
+# The ring (or the dent, in a wobble) fading into the speed teardrop, brightened by a refresh.
+func _show_worn(size: float, amount: float, look: Vector2) -> void:
+	if not _up:
 		return
-	var grow: float = 1.0 + float(_cfg["refresh_grow"]) * _glow
-	var look: Vector2 = Vector2(stretch_x, 1.0) * _breath() * grow
-	var sprite: ArtSprite = _hit if _wobble_left > 0.0 else _worn
-	# The sheen and the little rim bubbles turn slowly, at a speed that wanders, so the highlights slide.
-	var spin: Dictionary = _cfg["spin"]
-	var turn: float = float(spin["deg_s"]) * _t + float(spin["sway_deg"]) * sin(TAU * float(spin["sway_hz"]) * _t)
-	turn = deg_to_rad(turn) if sprite == _worn else 0.0
-	_show(sprite, size, look, float(_cfg["alpha"]) * amount, turn)
+	var alpha: float = float(_cfg["alpha"]) * amount
 	var bright: float = 1.0 + float(_cfg["refresh_bright"]) * _glow
-	sprite.modulate = Color(bright, bright, bright, sprite.modulate.a)
+	_show(_break if _wobble_left > 0.0 else _ring, size, look, alpha * (1.0 - speed_blend), bright)
+	_show(_speed, size, look, alpha * speed_blend, bright)
 
 
 # Each drawing is fitted so its ring's radius is `size` and its ring's centre sits on Puff ("centre": where the ring's
 # centre is from the drawing's pivot, in ring radii), with the squash spring on top (x and y inverse).
-func _show(sprite: ArtSprite, size: float, look: Vector2, alpha: float, turn: float) -> void:
+func _show(sprite: FrameAnim, size: float, look: Vector2, alpha: float, bright: float = 1.0) -> void:
 	var entry: Dictionary = _looks[sprite]
 	var squash: float = _squash.value
 	var stretch: Vector2 = look * Vector2(squash, 1.0 / squash)
-	var centre: Array = entry.get("centre", [0.0, 0.0])
+	var centre: Array = entry["centre"]
 	sprite.visible = alpha > 0.0
-	sprite.pose(stretch * size / float(entry["ring"]), turn, -Vector2(float(centre[0]), float(centre[1])) * stretch * size)
-	sprite.modulate = Color(1.0, 1.0, 1.0, alpha)
+	sprite.pose(stretch * size / float(entry["ring"]), 0.0, -Vector2(float(centre[0]), float(centre[1])) * stretch * size)
+	sprite.modulate = Color(bright, bright, bright, alpha)
 
 
-# A drawing made 1 px wide, so pose() scales it straight to logic px.
-func _piece(look: Dictionary) -> ArtSprite:
-	var sprite: ArtSprite = ArtSprite.make(look, Vector2(1.0, 0.0))
+# A strip made 1 px wide, so pose() scales it straight to logic px.
+func _strip(look: Dictionary) -> FrameAnim:
+	var sprite: FrameAnim = FrameAnim.of(look, Vector2(1.0, 0.0))
 	sprite.visible = false
 	_body.add_child(sprite)
 	_looks[sprite] = look
@@ -217,7 +214,7 @@ func _piece(look: Dictionary) -> ArtSprite:
 
 
 func _all() -> Array[ArtSprite]:
-	return [_worn, _hit, _break]
+	return [_ring, _speed, _break]
 
 
 # Two breaths at unrelated rates, x a little out of step with y, so the bubble never pulses like a machine.

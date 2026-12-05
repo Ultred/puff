@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT / "art" / "tools"))
 import contact as contact_sheet  # noqa: E402
 import sheet_cut  # noqa: E402
 from godot_import import set_import  # noqa: E402
-from sheet_cut import CREAM, SHEEN, TEAL, cut_sheet  # noqa: E402
+from sheet_cut import CREAM, TEAL, cut_sheet  # noqa: E402
 from paths import build_dir, cut_all  # noqa: E402
 
 BUILD = build_dir("approved")
@@ -63,17 +63,23 @@ SHEETS = {
         [("jelly_zap", "all", None)],
         [("dizzy", "all", None)],
     ]},
-    # The painted shield bubble: worn, a blocked hit, popped; its clear middle is cut see-through.
-    "sprites/shield_bubble.png": {"kind": "vfx", "grid": (3, 1), "matte": CREAM, "cells": [
-        [("shield_bubble", "all", 40, SHEEN)],
-        [("shield_hit", "all", 40, SHEEN)],
-        [],
-    ]},
     # Strips played as animations (FrameAnim "vfx.<anim>", assets/vfx/anims.json): one frame per cell, each hung on its
-    # cell's centre, as the renders are drawn registered to it.
-    "sprites/shield_break.png": {"kind": "vfx", "grid": (6, 1), "matte": CREAM, "pivot": "cell",
-                                 "anim": {"name": "shield_break", "fps": 14, "loop": False},
-                                 "cells": [[(f"shield_break_{i}", "all", 40, SHEEN)] for i in range(6)]},
+    # cell's centre, as the renders are drawn registered to it. An empty cell is a drawing left out.
+    # The Bubble Shield, arrived transparent: the clean ring's idle wobble (row 1; row 2 is a wrong render), the hit
+    # and break (row 2: dent, bulge and crack, burst, last droplets; row 1 is reference only), one rim bubble wobbling,
+    # and the speed teardrop (front on the right).
+    "sprites/shield_ring_idle.png": {"kind": "vfx", "grid": (4, 2), "pivot": "cell",
+                                     "anim": {"name": "shield_ring", "fps": 8, "loop": True},
+                                     "cells": [[(f"shield_ring_{i}", "all", 80)] for i in range(4)] + [[]] * 4},
+    "sprites/shield_painted_v2.png": {"kind": "vfx", "grid": (4, 2), "pivot": "cell",
+                                      "anim": {"name": "shield_break", "fps": 12, "loop": False},
+                                      "cells": [[]] * 4 + [[(f"shield_break_{i}", "all", 80)] for i in range(4)]},
+    "sprites/shield_rim_bubble.png": {"kind": "vfx", "grid": (4, 1), "pivot": "cell",
+                                      "anim": {"name": "shield_rim_bubble", "fps": 8, "loop": True},
+                                      "cells": [[(f"shield_rim_bubble_{i}", "all", 8)] for i in range(4)]},
+    "sprites/shield_speed.png": {"kind": "vfx", "grid": (4, 1), "pivot": "cell",
+                                 "anim": {"name": "shield_speed", "fps": 10, "loop": True},
+                                 "cells": [[(f"shield_speed_{i}", "all", 100)] for i in range(4)]},
     # White foam inside its outlines is paint (only the outside is clear), kept a little see-through.
     # Arrived transparent: cut with its own alpha (cut_transparent).
     "sprites/water_boost_trail_v2.png": {"kind": "vfx", "grid": (4, 1), "matte": CREAM, "pivot": "cell",
@@ -97,7 +103,7 @@ SHEETS = {
 }
 
 
-CROPS = ["shark", "seagull_shadow", "bubbles", "o2_tank", "shield_bubble", "air_jet", "golden", "pearl"]
+CROPS = ["shark", "seagull_shadow", "bubbles", "o2_tank", "shield_ring_0", "air_jet", "golden", "pearl"]
 
 
 def contact(entries: list[dict]) -> None:

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cbgol0fewm422"
-path="res://.godot/imported/shield_bubble.png-408ba8ade654d5f4cd6a18c081e5e385.ctex"
+uid="uid://pwqk68b2h68x"
+path="res://.godot/imported/shield_rim_bubble_0.png-0da345cd092ff53eafa033deeac1a031.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/vfx/shield_bubble.png"
-dest_files=["res://.godot/imported/shield_bubble.png-408ba8ade654d5f4cd6a18c081e5e385.ctex"]
+source_file="res://assets/vfx/shield_rim_bubble_0.png"
+dest_files=["res://.godot/imported/shield_rim_bubble_0.png-0da345cd092ff53eafa033deeac1a031.ctex"]
 
 [params]
 
