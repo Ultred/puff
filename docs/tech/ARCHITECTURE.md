@@ -21,7 +21,8 @@ game/
                    Upgrades, skins, specials, blitz and lines arrive with P5/P6
   scenes/
     run/           the run scene, the core → view event drain
-    world/         the painted world (SeaWorld): depth layers from data/depth.json, sand floor on the
+    world/         the painted world (SeaWorld): depth layers from data/depth.json (per biome from
+                   data/biomes.json, read by core/run/biomes.gd), sand floor on the
                    run's Seabed, haze, contact shadows, occluders, vignette
     actors/        puff_view, one view per hazard and pickup (named like its core file)
     fx/            FxSpawner (effects from data/fx.json), pose swap, speed feel and edge streaks, Spring, bend/ (idle bending)
@@ -62,6 +63,7 @@ tools/             Python for the repo: rules_check.py (run by check.py), releas
 | A Puff pose or expression | `art/approved/sprites/` → `art/sprites/cut_sprites.py` | Always a whole ChatGPT drawing used whole: cut it as an anim in `cut_sprites.py`, measure its bend rig with `art/sprites/bend_rigs.py` (the face is kept rigid) and bake `tools/bend_weights.gd`, measure its reach for the shield with `art/sprites/shield_fit.py`, then name it in `data/puff_rig.json` ("poses.swaps": the motion values that show it). Code never cuts, moves or pastes eyes, brows or mouths. |
 | An effect | `data/fx.json` | A cut piece (`art`) or a strip played as a frame animation (`anim`, a sheet in `art/approved/cut_assets.py` with an `anim` entry, written to `assets/vfx/anims.json`); fired by an event or held while rig motion values are up. |
 | A speed cue (lines, smear, stretch, shake) | `data/speed_feel.json`, a layer's `speed_feel` in `data/depth.json`, a cue's `shake` in `data/cues.json` | All scale with one value (`SpeedFeel`: FEVER, Mega dash, top speed); the play layer, hazards, pickups and HUD are never blurred. |
+| A biome (look only) | `data/biomes.json`, art cut by `art/world/cut_world.py` | Add an entry in run order (`from_m`, `fade_m`) whose `layers` override keys of the `data/depth.json` layers with those ids (an image, the props and their sway, haze numbers); cut its renders as a biome in `cut_world.py` (`SHEETS` with `"biome"`, its far painting in `FARS`). `DepthStack` builds one copy of each overridden layer per biome up front and cross-fades them by distance (`Biomes`); nothing branches on a biome id. |
 | A platform feature | `platform/<service>/` | Add to the interface first, then the Android, iOS and fake versions. Game code only calls `Services.<service>`. |
 | A save field | `platform/save/` | Bump `SAVE_VERSION`, add a migration from the previous version and a test that loads an old save. |
 

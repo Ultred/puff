@@ -126,6 +126,132 @@
         1044
       ]
     },
+    "bay_mid": {
+      "texture": "res://assets/world/bay/mid.png",
+      "size": [
+        2172,
+        484
+      ],
+      "pivot": [
+        1040.6,
+        327.2
+      ],
+      "source_sheet": "art/approved/bg-bay-mid.png",
+      "source_rect": [
+        0,
+        145,
+        2172,
+        629
+      ]
+    },
+    "bay_eelgrass": {
+      "texture": "res://assets/world/bay/eelgrass.png",
+      "size": [
+        452,
+        524
+      ],
+      "pivot": [
+        210.3,
+        313.1
+      ],
+      "source_sheet": "art/approved/props-near-bay.png",
+      "source_rect": [
+        21,
+        16,
+        473,
+        540
+      ]
+    },
+    "bay_piling": {
+      "texture": "res://assets/world/bay/piling.png",
+      "size": [
+        422,
+        482
+      ],
+      "pivot": [
+        218.1,
+        265.7
+      ],
+      "source_sheet": "art/approved/props-near-bay.png",
+      "source_rect": [
+        488,
+        57,
+        910,
+        539
+      ]
+    },
+    "bay_tyre": {
+      "texture": "res://assets/world/bay/tyre.png",
+      "size": [
+        491,
+        501
+      ],
+      "pivot": [
+        255.1,
+        325.8
+      ],
+      "source_sheet": "art/approved/props-near-bay.png",
+      "source_rect": [
+        946,
+        34,
+        1437,
+        535
+      ]
+    },
+    "bay_anchor": {
+      "texture": "res://assets/world/bay/anchor.png",
+      "size": [
+        448,
+        430
+      ],
+      "pivot": [
+        247.6,
+        261.6
+      ],
+      "source_sheet": "art/approved/props-near-bay.png",
+      "source_rect": [
+        6,
+        590,
+        454,
+        1020
+      ]
+    },
+    "bay_mussel_rock": {
+      "texture": "res://assets/world/bay/mussel_rock.png",
+      "size": [
+        465,
+        377
+      ],
+      "pivot": [
+        241.7,
+        209.5
+      ],
+      "source_sheet": "art/approved/props-near-bay.png",
+      "source_rect": [
+        462,
+        637,
+        927,
+        1014
+      ]
+    },
+    "bay_lobster_trap": {
+      "texture": "res://assets/world/bay/lobster_trap.png",
+      "size": [
+        507,
+        352
+      ],
+      "pivot": [
+        254.4,
+        189.4
+      ],
+      "source_sheet": "art/approved/props-near-bay.png",
+      "source_rect": [
+        935,
+        663,
+        1442,
+        1015
+      ]
+    },
     "shallows_sand": {
       "texture": "res://assets/world/shallows/sand.png",
       "size": [
@@ -300,6 +426,24 @@
         443.5
       ],
       "source_sheet": "art/approved/bg-shallows-far.png",
+      "source_rect": [
+        0,
+        0,
+        1774,
+        887
+      ]
+    },
+    "bay_far": {
+      "texture": "res://assets/world/bay/far.png",
+      "size": [
+        1774,
+        887
+      ],
+      "pivot": [
+        887.0,
+        443.5
+      ],
+      "source_sheet": "art/approved/bg-bay-far.png",
       "source_rect": [
         0,
         0,

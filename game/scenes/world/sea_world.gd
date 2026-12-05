@@ -3,7 +3,7 @@ extends Node2D
 ## The painted world around the play layer, from data/depth.json: the depth layers and the sand floor (following the
 ## run's Seabed) behind it, the contact shadows on the sand and the vignette (so it darkens the world, never Puff,
 ## the hazards or the HUD), and in a node above the play layer the front layers (occluders, near bubbles). Driven by
-## the run's distance, speed and Puff's height, no camera.
+## the run's distance, speed and Puff's height, no camera; the distance also picks the biome (data/biomes.json).
 
 const VIGNETTE := preload("res://scenes/world/vignette.gdshader")
 
@@ -27,14 +27,15 @@ func build(depth: Dictionary, front_root: Node, field: Vector2, skip: Array = []
 	_depth = depth
 	for effect: Dictionary in depth["effects"]:
 		on[String(effect["id"])] = not skip.has(effect["id"])
-	back.build(depth["layers"], depth, skip)
+	var biomes := Biomes.new(Tuning.data)
+	back.build(depth["layers"], depth, skip, biomes)
 	for layer: DepthLayer in back.layers:
 		if layer.spec["kind"] == "floor":
 			floor_grade = layer.haze_material
 	add_child(back)
 	shadows.setup(depth["shadow"])
 	add_child(shadows)
-	front.build(depth["front"], depth, skip)
+	front.build(depth["front"], depth, skip, biomes)
 	front_root.add_child(front)
 	var cfg: Dictionary = depth["vignette"]
 	var mat := ShaderMaterial.new()

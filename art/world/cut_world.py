@@ -37,7 +37,8 @@ SAND = dict(BLUR, solid_fill=True)
 # The sand band's pale hilltops sit close to the white, but the white around it is flat (2 at most), so a low line
 # keeps the whole body opaque.
 BAND = {"solid_core": 20.0, "solid_fill": True}
-FAR = "bg-shallows-far.png"
+# Each biome's far layer (opaque, copied whole).
+FARS = {"shallows": "bg-shallows-far.png", "bay": "bg-bay-far.png"}
 # Per render: grid (cols, rows), matting, and per cell the pieces in grid order (name, how, logic px or None).
 # A biome's pieces go to world/<biome>/ with ids <biome>_<name>; "biome": "" marks pieces every biome shares.
 SHEETS = {
@@ -45,6 +46,11 @@ SHEETS = {
     "props-near.png": {"grid": (3, 2), "matte": sheet_cut.CREAM, "cells": [
         [("brain_coral", "all", 50)], [("sponge_rock", "all", 50)], [("kelp", "all", 50)],
         [("mossy_rock", "all", 50)], [("sea_fan", "all", 50)], [("starfish_rock", "all", 50)],
+    ]},
+    "bg-bay-mid.png": {"grid": (1, 1), "matte": sheet_cut.CREAM, "biome": "bay", "cells": [[("mid", "all", None)]]},
+    "props-near-bay.png": {"grid": (3, 2), "matte": sheet_cut.CREAM, "biome": "bay", "cells": [
+        [("eelgrass", "all", 50)], [("piling", "all", 50)], [("tyre", "all", 50)],
+        [("anchor", "all", 50)], [("mussel_rock", "all", 50)], [("lobster_trap", "all", 50)],
     ]},
     "seabed_coral_strip.png": {"grid": (1, 1), "matte": SOFT, "bare": (255, 255, 255), "cells": [[("sand", "all", None, BAND)]]},
     "occluders.png": {"grid": (5, 1), "matte": SOFT, "cells": [
@@ -83,7 +89,7 @@ def main() -> None:
         kind = f"world/{biome}" if biome else "world"
         for e in sheet_cut.cut_sheet(sheet, dict(spec, kind=kind)):
             entries.append(dict(e, biome=biome))
-    keep = {f"{e['kind']}/{e['name']}.png" for e in entries} | {f"world/{BIOME}/far.png"}
+    keep = {f"{e['kind']}/{e['name']}.png" for e in entries} | {f"world/{b}/far.png" for b in FARS}
     for old in GAME.rglob("*.png"):
         if old.relative_to(GAME.parent).as_posix() not in keep:
             old.unlink()
@@ -101,14 +107,16 @@ def main() -> None:
         group[f"{e['biome']}_{e['name']}" if e["biome"] else e["name"]] = entry
         if e["_logic"] and max(e["_visible"]) < 3 * e["_logic"]:
             print(f"  {e['name']}: {max(e['_visible'])} px is under 3x its {e['_logic']} px")
-    far = Image.open(APPROVED / FAR)
-    assert far.mode == "RGB", "the far layer is opaque"
-    dest = GAME / BIOME
-    shutil.copy2(APPROVED / FAR, dest / "far.png")
-    set_import(dest / "far.png.import", vram=True)
-    group[f"{BIOME}_far"] = {"texture": f"res://assets/world/{BIOME}/far.png", "size": list(far.size),
-                             "pivot": [far.width / 2, far.height / 2], "source_sheet": f"art/approved/{FAR}",
-                             "source_rect": [0, 0, far.width, far.height]}
+    for biome, name in FARS.items():
+        far = Image.open(APPROVED / name)
+        assert far.mode == "RGB", "the far layer is opaque"
+        dest = GAME / biome
+        dest.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(APPROVED / name, dest / "far.png")
+        set_import(dest / "far.png.import", vram=True)
+        group[f"{biome}_far"] = {"texture": f"res://assets/world/{biome}/far.png", "size": list(far.size),
+                                 "pivot": [far.width / 2, far.height / 2], "source_sheet": f"art/approved/{name}",
+                                 "source_rect": [0, 0, far.width, far.height]}
     (GAME / "world.json").write_text(json.dumps({"world": group}, indent=2) + "\n", encoding="utf-8", newline="\n")
     contact([SCRATCH / e["kind"] / f"{e['name']}.png" for e in entries])
 

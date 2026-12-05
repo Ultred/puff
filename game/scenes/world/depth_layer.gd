@@ -112,6 +112,20 @@ func set_haze(on: bool) -> void:
 		m.set_shader_parameter(&"strength", 1.0 if on else 0.0)
 
 
+## Fades each piece by weight_at(x) (0..1) at the screen x of its copy nearest the view, hiding those at 0; uses
+## self_modulate so it stacks with fade_over.
+func fade_by(weight_at: Callable) -> void:
+	var span: float = period * get_global_transform().get_scale().x
+	for child: Node in get_children():
+		var s := child as Sprite2D
+		if s == null:
+			continue
+		var x: float = fposmod(DepthPieces.screen_rect(s).get_center().x + span * 0.25, span) - span * 0.25
+		var weight: float = weight_at.call(x)
+		s.self_modulate.a = weight
+		s.visible = weight > 0.0
+
+
 ## Fades every piece whose on-screen copy overlaps any of targets toward alpha, and back to full when none does.
 func fade_over(targets: Array[Rect2], alpha: float, step: float) -> void:
 	var span: float = period * get_global_transform().get_scale().x

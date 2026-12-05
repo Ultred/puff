@@ -1,0 +1,15 @@
+{
+  "note": "The biome journey, look only (docs/game/RULES.md 'Biomes'): biomes in run order; each after the first fades in over fade_m from from_m. 'layers' overrides keys of the data/depth.json layer with that id (image, props, sway, haze, value...); the reef overrides nothing, so it is exactly depth.json.",
+  "biomes": [
+    {"id": "bay", "from_m": 0, "fade_m": 0, "layers": {
+      "far": {"image": "world.bay_far"},
+      "mid": {"image": "world.bay_mid"},
+      "near": {
+        "props": ["world.bay_eelgrass", "world.bay_piling", "world.bay_tyre",
+                  "world.bay_anchor", "world.bay_mussel_rock", "world.bay_lobster_trap"],
+        "sway": {"world.bay_eelgrass": {"deg": 2.0, "period_s": [4.0, 5.5]}}
+      }
+    }},
+    {"id": "reef", "from_m": 600, "fade_m": 100, "layers": {}}
+  ]
+}
