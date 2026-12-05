@@ -56,10 +56,15 @@ func show_at(feel: float, delta: float) -> void:
 			_roll(streak)
 			streak["x"] = _field.x + reach * _rng.randf_range(0.0, 1.0)
 		var depth: float = float(streak["depth"])
-		sprite.scale = Vector2.ONE * reach / float(sprite.texture.get_width())
+		var size: float = reach / float(sprite.texture.get_width())
+		sprite.scale = Vector2(size, size * float(_look["thin"]))
 		var edge: float = depth * band
-		sprite.position = Vector2(float(streak["x"]) + reach * 0.5, edge if streak["top"] else _field.y - edge)
-		sprite.modulate.a = float(_look["alpha"]) * amount * (1.0 - smoothstep(0.55, 1.0, depth))
+		var x: float = float(streak["x"]) + reach * 0.5
+		sprite.position = Vector2(x, edge if streak["top"] else _field.y - edge)
+		# Fades in as it enters on the right and out before it leaves on the left, so none pops on or off.
+		var fade: float = float(_look["edge_fade_px"])
+		var ends: float = smoothstep(0.0, fade, x) * smoothstep(0.0, fade, _field.x - x)
+		sprite.modulate.a = float(_look["alpha"]) * amount * ends * (1.0 - smoothstep(0.55, 1.0, depth))
 
 
 # A new streak: which painted streak, which band, how deep into it (0 = at the screen edge, 1 = at the play band),
@@ -67,7 +72,7 @@ func show_at(feel: float, delta: float) -> void:
 func _roll(streak: Dictionary) -> void:
 	var speed: Array = _look["speed_px_s"]
 	(streak["sprite"] as Sprite2D).texture = _pieces[_rng.randi_range(0, _pieces.size() - 1)]
-	streak["top"] = _rng.randf() < 0.5
+	streak["top"] = _rng.randf() < float(_look["top_share"])
 	streak["depth"] = _rng.randf()
 	streak["speed"] = _rng.randf_range(float(speed[0]), float(speed[1]))
 	streak["scale"] = _rng.randf_range(0.6, 1.0)

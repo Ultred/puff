@@ -15,11 +15,11 @@
       "vfx.speed_streak_4", "vfx.speed_streak_5", "vfx.speed_streak_6", "vfx.speed_streak_7"],
     "flip": true,
     "seed": 17,
-    "count": 28,
+    "count": 14,
     "band": 0.18,
     "length_px": [120, 300],
     "speed_px_s": [900, 1700],
-    "alpha": 0.8,
+    "alpha": 0.3, "thin": 0.6, "top_share": 0.85, "edge_fade_px": 160,
     "tint": [0.85, 0.97, 1.0]
   }
 }
