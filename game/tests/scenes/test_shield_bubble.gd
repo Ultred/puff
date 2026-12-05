@@ -28,7 +28,7 @@ func _run(rig: PuffRig, model: PuffModel, seconds: float, puff: bool = false) ->
 
 
 func _shown(rig: PuffRig) -> int:
-	return rig.shield().get_children().filter(func(n: Node) -> bool: return (n as CanvasItem).visible).size()
+	return rig.shield().sprites().filter(func(n: Node) -> bool: return (n as CanvasItem).visible).size()
 
 
 func _shielded(warm_up: bool) -> Array:
@@ -81,7 +81,7 @@ func test_a_second_shield_brightens_the_one_bubble() -> void:
 	var brightest: float = 0.0
 	for _i: int in 20:
 		_run(rig, model, STEP)
-		for sprite: Node in rig.shield().get_children():
+		for sprite: Node in rig.shield().sprites():
 			if (sprite as CanvasItem).visible:
 				brightest = maxf(brightest, (sprite as CanvasItem).modulate.r)
 	assert_gt(brightest, 1.1, "a second shield should flash the bubble")
@@ -166,15 +166,16 @@ func test_it_holds_still_while_the_rig_does_not_step() -> void:
 	model.hit()
 	_run(rig, model, 0.2)
 	var at: int = rig.shield().break_at
-	var shown: Transform2D = _visible_sprite(rig).transform
+	var shown: Transform2D = _visible_sprite(rig).get_transform() * _visible_sprite(rig).get_parent().get_transform()
 	for _i: int in 30:
 		rig.show_puff(model, false, 0.0)
 	assert_eq(rig.shield().break_at, at, "the break moved on while paused")
-	assert_eq(_visible_sprite(rig).transform, shown, "the bubble moved while paused")
+	var now: Transform2D = _visible_sprite(rig).get_transform() * _visible_sprite(rig).get_parent().get_transform()
+	assert_eq(now, shown, "the bubble moved while paused")
 
 
 func _visible_sprite(rig: PuffRig) -> Node2D:
-	for sprite: Node in rig.shield().get_children():
+	for sprite: Node in rig.shield().sprites():
 		if (sprite as CanvasItem).visible:
 			return sprite
 	return null
@@ -183,3 +184,35 @@ func _visible_sprite(rig: PuffRig) -> Node2D:
 func _bubble_width(rig: PuffRig) -> float:
 	var sprite: Sprite2D = _visible_sprite(rig) as Sprite2D
 	return sprite.texture.get_width() * absf(sprite.scale.x)
+
+
+# A living soap bubble: it breathes and trails Puff's swimming enough to see, never jumps between two frames, and now
+# and then a little bubble forms on its rim and floats away.
+func test_it_lives_without_jitter() -> void:
+	var made: Array = _shielded(false)
+	var model: PuffModel = made[0]
+	var rig: PuffRig = made[1]
+	var last: Transform2D = _shown_transform(rig)
+	var low: float = INF
+	var high: float = 0.0
+	var states: Dictionary = {}
+	for i: int in roundi(8.0 / STEP):
+		var swim: bool = fmod(i * STEP, 0.9) < 0.4
+		model.step(swim, false, STEP)
+		model.oxygen.level = model.oxygen.capacity
+		model.drain_events()
+		rig.show_puff(model, swim, STEP)
+		var now: Transform2D = _shown_transform(rig)
+		var r: float = now.get_scale().x
+		assert_lt(absf(r / last.get_scale().x - 1.0), 0.03, "the bubble jumped at frame %d" % i)
+		low = minf(low, r)
+		high = maxf(high, r)
+		states[rig.shield().drip().state] = true
+		last = now
+	assert_gt(high / low, 1.03, "the bubble never moved: it should breathe and trail Puff")
+	assert_has(states, ShieldDrip.State.FLOAT, "no little bubble floated away in 8 s")
+
+
+func _shown_transform(rig: PuffRig) -> Transform2D:
+	var sprite: Node2D = _visible_sprite(rig)
+	return sprite.get_parent().get_transform() * sprite.get_transform()

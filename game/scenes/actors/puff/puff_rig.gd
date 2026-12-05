@@ -59,7 +59,7 @@ func _ready() -> void:
 	poses.build(_shape, wanted, placeholder_fill, placeholder_line, data, drive)
 	_swap = PoseSwap.new(_cfg["swap"])
 	_cues = PuffCues.new(_cfg)
-	_shield.setup(_cfg["shield"])
+	_shield.setup(_cfg["shield"], data)
 
 
 ## A new run: everything settles on the model's current state, with no blend from the last run.
@@ -190,7 +190,9 @@ func _pose_layer(dt: float) -> void:
 	# The bubble widens with a drawing that is longer than it is tall (the charge), eased so it never pops.
 	var rate: float = float(_cfg["shield"]["stretch_per_s"]) * dt
 	_stretch_x = move_toward(_stretch_x, _body.stretch_x if _swap.shown == BODY else 1.0, rate)
-	_shield.step(m.drawn_r * breath + float(_cfg["shield"]["gap"]), m.shield, _stretch_x, dt)
+	var shield_stretch: float = lerpf(1.0, _stretch_x, float(_cfg["shield"]["stretch_share"]))
+	var travel := Vector2(m.speed, m.sink - m.rise)
+	_shield.step(m.drawn_r * breath + float(_cfg["shield"]["gap"]), m.shield, shield_stretch, travel, dt)
 
 
 # The whole body's turn: pitch, wobble, the swim and sink lean, and the faint's roll.
