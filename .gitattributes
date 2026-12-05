@@ -3,3 +3,14 @@
 *.jpg binary
 *.fnt binary
 *.apk binary
+*.gif binary
+*.jpeg binary
+*.webp binary
+*.ttf binary
+*.otf binary
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.aab binary
+*.ico binary
+*.blend binary

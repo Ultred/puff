@@ -14,7 +14,7 @@ static func start_run(root: Window) -> Node:
 ## Each frame: no generator picks, full O2, and a shield while `shielded`, so a staged scene plays out undisturbed;
 ## swim_y >= 0 also holds Puff at that height.
 static func hold(run: Node, shielded: bool, swim_y: float = -1.0) -> void:
-	var world: Variant = run.get("_world")
+	var world: Variant = run.call("world")
 	world.get("generator").set("next_x", 1.0e9)
 	world.get("model").set("has_shield", shielded)
 	world.get("model").get("oxygen").set("level", world.get("model").get("oxygen").get("capacity"))
@@ -24,12 +24,12 @@ static func hold(run: Node, shielded: bool, swim_y: float = -1.0) -> void:
 
 ## The world x `dx` ahead of Puff.
 static func ahead(run: Node, dx: float) -> float:
-	var model: Variant = run.get("_world").get("model")
+	var model: Variant = run.call("world").get("model")
 	return float(model.get("distance")) + float(model.get("puff_x")) + dx
 
 
 static func hazard(run: Node, kind: StringName, dx: float, args: Dictionary) -> Hazard:
-	var field: HazardField = run.get("_world").get("field")
+	var field: HazardField = run.call("world").get("field")
 	var tuning: TuningData = run.get_tree().root.get_node("Tuning").get("data")
 	var h: Hazard = HazardRegistry.make(tuning, kind, ahead(run, dx), 99, args, field, RandomNumberGenerator.new())
 	field.add(h)

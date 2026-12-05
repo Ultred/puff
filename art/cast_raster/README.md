@@ -20,7 +20,7 @@ Lossless PNG originals on a cream background (see `docs/art/CHARACTERS.md` for t
 python art/cast_raster/cut_poses.py
 ```
 
-Needs Pillow, numpy and scipy (about 30 s). It writes `poses/<char>/<pose>.png`, `poses.json` and `poses_contact.png`, then copies the PNGs and `poses.json` into `game/assets/cast/` and sets each texture's import to lossless with mipmaps (`art/tools/godot_import.py`; the project's default filter is Linear Mipmap). It only replaces the folders of the characters it cuts (`puff`, `crab`, `chef`, `blitz`), so other tools' folders in `game/assets/cast/` (`puff_anim`, `bend`) are left alone.
+Needs Pillow, numpy and scipy (about 30 s). It stages `poses/<char>/<pose>.png` and `poses_contact.png` in `build/art/cast_raster/` (not in git) and writes `poses.json`, then copies the PNGs and `poses.json` into `game/assets/cast/` and sets each texture's import to lossless with mipmaps (`art/tools/godot_import.py`; the project's default filter is Linear Mipmap). It only replaces the folders of the characters it cuts (`puff`, `crab`, `chef`, `blitz`), so other tools' folders in `game/assets/cast/` (`puff_anim`, `bend`) are left alone.
 
 How a pose is cut:
 
@@ -43,6 +43,6 @@ How a pose is cut:
 - `source`, `source_rect`: the sheet and the cut's box in it.
 - Puff only: `stage` (`small`, `half`, `full`, which body the pose stands for), `model_radius` (17, 33, 58 logic px) and `scale` = `model_radius / radius`, so his ball matches the model whatever the pose.
 
-## Contact sheet (`poses_contact.png`)
+## Contact sheet (`build/art/cast_raster/poses_contact.png`)
 
 Every pose on mid-blue with its name, pivot and radius circle, then 100% crops of edges on dark, mid-blue and white.

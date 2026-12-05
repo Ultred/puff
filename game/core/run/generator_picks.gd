@@ -18,18 +18,10 @@ func _init(tuning: TuningData) -> void:
 
 ## `placed` is how many picks came before this one.
 func choose(placed: int, puff: PuffModel, field: HazardField, rng: RandomNumberGenerator) -> StringName:
-	var weights: PackedFloat32Array = PackedFloat32Array()
-	var total: float = 0.0
+	var weights := PackedFloat64Array()
 	for pick: Dictionary in _picks:
-		var weight: float = _weight(pick, placed, puff, field)
-		weights.append(weight)
-		total += weight
-	var roll: float = rng.randf() * total
-	for i: int in _picks.size():
-		roll -= weights[i]
-		if roll < 0.0:
-			return StringName(_picks[i]["pattern"])
-	return StringName(_picks[0]["pattern"])
+		weights.append(_weight(pick, placed, puff, field))
+	return StringName(_picks[Rng.weighted(rng, weights)]["pattern"])
 
 
 ## Remembers the pick number of a pattern's marks, for the "since" cooldowns.

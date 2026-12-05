@@ -93,7 +93,7 @@ func _animate(dt: float) -> void:
 		return
 	_rig.modulate = Color.WHITE.darkened(look("smashed_dark")) if clam.smashed else Color.WHITE
 	# It is drawn shut only when it really caught Puff; a Mega smash shows its own drawing instead.
-	if _shut_t < 0.0 and clam.smashed and clam.beaten != &"smash":
+	if _shut_t < 0.0 and clam.smashed and clam.beaten != Hazard.OUTCOME_SMASH:
 		_shut_t = 0.0
 	if _strike_t < 0.0 and clam.closing and clam.gap <= clam.min_gap:
 		_strike_t = 0.0

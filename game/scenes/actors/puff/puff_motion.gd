@@ -130,10 +130,6 @@ static func strength_of(reaction: Dictionary, event: Dictionary) -> float:
 	return clampf(value / float(reaction["scale_ref"]), 0.3, 1.5)
 
 
-func is_fainting() -> bool:
-	return _fainting
-
-
 ## A base-layer wave: sin of a phase, faded with the layer.
 func wave(phase: float) -> float:
 	return sin(phase) * base

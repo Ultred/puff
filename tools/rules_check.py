@@ -23,11 +23,19 @@ def _scripts() -> list[Path]:
     return [p for p in GAME.rglob("*.gd") if not SKIP_DIRS.intersection(p.parts)]
 
 
+def _python_scripts() -> list[Path]:
+    """The art cutters and repo tools (Python), checked for repeats like the game's scripts."""
+    found = list(Path("art").rglob("*.py")) + list(Path("tools").glob("*.py"))
+    return [p for p in found if "__pycache__" not in p.parts]
+
+
 def _code_lines(path: Path) -> list[tuple[int, str]]:
     out = []
     for n, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         line = raw.split("#", 1)[0].strip() if "#" in raw and '"' not in raw else raw.strip()
         if line and not line.startswith("#"):
+            if path.suffix == ".py" and line.startswith(("import ", "from ")):
+                continue
             out.append((n, line))
     return out
 
@@ -44,7 +52,7 @@ def find_repeats() -> list[str]:
     reported: set[tuple[str, str]] = set()
     problems = []
     allowed = _allowed()
-    for path in _scripts():
+    for path in _scripts() + _python_scripts():
         lines = _code_lines(path)
         for i in range(len(lines) - WINDOW + 1):
             chunk = [text for _, text in lines[i:i + WINDOW]]
@@ -76,8 +84,8 @@ def find_impure_core() -> list[str]:
     return problems
 
 
-ROOT_FILES = {".git", "CLAUDE.md", "PRODUCT.md", "CHANGELOG.md", "check.py", ".gitignore", ".gitattributes", ".gdlintrc", ".mcp.json"}
-ROOT_DIRS = {"game", "design", "docs", "plan", "art", "audio", "tools", "build", "store", "trailer", ".claude", ".git", ".secrets"}
+ROOT_FILES = {".git", "CLAUDE.md", "PRODUCT.md", "CHANGELOG.md", "check.py", ".gitignore", ".gitattributes", ".editorconfig", ".gdlintrc", ".mcp.json"}
+ROOT_DIRS = {"game", "design", "docs", "plan", "art", "audio", "tools", "build", "store", "trailer", ".claude", ".git", ".secrets", "__pycache__"}
 GAME_DIRS = {"autoload", "core", "data", "scenes", "ui", "platform", "assets", "tests", "tools", "addons", "android", ".godot"}
 
 
@@ -93,6 +101,11 @@ def find_misplaced() -> list[str]:
         for p in GAME.iterdir():
             if p.is_dir() and p.name not in GAME_DIRS:
                 problems.append(f"game/{p.name}/: unknown folder in game/")
+    homes = [p for top in ("art", "docs", "plan", "audio", "tools") for p in [Path(top), *Path(top).glob("*")] if p.is_dir()]
+    homes += [p for p in GAME.iterdir() if p.is_dir() and p.name in GAME_DIRS - {"addons", ".godot", "android"}] if GAME.exists() else []
+    for home in homes:
+        if home.name not in ("__pycache__", "mockups", "references") and not (home / "README.md").exists():
+            problems.append(f"{home}/: every main folder has a one-line README.md")
     for p in Path("docs").glob("*"):
         if p.is_file() and p.name != "README.md":
             problems.append(f"docs/{p.name}: docs go in a folder by kind (docs/game, docs/tech, docs/research, docs/art)")

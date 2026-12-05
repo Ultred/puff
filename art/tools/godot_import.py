@@ -13,5 +13,5 @@ def set_import(path: Path, vram: bool = False) -> None:
             text = text.replace(other, mode)
     else:
         text = f'[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[params]\n\n{mode}\nmipmaps/generate=true\n'
-    path.write_text(text, encoding="utf-8")
+    path.write_text(text, encoding="utf-8", newline="\n")
     assert mode in text and "mipmaps/generate=true" in text, path

@@ -17,10 +17,10 @@ func test_every_kit_piece_is_cut_and_its_margins_fit() -> void:
 		assert_lte(m[1] + m[3], size[1], "%s margins taller than the piece" % piece)
 
 
-func test_meters_have_a_fill_span_inside_the_bar() -> void:
-	for piece: StringName in [&"bar_o2", &"bar_gold"]:
+func test_gauge_strips_have_a_fill_span_inside_the_strip() -> void:
+	for piece: StringName in [&"gauge_water", &"gauge_gold"]:
 		var span: Vector2 = UiArt.fill_span(piece)
-		assert_true(span.x > 0.0 and span.y < 1.0 and span.x < span.y, "%s fill span %s" % [piece, span])
+		assert_true(span.x >= 0.0 and span.y <= 1.0 and span.x < span.y, "%s fill span %s" % [piece, span])
 
 
 func test_signs_overshoot_by_exactly_the_token() -> void:

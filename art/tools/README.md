@@ -1,1 +1,1 @@
-Shared Python helpers for the art/ cutting scripts: alpha matting in `matting.py`, the lossless, mipmapped texture import in `godot_import.py`.
+Shared Python helpers for the art/ cutting scripts: alpha matting in `matting.py`, the lossless, mipmapped texture import in `godot_import.py`, the build-folder paths and `cut_all` in `paths.py`, `defringe.py` (edge clean-up), `frames.py` (grey windows, registration by phase correlation, Puff's ball, copy to game), `sheet_cut.py` (cutting items out of a sheet) and `contact.py` (review contact sheets).

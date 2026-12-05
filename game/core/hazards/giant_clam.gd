@@ -63,7 +63,7 @@ func _pass_between(puff: PuffModel, field: HazardField) -> void:
 	if puff.mega.is_active():
 		_done = true
 		smashed = true
-		_beat(field, &"smash")
+		_beat(field, OUTCOME_SMASH)
 		return
 	var fit: float = puff.size.radius * num("fit_share")
 	if puff.swim.y - fit < y - gap * 0.5 or puff.swim.y + fit > y + gap * 0.5:

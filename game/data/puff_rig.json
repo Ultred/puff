@@ -16,7 +16,7 @@
   "radius_max_growth": 7,
   "poses": {
     "strip": "puff.puffup",
-    "band": 0.04,
+    "band": 0.025,
     "deflate": { "strip": "puff.boost", "min_a": 0.45, "until_a": 0.04, "fade_per_s": 60, "flipbook": true },
     "swaps": [
       { "strip": "puff.charge", "when": { "dash": [0.5, 0.3] }, "stretch_x": 1.25 },

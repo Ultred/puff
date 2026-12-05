@@ -53,7 +53,7 @@ func _play() -> void:
 		_swim(t)
 		if _restart_if_over():
 			stretches = STRETCH_SHOTS
-		var travelled: float = float(_run.get(&"_world").get(&"model").get(&"distance"))
+		var travelled: float = float(_run.call(&"world").get(&"model").get(&"distance"))
 		if stretches < STRETCH_SHOTS and travelled >= next_stretch:
 			next_stretch = travelled + field_w
 			await _save("%s_stretch_%02d" % [_name, stretches])
@@ -94,7 +94,7 @@ func _press(down: bool) -> void:
 
 
 func _restart_if_over() -> bool:
-	var state: Object = _run.get(&"_world")
+	var state: Object = _run.call(&"world")
 	if state != null and state.call(&"is_over"):
 		_restarts += 1
 		_run.call(&"_start")

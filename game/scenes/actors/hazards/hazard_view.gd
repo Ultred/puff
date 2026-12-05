@@ -50,11 +50,6 @@ func _draw_edge() -> void:
 	draw_marker(Vector2(local_x(view_width - edge) + slide, at_y - position.y), _edge)
 
 
-## Whether the off-screen "!" is showing (fast play), for tests and probes.
-func edge_marker_on() -> bool:
-	return _edge_t >= 0.0
-
-
 func warning() -> bool:
 	return hazard.phase == Hazard.Phase.WARN
 
@@ -113,7 +108,7 @@ func add_smash() -> FrameAnim:
 ## space): its frames, a hold on the last one (the pile), then a fade. Returns whether it is playing; the kind hides
 ## its own pieces when it is.
 func show_smash(at: Vector2, dt: float) -> bool:
-	if _smash == null or hazard.beaten != &"smash":
+	if _smash == null or hazard.beaten != Hazard.OUTCOME_SMASH:
 		return false
 	if _smash_t < 0.0:
 		_smash_t = 0.0

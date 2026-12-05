@@ -33,11 +33,11 @@ func _process(_delta: float) -> bool:
 
 
 func _play() -> void:
-	var model: PuffModel = _run.get(&"_world").get(&"model")
+	var model: PuffModel = _run.call(&"world").get(&"model")
 	while _frame < END_AT:
 		await process_frame
 		_frame += 1
-		var state: Object = _run.get(&"_world")
+		var state: Object = _run.call(&"world")
 		ShotUtil.hold(_run, true, 270.0 + 50.0 * sin(float(_frame) / 40.0))
 		if HAZARDS.has(_frame):
 			var h: Array = HAZARDS[_frame]

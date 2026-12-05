@@ -8,13 +8,15 @@ const KEY_HAZARD := &"hazard"
 const KEY_OUTCOME := &"outcome"
 const KEY_LINK := &"link"
 const KEY_FIRST := &"first"
+## The outcome of a hazard Mega crushed.
+const OUTCOME_SMASH := &"smash"
 
 var kind: StringName
 ## World position (x includes distance), like pickups.
 var x: float = 0.0
 var y: float = 0.0
 var phase: Phase = Phase.WAIT
-## The outcome it was last beaten with (&"smash" for Mega, ...), for the views; empty until then.
+## The outcome it was last beaten with (OUTCOME_SMASH for Mega, ...), for the views; empty until then.
 var beaten: StringName = &""
 ## The generator's pick it came from; pickups placed with it carry the same link.
 var group: int = 0

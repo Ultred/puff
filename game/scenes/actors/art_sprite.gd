@@ -29,10 +29,6 @@ static func entry(art: String) -> Dictionary:
 	return _manifest[parts[0]][parts[1]]
 
 
-static func source_size(art: String) -> Vector2:
-	return _vec(entry(art)["size"])
-
-
 static func texture_of(art: String) -> Texture2D:
 	return load(String(entry(art)["texture"]))
 

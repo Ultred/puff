@@ -50,7 +50,7 @@ func _meet(puff: PuffModel, field: HazardField) -> void:
 	if puff.mega.is_active():
 		_spent = true
 		smashed = true
-		_beat(field, &"smash")
+		_beat(field, OUTCOME_SMASH)
 	elif not puff.is_small():
 		_spent = true
 		_hit(field)

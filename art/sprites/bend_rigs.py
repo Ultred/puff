@@ -1,5 +1,5 @@
 """Measures the bend rig (tail, fins, cheek, the rigid face, body wave) of every by-size frame of Puff's strips and writes it to
-game/data/bend.json "poses" as "puff/<anim>_<n>", so the size drawings bend like the hand-set poses. Then bake the weight
+game/data/bend.json "poses" as "puff/<anim>_<n>", so the size drawings bend with a measured rig. Then bake the weight
 maps: godot --headless --path game -s res://tools/bend_weights.gd
 
 Usage: python art/sprites/bend_rigs.py   (after cut_sprites.py; needs Pillow, numpy, scipy)
@@ -8,7 +8,7 @@ Measured from the frame's own paint, nothing drawn: fins and the tail curl are t
 farthest behind the ball, the top fin the one above it, the far fin the one past its front), the face (kept rigid, so
 no bend ever moves eyes, brows or mouth) the two largest eye whites plus one circle over every face mark: the ink,
 whites and mouth reds inside the body, in front of the fins. Each piece turns about its point nearest the ball centre. Sizes scale with the frame's ball radius; the
-fractions below were read off the hand-set small and half poses.
+fractions below were read off the first hand-set poses (since retired).
 """
 import json
 import re
@@ -33,13 +33,13 @@ EYE_PAD = 6
 # tip moves no faster: the charge's swept-back fin reaches 0.85 of the ball radius vs 0.61.
 FIN_SHARE = {"charge_0": {"near": 0.7}}
 # Orange paint the fin finder takes for a fin that isn't one, per frame, with the measured reason.
-FIN_DROP = {"boost_3": ("far",)}  # the orange blush beside the puckered mouth, inside the face
+FIN_DROP: dict = {}  # none needed now: the fin colour test (weights.fin.piece_g) leaves blush and mouth out
 FACE_CELL = 0.16  # the face's marks are covered in squares this share of the ball radius wide, one circle each
 FACE_MARGIN = 0.05  # each circle reaches this share of the ball radius past its marks
 FACE_LOW = 0.58  # face marks end this share of the ball radius below its centre (the belly marks start below)
 FACE_EDGE = 0.1  # marks this close to the silhouette (shares of the ball radius) are the outline, not the face
 # Tail: shape centre and root as shares of how far the silhouette runs behind the ball, its radius as a share of that
-# too, kept between two shares of the ball radius (read off the hand-set small, half and full poses).
+# too, kept between two shares of the ball radius (read off the first hand-set poses).
 TAIL = (0.4, 0.65, 0.31, 0.15, 0.36)
 
 
@@ -179,13 +179,14 @@ def main() -> None:
             rigs[f"puff/{key}"] = rig(texture, frame["pivot"], frame["radius"], weights, FIN_DROP.get(key, ()),
                                   FIN_SHARE.get(key))
             print(f"puff/{key}: {len(rigs[f'puff/{key}']['fins'])} fins, {len(rigs[f'puff/{key}']['rigid'])} rigid face circles")
-    # Only these poses' blocks are rewritten; the hand-set ones and the rest of the file keep their text.
+    # Only these poses' blocks are rewritten; the rest of the file keeps its text.
     text = BEND.read_text(encoding="utf-8")
     for key in rigs:
         text = re.sub(r',?\n    "' + re.escape(key) + r'": \{.*?\n    \}', "", text, flags=re.S)
     end = text.rindex("\n  }\n}")
     blocks = ",\n".join(block(key, entry) for key, entry in rigs.items())
-    BEND.write_text(text[:end] + ",\n" + blocks + text[end:], encoding="utf-8")
+    lead = "\n" if text[:end].rstrip().endswith("{") else ",\n"
+    BEND.write_text(text[:end] + lead + blocks + text[end:], encoding="utf-8", newline="\n")
     json.loads(BEND.read_text(encoding="utf-8"))
 
 

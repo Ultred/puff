@@ -1,4 +1,4 @@
-"""Measurements on cut UI pieces (RGBA arrays): nails, 9-slice margins, fill spans and pivots. Used by cut_ui.py."""
+"""Measurements on cut UI pieces (RGBA arrays): nails, 9-slice margins and pivots. Used by cut_ui.py."""
 import numpy as np
 from scipy import ndimage as nd
 
@@ -24,31 +24,10 @@ def nail_reach(rgba: np.ndarray) -> tuple[int, int]:
     return int(across), int(down)
 
 
-def water(rgba: np.ndarray) -> np.ndarray:
-    """0..1 per pixel: how much a pixel is blue water (not the ticks or the outline)."""
-    rgb = rgba[..., :3].astype(np.float32)
-    return np.clip((rgb[..., 2] - rgb[..., 0] - 40.0) / 40.0, 0.0, 1.0) * (rgba[..., 3] / 255.0)
-
-
-def nine(rgba: np.ndarray, kind: str) -> tuple[list[int], list[int] | None]:
-    """9-slice margins [left, top, right, bottom] in source px, and for a meter the fill's span [x0, x1].
-    nails: corners nailed, stretches both ways. bar: the O2 bar (its water span, rounded ends and nails).
-    pill: a rounded bar."""
-    h, w = rgba.shape[:2]
-    if kind == "nails":
-        across, down = nail_reach(rgba)
-        return [across + NAIL_PAD, down + NAIL_PAD] * 2, None
-    if kind == "bar":
-        wet = water(rgba)
-        cols = np.nonzero(wet.sum(axis=0) > 0.3 * wet.sum(axis=0).max())[0]
-        rows = np.nonzero(wet.sum(axis=1) > 0.3 * wet.sum(axis=1).max())[0]
-        cap = (rows[-1] - rows[0]) // 2
-        across = max(nail_reach(rgba)[0], cols[0] + cap, w - cols[-1] + cap) + NAIL_PAD
-        return [int(across), h // 2, int(across), h - h // 2], [int(cols[0]), int(cols[-1] + 1)]
-    solid = np.nonzero((rgba[..., 3] > 128).any(axis=0))[0]
-    cap = h // 2 + NAIL_PAD
-    edge = h // 6  # the outline's thickness, so the fill starts inside it
-    return [cap, h // 2, cap, h - h // 2], [int(solid[0] + edge), int(solid[-1] + 1 - edge)]
+def nine(rgba: np.ndarray) -> list[int]:
+    """9-slice margins [left, top, right, bottom] in source px: corners nailed, stretches both ways."""
+    across, down = nail_reach(rgba)
+    return [across + NAIL_PAD, down + NAIL_PAD] * 2
 
 
 def pivot(rgba: np.ndarray, hanging: bool) -> list[float]:

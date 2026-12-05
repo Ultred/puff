@@ -3,7 +3,7 @@ extends RefCounted
 ## Probe: when the game is started with `-- --shot=<path>`, saves the window after `frames` frames (or --frames=N)
 ## and quits.
 ## Run in the foreground with a timeout, e.g.
-## timeout 60 godot --path game res://ui/hud/hud_preview.tscn -- --shot=../build/ui/hud.png
+## timeout 60 godot --path game res://tools/previews/hud_preview.tscn -- --shot=../build/ui/hud.png
 
 
 static func capture_if_asked(node: Node, frames: int) -> void:

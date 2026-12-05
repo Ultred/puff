@@ -1,9 +1,4 @@
 {
-  "trail": {
-    "spacing_px": 34,
-    "wave_px": 40,
-    "wave_step": 0.8
-  },
   "kinds": {
     "pearl": {
       "touch_px": 10,

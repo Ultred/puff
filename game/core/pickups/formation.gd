@@ -35,20 +35,13 @@ func last() -> StringName:
 
 ## A shape by weight, never the one made last.
 func pick() -> StringName:
-	var total: float = 0.0
+	var ids: Array[StringName] = []
+	var weights := PackedFloat64Array()
 	for id: String in _shapes:
 		if StringName(id) != _last:
-			total += float(_shapes[id]["weight"])
-	var roll: float = _rng.randf() * total
-	var chosen: StringName = &""
-	for id: String in _shapes:
-		if StringName(id) == _last:
-			continue
-		chosen = StringName(id)
-		roll -= float(_shapes[id]["weight"])
-		if roll < 0.0:
-			break
-	return chosen
+			ids.append(StringName(id))
+			weights.append(float(_shapes[id]["weight"]))
+	return ids[Rng.weighted(_rng, weights, ids.size() - 1)]
 
 
 ## World points of a shape (or PICK) starting at x; centred on y_hint when it fits, else anywhere in the band.

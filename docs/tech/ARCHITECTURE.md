@@ -6,9 +6,9 @@ The prototype is one canvas file; the port splits it into pure rules, data and a
 ```
 game/
   project.godot
-  autoload/        the only globals: Services, Router, Tuning, Strings (one job each, nothing else)
+  autoload/        the only globals: Tuning (the data), Services (platform services); Router and Strings come with the screens (P4). The Godot AI addon adds _mcp_game_helper in dev builds only.
   core/            pure rules: RefCounted + class_name, no nodes, input, rendering or files
-    shared/        Rng, Events (the event list), Curve and Range helpers, Ids
+    shared/        Rng (seeded helpers, weighted picks), Events (the event list), TuningData (the loaded numbers)
     puff/          PuffModel (size, O₂, speed, swim), Boost, Mega and its earned meter (MegaCharge), Flow, WarmUp
     run/           RunState, RunClock (fixed step), SpeedRamp, Generator, Opening, Score
     hazards/       one file per hazard (shark.gd, moray.gd, ...) + HazardRegistry
@@ -16,25 +16,26 @@ game/
     progress/      Wallet, Upgrades, Skins, Specials, Records (rules only, no saving)
     rival/         BlitzRace, GreatReefRace
     bot/           RunBot for the simulator and tests
-  data/            JSON, one file per topic (tuning, hazards, pickups, opening, upgrades,
-                   skins, specials, blitz, lines, strings); read once by autoload/Tuning
+  data/            JSON, one file per topic (hazards, pickups, generator, formations, opening, puff, puff_rig,
+                   bend, fx, cues, depth, speed_feel, views, theme, strings, ...); read once by autoload/Tuning.
+                   Upgrades, skins, specials, blitz and lines arrive with P5/P6
   scenes/
     run/           the run scene, the core → view event drain
     world/         the painted world (SeaWorld): depth layers from data/depth.json, sand floor on the
                    run's Seabed, haze, contact shadows, occluders, vignette
     actors/        puff_view, one view per hazard and pickup (named like its core file)
-    fx/            particles, hit-stop, shake, squash (one helper each, reused by everyone)
+    fx/            FxSpawner (effects from data/fx.json), pose swap, speed feel and edge streaks, Spring, bend/ (idle bending)
     story/         the intro beats, one scene per beat + the beat player
   ui/
-    theme/         the P1.5 direction as tokens (colours, type, spacing, motion); nothing else sets a colour
-    components/    reusable pieces: buttons, meters, chips, speech bubble, dialog, price tag
+    theme/         UiTokens, UiArt, UiMotion, the Theme: tokens come from data/theme.json; nothing else sets a colour
+    components/    reusable pieces: buttons, planks, tags, the O2 gauge (O2Board, MeterBar), FLOW pips, the rainbow word, status words
     screens/       one folder per screen (home, settings, records, crab_shack, specials, game_over, pause, how_to)
     hud/
   platform/        services behind one interface each: save, haptics, audio, ads, billing,
                    analytics; per-platform code (android/, ios/) and a fake/ for PC and tests
   assets/          what the game loads, built from art/ and audio/ by tools
   tests/           GUT: core/ mirrors game/core, data/ checks every JSON against the rules
-  tools/           sim/ (headless runs), probes (frame cost, screenshots)
+  tools/           sim/ (headless runs), previews/ (gallery and HUD preview scenes), ShotRun-based screenshot probes, the pop test; not exported
 art/, audio/       sources and the scripts that build assets/; art/CREDITS.md
 design/            the developer's design doc and prototype (only they change them)
 docs/              game/ (RULES.md), tech/ (this file), research/, art/ (DIRECTION.md from P1.5)
@@ -70,12 +71,12 @@ tools/             Python for the repo: rules_check.py (run by check.py), releas
 - **Fixed-step core**, so 60, 90 and 120 Hz phones play the same run, and the sim matches the phone.
 - **Resolution-free layout:** 960 × 540 is the design space; the UI anchors to safe areas, never to pixel positions of one phone.
 - **Every platform service has a fake**, so the game runs on PC, in tests and in the sim with no ads, store or phone.
-- **One source per fact:** a number lives in one JSON, a colour in the theme, a string in strings.json, a rule in `docs/game/RULES.md`. Anything needed twice is referenced, not copied.
+- **One source per fact:** a number lives in one JSON, a colour in data/theme.json (read through ui/theme), a string in strings.json, a rule in `docs/game/RULES.md`. Anything needed twice is referenced, not copied.
 
 ## No repeats
 - Before writing a function, search for one that does the job (`core/shared/`, `ui/components/`, `scenes/fx/`). If something close exists, extend it with a parameter; don't fork it.
 - The second time logic is needed, move it to a shared helper; there is never a third copy. Shared base classes (`Hazard`, `Pickup`, `Screen`) hold what every member does.
-- `python check.py` fails on any block of 6 or more identical lines (ignoring blank lines and comments) in two places in `game/`. A true exception (rare) is listed with its reason in `tools/dupes_allow.txt`.
+- `python check.py` fails on any block of 6 or more identical lines (ignoring blank lines, comments and Python imports) in two places in `game/`, `art/` or `tools/`. A true exception (rare) is listed with its reason in `tools/dupes_allow.txt`.
 
 ## Tests
 GUT in `game/tests/core/test_<name>.gd` for each core class, `game/tests/data/` for the JSON, `game/tests/platform/test_save_migrations.gd` for saves, `game/tests/scenes/` for view rules a player would see (Puff's rig never pops). They test behaviour players would notice; no filler.

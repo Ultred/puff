@@ -1,5 +1,5 @@
 max-line-length: 120
-max-file-lines: 400
+max-file-lines: 300
 function-arguments-number: 8
 max-public-methods: 30
 max-returns: 8

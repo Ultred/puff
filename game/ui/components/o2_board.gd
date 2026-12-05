@@ -45,7 +45,6 @@ func _ready() -> void:
 ## A fill strip stretched over a box of the gauge (source px) and scaled to logic px by k.
 func _fill(bar: MeterBar, piece: StringName, box: Array, k: float) -> void:
 	bar.piece = piece
-	bar.key_water = false
 	bar.hide_empty = true
 	bar.empty_color = &"dark_wood"
 	bar.fit_size = Vector2(float(box[2]) - float(box[0]), float(box[3]) - float(box[1])) * k

@@ -16,7 +16,6 @@ var _rainbow := RainbowWord.new()
 var _digits: int = 0
 
 @onready var _root: Control = $Root
-@onready var _sky: TextureRect = $Root/Sky
 @onready var _shade: TextureRect = $Root/Shade
 @onready var _row: HBoxContainer = $Root/Safe/Row
 @onready var _o2_board: O2Board = $Root/Safe/Row/O2Board
@@ -31,7 +30,7 @@ var _digits: int = 0
 
 func _ready() -> void:
 	_root.theme = PuffTheme.get_theme()
-	_build_sky()
+	_build_shade()
 	var gap: float = UiTokens.hud(&"gap")
 	var board_h: float = UiTokens.hud(&"board_h")
 	_row.add_theme_constant_override(&"separation", int(gap))
@@ -111,10 +110,6 @@ func _set_number_size(font_size: int) -> void:
 	_distance.custom_minimum_size.y = baseline + small.get_descent(small_size)
 
 
-func is_low_o2() -> bool:
-	return _low
-
-
 func _set_low(low: bool) -> void:
 	if low == _low:
 		return
@@ -123,9 +118,7 @@ func _set_low(low: bool) -> void:
 	low_o2_changed.emit(low)
 
 
-func _build_sky() -> void:
-	_sky.texture = _vertical(UiTokens.color(&"sky_top"), UiTokens.color(&"sky_bottom"))
-	_sky.offset_bottom = Tuning.data.num("field.surface_y")
+func _build_shade() -> void:
 	var clear: Color = UiTokens.color(&"hud_shade")
 	clear.a = 0.0
 	_shade.texture = _vertical(UiTokens.color(&"hud_shade"), clear)

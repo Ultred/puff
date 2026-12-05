@@ -1,13 +1,13 @@
 """Cuts every UI piece out of the approved ChatGPT UI kit (art/approved/ui-kit-planks.png; the menus and the HUD share
-these pieces) and its HUD icons (hud-icons.png: the O2 bubbles, the Mega star, the low-O2 bubbles), and writes cut/, game/assets/ui_kit/ (lossless, mipmapped imports), the manifest
-game/assets/ui_kit/ui_kit.json and contact.png (every piece on dark, blue and white).
+these pieces) and the air gauge and FLOW sheets, and writes game/assets/ui_kit/ (lossless, mipmapped imports), the manifest
+game/assets/ui_kit/ui_kit.json (the staged cuts and contact.png go to build/art/ui_kit/).
 
 Usage: python art/ui_kit/cut_ui.py   (needs Pillow, numpy, scipy)
 
 Only cuts: the painted pixels are kept as they are, and each piece gets an alpha matte against its sheet's own
 background (art/tools/matting.py). The manifest gives each piece its size and pivot in source px, 9-slice margins
-measured past the nails and rounded ends (measure.py) so the middle stretches without bending them, and a meter's
-fill span (the O2 bar's water and the gold bar are revealed by amount in code, meter_fill.gdshader).
+measured past the nails (measure.py) so the middle stretches without bending them. The gauge's fill strips are
+revealed by amount in code (meter_fill.gdshader).
 """
 import json
 import shutil
@@ -22,10 +22,13 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "art" / "tools"))
 sys.path.insert(0, str(HERE))
+import contact as contact_sheet  # noqa: E402
 import matting  # noqa: E402
 import measure  # noqa: E402
+from paths import build_dir  # noqa: E402
 
-OUT = HERE / "cut"
+BUILD = build_dir("ui_kit")
+OUT = BUILD / "cut"
 GAME = ROOT / "game" / "assets" / "ui_kit"
 RES = "res://assets/ui_kit/"
 WEAK = 6.0
@@ -42,18 +45,17 @@ GAUGE = {"tube": [554, 103, 1967, 217], "groove": [604, 272, 1738, 332], "portho
 # Per sheet: a strip of bare background, then tight boxes (sheet px) whose strong paint seeds each piece; faint paint
 # goes to the piece it is joined to. "skip" boxes seed repeats that are dropped. A "pale" piece (the pearl's white
 # sticker, paler than the paper) seeds from faint paint inside its circle, minus ink near the rim (a button's).
-# "holes" pieces have see-through gaps; "nine" names how its 9-slice margins are measured (measure.nine).
+# "holes" pieces have see-through gaps; "nine" pieces get 9-slice margins past their nails (measure.nine).
 SHEETS = {
     "ui-kit-planks.png": {"bare": (300, 598, 600, 606), "skip": [(801, 497, 899, 591), (1021, 497, 1120, 591),
-                                                                  (1131, 497, 1231, 591)], "pieces": {
+                                                                  (1131, 497, 1231, 591), (623, 276, 1513, 431),
+                                                                  (649, 442, 1281, 484), (692, 497, 789, 591),
+                                                                  (910, 497, 1010, 591)], "pieces": {
         "panel": {"box": (8, 13, 733, 268), "nine": "nails"}, "sign": {"box": (748, 45, 1064, 231), "nine": "nails"},
         "life_ring": {"box": (1066, 5, 1328, 269), "holes": True},
         "float": {"box": (1331, 8, 1524, 262), "hanging": True, "holes": True},
         "tags_rope": {"box": (25, 271, 621, 595), "hanging": True, "holes": True,
                       "tags": {"tag_light": (35, 215), "tag_red": (232, 412), "tag_cream": (428, 610)}},
-        "bar_o2": {"box": (623, 276, 1513, 431), "nine": "bar"},
-        "bar_gold": {"box": (649, 442, 1281, 484), "nine": "pill"},
-        "pip_on": {"box": (692, 497, 789, 591)}, "pip_off": {"box": (910, 497, 1010, 591)},
         "pearl": {"box": (1300, 430, 1490, 614), "pale": ((1395, 520), 96)},
         "btn_pause": {"box": (67, 609, 278, 810)}, "btn_play": {"box": (304, 608, 514, 810)},
         "btn_back": {"box": (541, 609, 748, 810)}, "btn_settings": {"box": (776, 607, 986, 808)},
@@ -63,16 +65,11 @@ SHEETS = {
         "btn_home": {"box": (874, 813, 1080, 1014)}, "btn_check": {"box": (1085, 813, 1293, 1013)},
         "btn_cross": {"box": (1301, 812, 1513, 1014)},
     }},
-    "hud-icons.png": {"bare": (0, 0, 2172, 30), "skip": [], "pieces": {
-        "icon_o2": {"box": (22, 52, 709, 695)}, "icon_star": {"box": (755, 52, 1406, 676)},
-        "icon_o2_low": {"box": (1450, 48, 2156, 700)},
-    }},
     # The one-piece air gauge (plank with a porthole, the O2 tube and the Mega groove, both empty), the two fill
     # strips and the bubble icons; and the six FLOW pip drawings (empty, half, full, squash, FEVER glow, burst).
-    "ui/o2_gauge.png": {"bare": (0, 0, 2172, 12), "skip": [], "pieces": {
+    "ui/o2_gauge.png": {"bare": (0, 0, 2172, 12), "skip": [(1824, 478, 2074, 657)], "pieces": {
         "gauge": {"box": (38, 22, 2129, 407), "holes": True, "geometry": GAUGE}, "gauge_water": {"box": (85, 489, 1403, 600)},
         "gauge_gold": {"box": (100, 630, 1244, 679)}, "gauge_icon": {"box": (1504, 472, 1749, 652)},
-        "gauge_icon_low": {"box": (1824, 478, 2074, 657)},
     }},
     "ui/flow_pips.png": {"bare": (0, 0, 2172, 12), "skip": [], "pieces": {
         "flow_1": {"box": (54, 223, 320, 483), "holes": True}, "flow_2": {"box": (396, 250, 684, 478), "holes": True},
@@ -183,9 +180,7 @@ def manifest(pieces: dict[str, np.ndarray]) -> dict:
         if "geometry" in o:
             entry.update(o["geometry"])
         if "nine" in o:
-            entry["nine"], span = measure.nine(rgba, o["nine"])
-            if span is not None:
-                entry["fill"] = span
+            entry["nine"] = measure.nine(rgba)
         out[name] = entry
     return out
 
@@ -200,22 +195,12 @@ def write(pieces: dict[str, np.ndarray], data: dict) -> None:
     for name, rgba in pieces.items():
         Image.fromarray(rgba, "RGBA").save(OUT / f"{name}.png", optimize=True)
         shutil.copy2(OUT / f"{name}.png", GAME / f"{name}.png")
-        (GAME / f"{name}.png.import").write_text(IMPORT, encoding="utf-8")
-    (GAME / "ui_kit.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        (GAME / f"{name}.png.import").write_text(IMPORT, encoding="utf-8", newline="\n")
+    (GAME / "ui_kit.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def contact(pieces: dict[str, np.ndarray]) -> None:
-    names = sorted(pieces)
-    cell, cols = 220, 4
-    sheet = Image.new("RGBA", (cell * cols * 3, cell * -(-len(names) // cols)), (0, 0, 0, 255))
-    for n, name in enumerate(names):
-        img = Image.fromarray(pieces[name], "RGBA")
-        img.thumbnail((cell - 16, cell - 16), Image.LANCZOS)
-        for j, colour in enumerate([(24, 22, 30, 255), (58, 110, 165, 255), (255, 255, 255, 255)]):
-            tile = Image.new("RGBA", (cell, cell), colour)
-            tile.alpha_composite(img, ((cell - img.width) // 2, (cell - img.height) // 2))
-            sheet.alpha_composite(tile, (((n % cols) * 3 + j) * cell, (n // cols) * cell))
-    sheet.convert("RGB").save(HERE / "contact.png", optimize=True)
+    contact_sheet.on_backgrounds([Image.fromarray(pieces[n], "RGBA") for n in sorted(pieces)], BUILD / "contact.png")
 
 
 def main() -> None:

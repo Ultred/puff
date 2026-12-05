@@ -8,17 +8,17 @@ python art/sprites/cut_sprites.py
 
 Needs Pillow, numpy, scipy and scikit-image (about 15 s). It writes:
 
-- `frames/<anim>/<n>.png`: the kept frames, numbered from 0 in play order, full source resolution, 3 px of clear border.
+- `build/art/sprites/frames/<anim>/<n>.png` (not in git): the kept frames, numbered from 0 in play order, full source resolution, 3 px of clear border.
 - `game/assets/cast/puff_anim/<anim>/<n>.png`, imported lossless with mipmaps (`art/tools/godot_import.py`), and the manifest `game/assets/cast/puff_anim/anims.json`.
-- `consistency.txt`: per frame size, body colour, line weight and drift, and how much each frame differs from the next.
-- `preview_puffup.gif` (ping-pong, slow), `preview_swim.gif` (12 fps loop), each at 1x (the 960 x 540 logic grid) and 2x on the game's water.
-- `contact.png`: every source frame (dropped ones marked x) with its pivot and ball circle, and an onion skin of the kept frames on their pivot.
+- `build/art/sprites/consistency.txt`: per frame size, body colour, line weight and drift, and how much each frame differs from the next.
+- `build/art/sprites/preview_puffup.gif` (ping-pong, slow), `preview_swim.gif` (12 fps loop), each at 1x (the 960 x 540 logic grid) and 2x on the game's water.
+- `build/art/sprites/contact.png`: every source frame (dropped ones marked x) with its pivot and ball circle, and an onion skin of the kept frames on their pivot.
 
 ## Animations
 
 - `puffup` (`puff_puffup.png`, 6 drawings, small torpedo to full spiky ball). All 6 are kept: the game cross-fades neighbours by the model's size (`PuffBody`, `StageBlend`), so 5 and 6 blend instead of popping. The size drives the frame (no fps).
 - `boost` (`puff_boost_deflate.png` frames 1-6 and `puff_deflate_inbetweens.png` as 7-12, full spiky to small, blowing out). Sorted by ball radius; near copies (ball radius within ~3% of a kept frame) are dropped, listed in `cut_sprites.py`. The game plays it as a flipbook driven by the shrinking size the moment a big puff is let go.
-- `swim` (`puff_swim.png`, 8 drawings of small Puff), a 12 fps loop. All 8 are kept: no two neighbours are near copies (see `consistency.txt`).
+- `swim` (`puff_swim.png`, 8 drawings of small Puff), a 12 fps loop cut and kept as a spare (the game doesn't play it yet). All 8 are kept: no two neighbours are near copies (see `consistency.txt`).
 - `fierce` (`puff_full_fierce.png`) and `charge` (`puff_full_charge.png`): one whole drawing each, swapped in for the whole body while Mega is held (fierce) or Puff blasts (charge), by `data/puff_rig.json` "poses.swaps". Each is drawn at the model radius by its own ball, so it lands registered on the full puff-up drawing.
 - `fever` (`puff_fever.png` and `puff_fever_inbetweens*.png`, 16 drawings in the order listed in `cut_sprites.py`): small Puff's FEVER wiggle with star eyes, a 15 fps loop swapped in while FEVER is on and Puff is small or half ("poses.swaps", with a "glide" of tilt, bob and squash on top so it moves smoothly). A loop's frames are drawn at one size: the loop's median ball radius scaled by each frame's body area against the median (each keeps its own as `ball_radius`), so the drawings don't pulse.
 - `fever_big` (`puff_full_fever.png`, 4 drawings): big spiky Puff's bouncy FEVER loop at 12 fps, swapped in while FEVER is on and Puff is big (size 0.6 and up); the small and big FEVER loops hand over through the swaps with the glide picked up at the same point.

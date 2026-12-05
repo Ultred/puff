@@ -13,11 +13,10 @@ extends RefCounted
 const STEP := 1.0 / 60.0
 const RIG := preload("res://scenes/actors/puff/puff_rig.tscn")
 const TuningScript := preload("res://autoload/tuning.gd")
-const BALL := "ball"
 
 var flags: Array[String] = []
-## Worst change seen per measure, for the report.
-var worst: Dictionary = {"move_px": 0.0, "alpha": 0.0, "scale": 0.0, "turn_deg": 0.0, "vertex_px": 0.0}
+## Worst change seen per measure, for the report (both are PopChecks' own, shared).
+var worst: Dictionary = {}
 var frames: int = 0
 ## Events and poses the run went through, so a pass can be checked for coverage.
 var seen: Dictionary = {}
@@ -27,9 +26,8 @@ var rig: PuffRig
 
 var _data: TuningData = TuningScript.load_all()
 var _cfg: Dictionary
-var _bend_check: Dictionary = _data.table("bend.check")
+var _checks: PopChecks
 var _model: PuffModel
-var _last: Dictionary = {}
 var _gulps: Array[float] = [10.0, 10.1, 10.2, 10.3]
 
 
@@ -50,7 +48,10 @@ func begin(host: Node) -> void:
 	host.add_child(rig)
 	_model = PuffModel.new(_data, true)
 	rig.start(_model)
-	_last = _sample()
+	_checks = PopChecks.new(rig, _data, _cfg)
+	flags = _checks.flags
+	worst = _checks.worst
+	_checks.start()
 
 
 func scripted_frames() -> int:
@@ -120,7 +121,7 @@ func _chaos() -> void:
 	rng.seed = 11
 	_model = PuffModel.new(_data, true)
 	rig.start(_model)
-	_last = _sample()
+	_checks.start()
 	var names: Array = (_data.table("puff_rig.reactions") as Dictionary).keys()
 	names.erase("faint")
 	names.erase("caught")
@@ -148,105 +149,14 @@ func _frame(swim: bool, puff: bool, t: float) -> void:
 	if rig.swapped():
 		swaps.append(t)
 	seen["pose " + rig.pose] = true
-	var now: Dictionary = _sample()
+	var now: Dictionary = _checks.sample()
 	# Blended drawings overlap, so what counts is how much body shows in all.
 	var shown: float = now.values().reduce(func(sum: float, part: Dictionary) -> float:
 		return sum + float(part.get("alpha", 0.0)), 0.0)
 	if shown <= 0.5:
 		flags.append("t=%.2f: the rig drew nothing" % t)
-	_compare(now, t)
-	_last = now
+	_checks.compare(now, t)
 	frames += 1
-
-
-func _sample() -> Dictionary:
-	var out: Dictionary = {}
-	var to_rig: Transform2D = rig.global_transform.affine_inverse()
-	for node: Node in rig.get_node(^"Squash").find_children("*", "Node2D", true, false):
-		if not (node is Sprite2D or node is MeshInstance2D):
-			continue
-		var sprite := node as Node2D
-		var xf: Transform2D = to_rig * sprite.global_transform
-		var part: Dictionary = {
-			"at": xf.origin, "scale": xf.get_scale().abs(), "alpha": _alpha(sprite), "part": sprite.get(&"texture"),
-		}
-		if node is Bend and float(part["alpha"]) > 0.02:
-			part["verts"] = BendMirror.points(node as Bend, int(_bend_check["every"]))
-		out[String(rig.get_path_to(sprite))] = part
-	# The ball of whichever pose shows: where it is, how big and where its nose points.
-	var i: int = rig.poses.index(rig.pose)
-	var shown: Transform2D = to_rig * rig.poses.sprites[i].global_transform
-	out[BALL] = {
-		"at": shown.origin, "radius": shown.basis_xform(Vector2(0.0, rig.poses.radius(i))).length(),
-		"heading": shown.basis_xform(rig.poses.forward(i)).angle(), "r": rig.motion.r,
-	}
-	return out
-
-
-func _alpha(sprite: Node2D) -> float:
-	if not sprite.is_visible_in_tree() or sprite.get(&"texture") == null:
-		return 0.0
-	# The rig's own tint (Squash: the hurt flicker, glows) is one designed effect over everything, not a part's pop.
-	var alpha: float = sprite.self_modulate.a
-	var node: Node = sprite
-	while node != rig and node.name != &"Squash":
-		alpha *= (node as CanvasItem).modulate.a
-		node = node.get_parent()
-	return alpha
-
-
-func _compare(now: Dictionary, t: float) -> void:
-	var kicked: bool = rig.motion.kicked
-	# The move limit is at full size; Mega's giant Puff is the same body scaled up, so its limit scales with it.
-	var move_limit: float = float(_cfg["move_px"]) * maxf(1.0, rig.motion.r / _data.num("puff.size.radius_max"))
-	var growth: float = 1.0
-	if _last.has(BALL):
-		var r0: float = float(_last[BALL]["r"])
-		growth = float(now[BALL]["r"]) / r0
-		var cap: float = minf(_data.num("puff_rig.radius_max_speed"), r0 * _data.num("puff_rig.radius_max_growth")) * STEP
-		_note("radius", t, "move_px", absf(float(now[BALL]["r"]) - r0), cap + 1.0e-3, false)
-	for path: String in now:
-		var a: Dictionary = _last.get(path, {})
-		var b: Dictionary = now[path]
-		if path == BALL:
-			_compare_ball(a, b, t, move_limit, kicked, growth)
-			continue
-		if a.is_empty() or (float(a["alpha"]) < 0.02 and float(b["alpha"]) < 0.02):
-			continue
-		var visible_both: bool = float(a["alpha"]) > 0.02 and float(b["alpha"]) > 0.02
-		var move: float = (b["at"] as Vector2).distance_to(a["at"]) if visible_both else 0.0
-		var alpha: float = absf(float(b["alpha"]) - float(a["alpha"]))
-		var grow: Vector2 = (b["scale"] as Vector2) / (a["scale"] as Vector2).max(Vector2.ONE * 1.0e-4) / growth
-		var scale: float = maxf(absf(grow.x - 1.0), absf(grow.y - 1.0)) if visible_both else 0.0
-		_note(path, t, "move_px", move, move_limit, false)
-		_note(path, t, "alpha", alpha, float(_cfg["alpha"]), rig.swapped() or rig.played())
-		_note(path, t, "scale", scale, float(_cfg["scale"]), kicked)
-		if a.has("verts") and b.has("verts"):
-			_compare_verts(path, a["verts"], b["verts"], t, move_limit / float(_cfg["move_px"]))
-		if a["part"] != b["part"]:
-			flags.append("t=%.2f %s: a sprite's picture changed (a pose keeps its own sprite)" % [t, path])
-
-
-# The ball must not jump, least of all on a swap: the new pose lands where the old one was, as big, facing the same way.
-func _compare_ball(a: Dictionary, b: Dictionary, t: float, move_limit: float, kicked: bool, growth: float) -> void:
-	if a.is_empty():
-		return
-	var where: String = BALL + (" (swap to %s)" % rig.pose if rig.swapped() else "")
-	var grow: float = absf(float(b["radius"]) / maxf(float(a["radius"]), 1.0e-4) / growth - 1.0)
-	var turn: float = rad_to_deg(absf(angle_difference(float(a["heading"]), float(b["heading"]))))
-	_note(where, t, "move_px", (b["at"] as Vector2).distance_to(a["at"]), move_limit, false)
-	_note(where, t, "scale", grow, float(_cfg["scale"]), kicked)
-	_note(where, t, "turn_deg", turn, float(_cfg["turn_deg"]), kicked)
-
-
-# The bend's own motion in game px: the vertices in the pose's pixels, fitted to the shown radius.
-func _compare_verts(path: String, a: PackedVector2Array, b: PackedVector2Array, t: float, big: float) -> void:
-	var bend: Bend = rig.get_node(path) as Bend
-	var fit: float = rig.motion.r / bend.radius
-	var most: float = 0.0
-	for k: int in mini(a.size(), b.size()):
-		most = maxf(most, a[k].distance_to(b[k]) * fit)
-	_note(path + " (bend)", t, "vertex_px", most, float(_bend_check["vertex_px"]) * big, false)
 
 
 func _check_swaps() -> void:
@@ -256,9 +166,3 @@ func _check_swaps() -> void:
 	for i: int in range(1, swaps.size()):
 		if swaps[i] - swaps[i - 1] < float(_cfg["swap_gap_s"]) - 0.001:
 			flags.append("t=%.2f: a swap %.3f s after the last" % [swaps[i], swaps[i] - swaps[i - 1]])
-
-
-func _note(path: String, t: float, measure: String, value: float, limit: float, allowed: bool) -> void:
-	worst[measure] = maxf(float(worst[measure]), value)
-	if value > limit and not allowed:
-		flags.append("t=%.2f %s: %s %.3f > %.3f" % [t, path, measure, value, limit])

@@ -5,8 +5,10 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
+from paths import build_dir
 
 HERE = Path(__file__).resolve().parent
+BUILD = build_dir("sprites")
 ROOT = HERE.parents[1]
 POSES = ROOT / "game" / "assets" / "cast"
 WATER = (27, 94, 122, 255)  # the game's deep teal
@@ -64,7 +66,7 @@ def puffup_gif(frames: list[dict], entry: dict) -> None:
             stamp(canvas, s, p, centre)
         out.append(panels([(draw, 1), (draw, 2)], (150, 150), [f"1x  frame {i}", f"2x  frame {i}  r={e['model_radius']}"]))
         durations.append(700 if i in (0, len(frames) - 1) else 350)
-    save_gif(HERE / "preview_puffup.gif", out, durations)
+    save_gif(BUILD / "preview_puffup.gif", out, durations)
 
 
 def swim_gif(frames: list[dict], entry: dict, puff: dict, small_r: float) -> None:
@@ -76,7 +78,7 @@ def swim_gif(frames: list[dict], entry: dict, puff: dict, small_r: float) -> Non
             s, p = sprite(img, f["pivot"], zoom * small_r / entry["radius"])
             stamp(canvas, s, p, centre)
         out.append(panels([(draw, 1), (draw, 2)], (110, 70), ["1x", f"2x  r={small_r:g}"]))
-    save_gif(HERE / "preview_swim.gif", out, [round(1000 / entry["fps"])] * len(out))
+    save_gif(BUILD / "preview_swim.gif", out, [round(1000 / entry["fps"])] * len(out))
 
 
 def contact(every: dict, kept: dict) -> None:
@@ -109,7 +111,7 @@ def contact(every: dict, kept: dict) -> None:
     for r in rows:
         sheet.alpha_composite(r, (0, y))
         y += r.height
-    sheet.convert("RGB").save(HERE / "contact.png", optimize=True)
+    sheet.convert("RGB").save(BUILD / "contact.png", optimize=True)
 
 
 def previews(every: dict, kept: dict, manifest: dict, puff: dict) -> None:

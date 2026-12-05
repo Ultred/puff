@@ -60,6 +60,11 @@ func _fit_view() -> void:
 	_streaks.fit(visible_size)
 
 
+## The run's state, for the screenshot probes in tools/.
+func world() -> RunState:
+	return _world
+
+
 func _start() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()

@@ -1,7 +1,6 @@
 {
   "hud": {
     "flow_label": "FLOW",
-    "o2_label": "O2",
     "distance_m": "%s m"
   },
   "over": {

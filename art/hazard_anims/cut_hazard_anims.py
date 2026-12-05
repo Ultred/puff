@@ -14,7 +14,6 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
-from skimage.registration import phase_cross_correlation
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -25,11 +24,13 @@ sys.path.insert(0, str(HERE))
 import matting  # noqa: E402
 import net_pieces  # noqa: E402
 import trap_pieces  # noqa: E402
-from cut_sprites import SEED, WEAK, cut, grey, window  # noqa: E402
-from godot_import import set_import  # noqa: E402
+from cut_sprites import SEED, WEAK, cut  # noqa: E402
+from frames import copy_to_game, register_to  # noqa: E402
+from paths import build_dir  # noqa: E402
 
 SRC = ROOT / "art" / "approved" / "sprites"
-OUT = HERE / "frames"
+BUILD = build_dir("hazard_anims")
+OUT = BUILD / "frames"
 GAME = ROOT / "game" / "assets" / "hazards" / "anim"
 HAZARDS = json.loads((ROOT / "game" / "data" / "hazards.json").read_text(encoding="utf-8"))["kinds"]
 VIEWS = json.loads((ROOT / "game" / "data" / "views.json").read_text(encoding="utf-8"))["hazards"]
@@ -102,12 +103,7 @@ def register(frames: list[dict], align: str) -> None:
     h, w = ref["rgba"].shape[:2]
     reach = int(h * ALIGN_SHARE)
     box = (-w // 2, -reach, w // 2, 4) if align == "bottom" else (-w // 2, -4, w // 2, reach)
-    hann = np.outer(np.hanning(box[3] - box[1]), np.hanning(box[2] - box[0]))
-    ref_win = window(grey(ref["rgba"]), ref["pivot"], box) * hann
-    for f in frames:
-        start = (round(f["pivot"][0]), round(f["pivot"][1]))
-        shift, _, _ = phase_cross_correlation(ref_win, window(grey(f["rgba"]), start, box) * hann, upsample_factor=20)
-        f["pivot"] = (start[0] - float(shift[1]), start[1] - float(shift[0]))
+    register_to(ref, frames, box)
 
 
 def cream(col: np.ndarray) -> np.ndarray:
@@ -231,22 +227,8 @@ def preview(name: str, spec: dict, entry: dict) -> None:
     if not spec["loop"]:
         order = [0] * 6 + order + [len(shots) - 1] * 6
     ms = round(1000 / spec["fps"])
-    shots[0].save(HERE / f"preview_{name}.gif", save_all=True, append_images=[shots[i] for i in order[1:]],
+    shots[0].save(BUILD / f"preview_{name}.gif", save_all=True, append_images=[shots[i] for i in order[1:]],
                   duration=ms, loop=0)
-
-
-def copy_to_game(manifest: dict) -> None:
-    for name in manifest:
-        dest = GAME / name
-        dest.mkdir(parents=True, exist_ok=True)
-        for old in dest.glob("*.png"):
-            if not (OUT / name / old.name).exists():
-                old.unlink()
-                Path(f"{old}.import").unlink(missing_ok=True)
-        for f in sorted((OUT / name).glob("*.png")):
-            shutil.copy2(f, dest / f.name)
-            set_import(dest / f"{f.name}.import")
-    (GAME / "anims.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
 
 def main() -> None:
@@ -267,7 +249,7 @@ def main() -> None:
         for n, f in enumerate(manifest[name]["frames"]):
             extra = f"  mouth {f['mouth_px']} px at y {f['mouth_y']}" if "mouth_px" in f else ""
             print(f"{name} {n}: {f['size'][0]}x{f['size'][1]} pivot {f['pivot']}{extra}")
-    copy_to_game(manifest)
+    copy_to_game(manifest, OUT, GAME)
 
 
 if __name__ == "__main__":

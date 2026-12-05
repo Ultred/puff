@@ -1,4 +1,4 @@
-"""Cuts every pose out of the approved ChatGPT character sheets in approved/ and writes poses/, poses.json and the contact sheet.
+"""Cuts every pose out of the approved ChatGPT character sheets in approved/ and stages the cuts and a contact sheet in build/art/cast_raster/ and writes game/assets/cast/poses.json.
 
 Usage: python art/cast_raster/cut_poses.py   (needs Pillow, numpy, scipy)
 
@@ -10,16 +10,22 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image
 from scipy import ndimage as nd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from godot_import import set_import  # noqa: E402
-from matting import groups  # noqa: E402
+import contact as contact_sheet  # noqa: E402
+from frames import ball  # noqa: E402
+from main_marks import drop_bridged_marks, main_piece  # noqa: E402
+from matting import background, grow  # noqa: E402
+from pose_sheets import SHEETS  # noqa: E402
+from paths import build_dir, cut_all  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 SRC = HERE / "approved"
-OUT = HERE / "poses"
+BUILD = build_dir("cast_raster")
+OUT = BUILD / "poses"
 GAME = HERE.parents[1] / "game" / "assets" / "cast"
 
 WEAK = 6.0  # a pixel this far from the local cream (max channel) is painted; the paper noise is about 0.5
@@ -31,108 +37,9 @@ RIM = 6  # px from the opaque core where alpha also follows the nearest solid pa
 MIN_ALPHA = 0.02
 MERGE = 160  # marks farther than this from every pose are stray specks and dropped
 PAD = 3
-MAIN_GAP = 0  # with main_only, marks within this many px of Puff's body stay with it (sharpening specks at the edge)
-BRIDGE = 6  # with main_only, paint joined to the body only through a neck thinner than 2 x this is a mark, not body
-MARK_MIN = 220  # such a mark is dropped from this many px; smaller ones (spike and fin tips) stay
 MODEL_RADIUS = {"small": 17, "half": 33, "full": 58}
 # A squashed pose has no round ball to measure, so it is sized by its body's area at the half pose's area-to-ball ratio.
 AREA_TO_BALL: dict[str, float] = {}
-
-# Per sheet, the poses in grid order (rows top to bottom, left to right). Per pose: facing, with_prop, and for Puff
-# the stage, a point inside his ball (sheet px) where the ball is measured, and the angle: the body's heading in the
-# drawing, degrees clockwise (nose down) from level, measured by eye (the rig turns it back so a swap keeps the heading).
-# main_only: keep only the piece holding the ball, so detached marks (stars, sweat, dashes, speed lines, sparkles) are
-# dropped and the game draws its own effects; poses with a prop keep everything.
-SHEETS = {
-    "puff-base.png": {"char": "puff", "grid": (3, 1), "main_only": True, "poses": [
-        ("small", {"stage": "small", "ball": (300, 515), "angle": -5}),
-        ("half", {"stage": "half", "ball": (790, 500)}),
-        ("full", {"stage": "full", "ball": (1340, 470)}),
-    ]},
-    "puff-actions.png": {"char": "puff", "grid": (4, 2), "main_only": True, "poses": [
-        ("swim_up", {"stage": "half", "ball": (270, 230), "angle": -40}),
-        ("drift", {"stage": "half", "ball": (615, 270), "angle": 30}),
-        ("gulp", {"stage": "half", "ball": (1060, 270), "facing": "left"}),
-        ("boost", {"stage": "half", "ball": (1530, 240), "angle": -20}),
-        ("bonk", {"stage": "half", "ball": (190, 730), "fit": "area"}),
-        ("mega", {"stage": "full", "ball": (600, 690), "angle": -10}),
-        ("fever", {"stage": "half", "ball": (1110, 710), "angle": -12}),
-        # Belly up with the face on the right: a left-facing body rolled over.
-        ("faint", {"stage": "half", "ball": (1460, 740), "facing": "left", "angle": 180}),
-    ]},
-    "puff-story.png": {"char": "puff", "grid": (4, 2), "main_only": True, "assign": [((440, 700, 860, 880), "story_flight")],
-                         "marks": [((1182, 482), "story_splash"), ((1137, 514), "story_splash"), ((1001, 521), "story_splash"),
-                                   ((920, 547), "story_splash"), ((398, 745), "story_crack_puff")], "poses": [
-        ("story_tank_bonk", {"stage": "small", "ball": (300, 290), "with_prop": "tank", "clip": 110}),
-        ("story_star_eyes", {"stage": "half", "ball": (660, 260)}),
-        ("story_cape_dream", {"stage": "half", "ball": (1090, 230)}),
-        ("story_scream", {"stage": "half", "ball": (1560, 230)}),
-        ("story_crack_puff", {"stage": "full", "ball": (200, 660), "with_prop": "cracked glass", "panel": True}),
-        ("story_flight", {"stage": "small", "ball": (690, 590), "with_prop": "sushi conveyor"}),
-        ("story_splash", {"stage": "small", "ball": (1100, 620), "with_prop": "ocean"}),
-        ("story_rage", {"stage": "full", "ball": (1580, 660)}),
-    ]},
-    "crab.png": {"char": "crab", "grid": (3, 2), "poses": [
-        ("neutral", {}),
-        ("sigh_tank", {"with_prop": "tank", "body": (790, 360), "radius": 125}),
-        ("oh_no", {}),
-        ("blasted", {}),
-        ("shop_counter", {"with_prop": "counter", "body": (770, 790), "radius": 120}),
-        ("impressed", {}),
-    ]},
-    "chef.png": {"char": "chef", "grid": (3, 2), "marks": [((124, 550), "net_miss")], "poses": [
-        ("arms_crossed", {}),
-        ("chalkboard", {"with_prop": "chalkboard", "body": (650, 300), "radius": 220}),
-        ("knife_point", {}),
-        ("net_miss", {}),
-        ("soaked", {}),
-        ("offering", {"with_prop": "counter", "body": (1200, 750), "radius": 190}),
-    ]},
-    "blitz.png": {"char": "blitz", "grid": (3, 2), "poses": [
-        ("smug", {}),
-        ("rocket_wink", {}),
-        ("tv_wink", {"with_prop": "tv", "body": (1270, 280), "radius": 170}),
-        ("crying", {}),
-        ("laughing", {}),
-        ("glide_by", {}),
-    ]},
-}
-
-
-def background(full: np.ndarray, med: np.ndarray | None = None) -> np.ndarray:
-    """The sheet's cream at every pixel, smoothed from the bare paper around the poses (the sheets are a little uneven).
-    `med` is the paper colour when the sheet's corners aren't bare paper."""
-    a = full[::4, ::4]
-    if med is None:
-        med = np.median(np.concatenate([a[:30, :30].reshape(-1, 3), a[-30:, -30:].reshape(-1, 3)]), axis=0)
-    paper = np.abs(a - med).max(axis=2) < 12
-    for _ in range(3):
-        bg = np.empty_like(a)
-        for sigma, fallback in ((10, None), (50, med)):
-            w = nd.gaussian_filter(paper.astype(np.float32), sigma)
-            est = np.dstack([nd.gaussian_filter(a[..., c] * paper, sigma) for c in range(3)]) / np.maximum(w, 1e-6)[..., None]
-            if fallback is None:
-                bg[:] = est
-                good = w > 0.05
-            else:
-                far = ~good
-                bg[far] = est[far]
-                bg[far & (w <= 1e-3)] = fallback
-        paper = np.abs(a - bg).max(axis=2) < 5
-    zoom = (full.shape[0] / bg.shape[0], full.shape[1] / bg.shape[1], 1)
-    return nd.zoom(bg, zoom, order=1)[: full.shape[0], : full.shape[1]]
-
-
-def grow(seeds: np.ndarray, mask: np.ndarray) -> np.ndarray:
-    """Spreads each seed label through the mask one pixel per step, so a piece goes to the pose it is joined to by paint."""
-    lab = np.where(mask, seeds, 0)
-    while True:
-        g = nd.grey_dilation(lab, size=3)
-        new = (lab == 0) & mask & (g > 0)
-        if not new.any():
-            return lab
-        lab[new] = g[new]
-
 
 def segment(a: np.ndarray, bg: np.ndarray, spec: dict) -> tuple[np.ndarray, list[str]]:
     """A label per pixel (0 = paper, i = the i-th pose in grid order)."""
@@ -227,68 +134,9 @@ def matte(a: np.ndarray, bg: np.ndarray, mask: np.ndarray, panel: bool) -> np.nd
     return np.dstack([colour.clip(0, 255), alpha * 255.0]).round().astype(np.uint8)
 
 
-def ball(a: np.ndarray, rgba: np.ndarray, hint: tuple, clip: int = 400) -> tuple[tuple[float, float], float, float]:
-    """Puff's ball: the largest circle inside his warm body (with its outline) nearest the hint, in sheet px, and the
-    radius of a circle with the body's area."""
-    r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    luma = a @ np.array([0.299, 0.587, 0.114], np.float32)
-    body = (((r > 140) & (r - b > 60)) | (luma < 110)) & (rgba[..., 3] > 128)
-    yy, xx = np.mgrid[: body.shape[0], : body.shape[1]]
-    body &= (yy - hint[1]) ** 2 + (xx - hint[0]) ** 2 < clip ** 2
-    body = nd.binary_fill_holes(nd.binary_closing(body, iterations=2))
-    lab, _ = nd.label(body)
-    body = lab == lab[hint[1], hint[0]]
-    edt = nd.distance_transform_edt(body)
-    near = (yy - hint[1]) ** 2 + (xx - hint[0]) ** 2 < 90 ** 2
-    y, x = np.unravel_index(np.argmax(np.where(near, edt, 0)), edt.shape)
-    return (float(x), float(y)), float(edt[y, x]), float(np.sqrt(body.sum() / np.pi))
-
-
-def main_piece(mask: np.ndarray, hint: tuple, name: str) -> np.ndarray:
-    """The piece of the pose's marks that holds the ball at hint; every detached mark is dropped (and logged)."""
-    lab, _ = groups(mask, MAIN_GAP)
-    ys, xs = np.nonzero(mask)
-    k = lab[ys[np.argmin((ys - hint[1]) ** 2 + (xs - hint[0]) ** 2)], xs[np.argmin((ys - hint[1]) ** 2 + (xs - hint[0]) ** 2)]]
-    keep = lab == k
-    gone, n = nd.label(mask & ~keep)
-    big = [int(s) for s in nd.sum(np.ones_like(gone), gone, range(1, n + 1)) if s > 40]
-    if big:
-        print(f"  {name}: dropped {len(big)} detached marks ({', '.join(map(str, sorted(big, reverse=True)))} px)")
-    return keep
-
-
-def disk(r: int) -> np.ndarray:
-    yy, xx = np.mgrid[-r : r + 1, -r : r + 1]
-    return xx * xx + yy * yy <= r * r
-
-
-def drop_bridged_marks(rgba: np.ndarray, hint: tuple, name: str) -> np.ndarray:
-    """Clears marks the body touches only by a thin neck (speed streaks, motion arcs): the solid body opened by
-    BRIDGE keeps its main piece; paint farther than that from it, in pieces over MARK_MIN px, goes. Returns the kept
-    mask. Only alpha is cleared; no pixel is drawn."""
-    paint = rgba[..., 3] > 0
-    opened = nd.binary_opening(rgba[..., 3] > 128, structure=disk(BRIDGE))
-    lab, _ = nd.label(opened)
-    ys, xs = np.nonzero(opened)
-    k = np.argmin((ys - hint[1]) ** 2 + (xs - hint[0]) ** 2)
-    near = nd.binary_dilation(lab == lab[ys[k], xs[k]], structure=disk(BRIDGE + 2))
-    rest, n = nd.label(paint & ~near, structure=np.ones((3, 3)))
-    sizes = nd.sum(np.ones_like(rest), rest, range(1, n + 1))
-    gone = np.isin(rest, [i + 1 for i, size in enumerate(sizes) if size > MARK_MIN])
-    keep = paint & ~gone
-    # Whatever the cut left floating on its own goes too.
-    lab, _ = nd.label(keep, structure=np.ones((3, 3)))
-    keep = lab == lab[int(hint[1]), int(hint[0])] if lab[int(hint[1]), int(hint[0])] else keep
-    dropped = [int(s) for s in sizes if s > MARK_MIN]
-    if dropped:
-        print(f"  {name}: trimmed {len(dropped)} bridged marks ({', '.join(map(str, sorted(dropped, reverse=True)))} px)")
-    rgba[~keep] = 0
-    return keep
-
-
 def cut_sheet(sheet: str, spec: dict) -> list[dict]:
     a = np.asarray(Image.open(SRC / sheet).convert("RGB")).astype(np.float32)
-    bg = background(a)
+    bg = background(a, corners=2)
     labels, dropped = segment(a, bg, spec)
     for msg in dropped:
         print(f"  {sheet}: dropped a stray mark of {msg}")
@@ -345,61 +193,25 @@ def cut_sheet(sheet: str, spec: dict) -> list[dict]:
     return out
 
 
-BLUE = (58, 110, 165, 255)
-DARK = (24, 22, 30, 255)
-WHITE = (255, 255, 255, 255)
 
 
 def contact(entries: list[dict]) -> None:
-    """Every pose on mid-blue with its name, then 100% crops of edges on dark, blue and white."""
-    thumb, gap, label = 300, 12, 16
-    cols = 8
-    rows = -(-len(entries) // cols)
-    crops = [e for e in entries if e["name"] in ("full", "mega", "story_crack_puff", "oh_no", "soaked", "tv_wink", "crying", "boost")]
-    cw = 260
-    w = cols * (thumb + gap) + gap
-    h = rows * (thumb + label + gap) + gap + 30 + 3 * (cw + gap) * ((len(crops) + 4) // 5)
-    sheet = Image.new("RGBA", (w, h), BLUE)
-    d = ImageDraw.Draw(sheet)
-    for n, e in enumerate(entries):
-        img = Image.open(OUT / e["texture"].removeprefix("res://assets/cast/"))
-        k = min(thumb / img.width, thumb / img.height)
-        t = img.resize((max(1, round(img.width * k)), max(1, round(img.height * k))), Image.LANCZOS)
-        x, y = gap + (n % cols) * (thumb + gap), gap + (n // cols) * (thumb + label + gap)
-        sheet.alpha_composite(t, (x + (thumb - t.width) // 2, y + (thumb - t.height) // 2))
-        if "pivot" in e:
-            px, py = x + (thumb - t.width) // 2 + e["pivot"][0] * k, y + (thumb - t.height) // 2 + e["pivot"][1] * k
-            rad = e["radius"] * k
-            d.ellipse((px - rad, py - rad, px + rad, py + rad), outline=(255, 255, 255, 160))
-            d.line((px - 4, py, px + 4, py), fill=(255, 255, 255, 255))
-            d.line((px, py - 4, px, py + 4), fill=(255, 255, 255, 255))
-        d.text((x, y + thumb + 2), f"{e['char']}/{e['name']}" + (" [prop]" if e["with_prop"] else ""), fill=(255, 255, 255, 255))
-    y0 = gap + rows * (thumb + label + gap) + 10
-    d.text((gap, y0), "100% crops of the edges on dark, mid-blue and white:", fill=(255, 255, 255, 255))
-    y0 += 20
-    for n, e in enumerate(crops):
-        img = Image.open(OUT / e["texture"].removeprefix("res://assets/cast/"))
-        cx, cy = img.width // 2, img.height // 3
-        box = (max(0, cx - img.width // 3 - cw // 2), max(0, cy - cw // 2))
-        crop = img.crop((box[0], box[1], box[0] + cw, box[1] + cw))
-        for j, colour in enumerate((DARK, BLUE, WHITE)):
-            tile = Image.new("RGBA", (cw, cw), colour)
-            tile.alpha_composite(crop)
-            sheet.alpha_composite(tile, (gap + (n % 5) * (cw + gap) * 1, y0 + ((n // 5) * 3 + j) * (cw + gap)))
-    sheet.convert("RGB").save(HERE / "poses_contact.png", optimize=True)
+    """build/art/cast_raster/poses_contact.png: every pose on mid-blue with its pivot and ball, then edge crops."""
+    crops = ("full", "mega", "story_crack_puff", "oh_no", "soaked", "tv_wink", "crying", "boost")
+    items = []
+    for e in entries:
+        items.append({"image": Image.open(OUT / e["texture"].removeprefix("res://assets/cast/")).convert("RGBA"),
+                      "label": f"{e['char']}/{e['name']}" + (" [prop]" if e["with_prop"] else ""),
+                      "pivot": e.get("pivot"), "radius": e.get("radius"), "crop": e["name"] in crops})
+    contact_sheet.labelled(items, BUILD / "poses_contact.png", thumb=300, crop_px=260, crop_cols=5)
 
 
 def main() -> None:
-    if OUT.exists():
-        shutil.rmtree(OUT)
-    entries = []
-    for sheet, spec in SHEETS.items():
-        entries += cut_sheet(sheet, spec)
+    entries = cut_all(OUT, SHEETS, cut_sheet)
     manifest = {}
     for e in entries:
         e.pop("_err")
         manifest.setdefault(e.pop("char"), {})[e.pop("name")] = e
-    (HERE / "poses.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     contact([{**v, "char": c, "name": n} for c, ps in manifest.items() for n, v in ps.items()])
     # Only the characters cut here: game/assets/cast/ also holds other tools' folders (puff_anim, bend).
     for char in manifest:
@@ -412,7 +224,7 @@ def main() -> None:
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(f, dest)
         set_import(Path(f"{dest}.import"))
-    shutil.copy2(HERE / "poses.json", GAME / "poses.json")
+    (GAME / "poses.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

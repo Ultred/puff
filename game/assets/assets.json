@@ -89,78 +89,6 @@
         1767,
         393
       ]
-    },
-    "clam": {
-      "texture": "res://assets/hazards/clam.png",
-      "size": [
-        452,
-        403
-      ],
-      "pivot": [
-        224.0,
-        216.6
-      ],
-      "source_sheet": "art/approved/hazards.png",
-      "source_rect": [
-        0,
-        464,
-        452,
-        867
-      ]
-    },
-    "net": {
-      "texture": "res://assets/hazards/net.png",
-      "size": [
-        433,
-        425
-      ],
-      "pivot": [
-        210.3,
-        226.7
-      ],
-      "source_sheet": "art/approved/hazards.png",
-      "source_rect": [
-        453,
-        447,
-        886,
-        872
-      ]
-    },
-    "jellyfish": {
-      "texture": "res://assets/hazards/jellyfish.png",
-      "size": [
-        341,
-        418
-      ],
-      "pivot": [
-        167.5,
-        182.4
-      ],
-      "source_sheet": "art/approved/hazards.png",
-      "source_rect": [
-        928,
-        454,
-        1269,
-        872
-      ]
-    },
-    "sand_pearl": {
-      "texture": "res://assets/hazards/sand_pearl.png",
-      "size": [
-        449,
-        397
-      ],
-      "pivot": [
-        227.0,
-        245.3
-      ],
-      "source_sheet": "art/approved/hazards.png",
-      "source_rect": [
-        1325,
-        476,
-        1774,
-        873
-      ]
     }
   },
   "pickups": {
@@ -198,24 +126,6 @@
         96,
         796,
         357
-      ]
-    },
-    "pearl_trail": {
-      "texture": "res://assets/pickups/pearl_trail.png",
-      "size": [
-        417,
-        231
-      ],
-      "pivot": [
-        209.9,
-        123.4
-      ],
-      "source_sheet": "art/approved/pickups.png",
-      "source_rect": [
-        894,
-        80,
-        1311,
-        311
       ]
     },
     "o2_tank": {
@@ -436,42 +346,6 @@
         641
       ]
     },
-    "fever_aura": {
-      "texture": "res://assets/vfx/fever_aura.png",
-      "size": [
-        412,
-        255
-      ],
-      "pivot": [
-        226.4,
-        133.0
-      ],
-      "source_sheet": "art/approved/vfx.png",
-      "source_rect": [
-        1025,
-        388,
-        1437,
-        643
-      ]
-    },
-    "mega_ring": {
-      "texture": "res://assets/vfx/mega_ring.png",
-      "size": [
-        397,
-        337
-      ],
-      "pivot": [
-        192.5,
-        175.5
-      ],
-      "source_sheet": "art/approved/vfx.png",
-      "source_rect": [
-        0,
-        699,
-        397,
-        1036
-      ]
-    },
     "jelly_zap": {
       "texture": "res://assets/vfx/jelly_zap.png",
       "size": [
@@ -542,24 +416,6 @@
         63,
         1385,
         644
-      ]
-    },
-    "shield_pop": {
-      "texture": "res://assets/vfx/shield_pop.png",
-      "size": [
-        649,
-        650
-      ],
-      "pivot": [
-        333.0,
-        313.2
-      ],
-      "source_sheet": "art/approved/sprites/shield_bubble.png",
-      "source_rect": [
-        1485,
-        32,
-        2134,
-        682
       ]
     },
     "shield_break_0": {

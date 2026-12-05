@@ -13,43 +13,40 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
-from skimage.registration import phase_cross_correlation
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "art" / "tools"))
 sys.path.insert(0, str(ROOT / "art" / "cast_raster"))
 import matting  # noqa: E402
-from cut_poses import ball  # noqa: E402
-from godot_import import set_import  # noqa: E402
+from alpha_frames import GAP, PAD, alpha_frames, cut_alpha, has_alpha  # noqa: E402
+from frames import ball, copy_to_game, register_to  # noqa: E402
+from paths import build_dir  # noqa: E402
 
 SRC = ROOT / "art" / "approved" / "sprites"
-OUT = HERE / "frames"
+BUILD = build_dir("sprites")
+OUT = BUILD / "frames"
 GAME = ROOT / "game" / "assets" / "cast" / "puff_anim"
 PUFF = json.loads((ROOT / "game" / "data" / "puff.json").read_text(encoding="utf-8"))["size"]
 
 WEAK = 6.0  # a pixel this far from the local white (max channel) is painted
 SEED = 40.0  # each frame's body is found at this strength
 SOLID = 70.0  # paint this strong (or dark ink) is opaque, as is everything inside the outlines
-GAP = 3  # marks within this many px of each other are one piece when finding which piece is the body
-PAD = 3
 RIM = 2  # px of soft edge kept outside the solid body
-OPAQUE = 248  # a transparent render's alpha from here up is the solid body
 
 # Per animation: the sheet, its frame count (one row), playback, how frames are aligned, and the source frames left
 # out (1-based) with the measured reason. Frames are written 0.. in the order kept. "more" adds sheets whose frames
 # number on from the first's; "by_size" anims are shown by the model's size, so their frames are sorted small to big
 # and each gets the size range its ball radius stands for.
 ANIMS = {
-    "puffup": {"sheet": "puff_puffup.png", "count": 6, "fps": None, "loop": False, "align": "ball",
+    # The 6 approved sizes with the 5 halfway drawings between them (source frames 7-11): P0 I1 P1 I2 P2 I3 P3 I4 P4
+    # I5 P5, cross-faded by size.
+    "puffup": {"sheet": "puff_puffup.png", "count": 6, "more": [("puff_puffup_inbetweens.png", 5)],
+               "order": [1, 7, 2, 8, 3, 9, 4, 10, 5, 11, 6], "fps": None, "loop": False, "align": "ball",
                "drop": {}, "by_size": True},
-    "boost": {"sheet": "puff_boost_deflate.png", "count": 6, "more": [("puff_deflate_inbetweens.png", 6)],
-              "fps": None, "loop": False, "align": "ball", "by_size": True, "drop": {
-                  5: "a near copy of 6 (ball radius within 3%); the strip ends on one small drawing",
-                  11: "a near copy of 6 (ball radius within 3%), with a different grin, so it would flicker the face",
-                  12: "a near copy of 6 (ball radius within 3%)",
-                  7: "a near copy of 1 (ball radius 145 vs 146)",
-                  9: "a near copy of 3 (ball radius 104 vs 103, shape differs by 6%)"}},
+    # Big spiky to small in eight evenly shrinking drawings, played as the flipbook after a big puff is let go.
+    "boost": {"sheet": "puff_boost_even.png", "count": 8, "fps": None, "loop": False, "align": "ball",
+              "by_size": True, "even": True, "drop": {}},
     "swim": {"sheet": "puff_swim.png", "count": 8, "fps": 12, "loop": True, "align": "face", "drop": {}},
     # Whole-body drawings swapped in for the full size (data/puff_rig.json "poses.swaps"); "clip" reaches the whole
     # ball of a drawing this much bigger than the strips' frames.
@@ -111,22 +108,6 @@ def cut(a: np.ndarray, bg: np.ndarray, mask: np.ndarray) -> tuple[np.ndarray, tu
     return sub[t2:ys.max() + PAD + 1, l2:xs.max() + PAD + 1], (int(l + l2), int(t + t2))
 
 
-def grey(rgba: np.ndarray) -> np.ndarray:
-    """Luma over mid-grey, so the registration sees the drawing, not the cut edge."""
-    al = rgba[..., 3:4] / 255.0
-    return ((rgba[..., :3] * al + 128.0 * (1 - al)) @ matting.LUMA).astype(np.float32)
-
-
-def window(img: np.ndarray, centre: tuple[float, float], box: tuple[int, int, int, int]) -> np.ndarray:
-    """img[centre + box] (x0, y0, x1, y1 relative to the centre), mid-grey where it runs off the texture."""
-    cx, cy = int(round(centre[0])), int(round(centre[1]))
-    x0, y0, x1, y1 = box
-    out = np.full((y1 - y0, x1 - x0), 128.0, np.float32)
-    sy, sx = slice(max(cy + y0, 0), min(cy + y1, img.shape[0])), slice(max(cx + x0, 0), min(cx + x1, img.shape[1]))
-    out[sy.start - (cy + y0):sy.stop - (cy + y0), sx.start - (cx + x0):sx.stop - (cx + x0)] = img[sy, sx]
-    return out
-
-
 def face_box(r: float) -> tuple[int, int, int, int]:
     """The face and front of the body around the ball centre (eyes, brow, mouth); leaves out the tail and back fin."""
     return int(-0.2 * r), int(-1.05 * r), int(1.35 * r), int(0.75 * r)
@@ -149,28 +130,28 @@ def register(frames: list[dict]) -> None:
     """Moves every frame's pivot onto the point that matches frame 1's ball centre, by phase correlation on the face,
     then measures the eye whites' residual offset against frame 1 after that alignment."""
     ref = frames[0]
-    box = face_box(ref["radius"])
-    hann = np.outer(np.hanning(box[3] - box[1]), np.hanning(box[2] - box[0]))
-    ref_win = window(grey(ref["rgba"]), ref["pivot"], box) * hann
     ref_eye = eyes(ref["rgba"])
     for f in frames:
-        start = (round(f["pivot"][0]), round(f["pivot"][1]))
-        shift, _, _ = phase_cross_correlation(ref_win, window(grey(f["rgba"]), start, box) * hann, upsample_factor=20)
         f["ball_centre"] = f["pivot"]
-        f["pivot"] = (start[0] - float(shift[1]), start[1] - float(shift[0]))
+    register_to(ref, frames, face_box(ref["radius"]))
+    for f in frames:
         e = eyes(f["rgba"])
         f["offset"] = [0.0, 0.0] if e is None or ref_eye is None else [
             round((e[0] - f["pivot"][0]) - (ref_eye[0] - ref["pivot"][0]), 1),
             round((e[1] - f["pivot"][1]) - (ref_eye[1] - ref["pivot"][1]), 1)]
 
 
-def size_ranges(frames: list[dict]) -> None:
-    """By size: sorted small to big, each frame stands for the model size a its ball radius draws (smallest a=0,
-    biggest a=1, linear in radius between), and covers a up to halfway to each neighbour."""
-    frames.sort(key=lambda f: f["radius"])
+def size_ranges(frames: list[dict], ordered: bool = False, even: bool = False) -> None:
+    """By size: small to big (sorted by ball radius, or as `ordered` lists them), each frame stands for the model size
+    a its ball radius draws (smallest a=0, biggest a=1, linear in radius between), and covers a up to halfway to each
+    neighbour. An ordered strip whose drawn radii don't grow steadily, or an "even" one, is spaced evenly instead, so
+    no frame lingers or is skipped."""
+    if not ordered:
+        frames.sort(key=lambda f: f["radius"])
     r0, r1 = frames[0]["radius"], frames[-1]["radius"]
-    for f in frames:
-        f["a"] = (f["radius"] - r0) / (r1 - r0)
+    steady = not even and all(a["radius"] < b["radius"] for a, b in zip(frames, frames[1:]))
+    for i, f in enumerate(frames):
+        f["a"] = (f["radius"] - r0) / (r1 - r0) if steady else i / (len(frames) - 1)
     for i, f in enumerate(frames):
         lo = 0.0 if i == 0 else (frames[i - 1]["a"] + f["a"]) / 2
         hi = 1.0 if i == len(frames) - 1 else (f["a"] + frames[i + 1]["a"]) / 2
@@ -188,39 +169,6 @@ def cut_anim(name: str, spec: dict) -> list[dict]:
         for f in frames:
             f["offset"] = [0.0, 0.0]
     return frames
-
-
-def has_alpha(img: Image.Image) -> bool:
-    """True for a render that arrived on a transparent background (real alpha), cut as it is."""
-    return img.mode == "RGBA" and img.getextrema()[3][0] == 0
-
-
-def alpha_frames(rgba: np.ndarray, count: int) -> tuple[list[np.ndarray], list[str]]:
-    """find_frames for a transparent sheet: the `count` biggest solid pieces left to right, each with the faint paint
-    joined to it; loose marks are dropped."""
-    al = rgba[..., 3]
-    strong, n = nd.label(al > 128)
-    sizes = nd.sum(np.ones_like(al), strong, range(1, n + 1))
-    top = list(np.argsort(sizes)[::-1][:count] + 1)
-    top.sort(key=lambda k: nd.center_of_mass(strong == k)[1])
-    pieces, _ = matting.groups(al > 8, GAP)
-    masks = [pieces == np.bincount(pieces[strong == k]).argmax() for k in top]
-    kept = np.any(masks, axis=0)
-    gone, _ = nd.label((pieces > 0) & ~kept)
-    dropped = [f"{int((gone[sl] == j).sum())} px at {(sl[1].start, sl[0].start)}"
-               for j, sl in enumerate(nd.find_objects(gone), 1) if (gone[sl] == j).sum() > 40]
-    return masks, dropped
-
-
-def cut_alpha(rgba: np.ndarray, mask: np.ndarray) -> tuple[np.ndarray, tuple[int, int]]:
-    """A transparent sheet's frame as it is (only trimmed, with its edge colour decontaminated) and its top-left."""
-    ys, xs = np.nonzero(mask)
-    t, l = max(ys.min() - PAD, 0), max(xs.min() - PAD, 0)
-    sub = rgba[t:ys.max() + PAD + 1, l:xs.max() + PAD + 1].copy()
-    sub[~mask[t:ys.max() + PAD + 1, l:xs.max() + PAD + 1]] = 0
-    # The renders leave the body at 251-254 alpha; a body must be fully solid, or the drawings behind ghost through.
-    sub[..., 3][sub[..., 3] >= OPAQUE] = 255
-    return matting.decontaminate(sub), (int(l), int(t))
 
 
 def cut_sheet(name: str, sheet: str, count: int, first: int, clip: int) -> list[dict]:
@@ -273,20 +221,6 @@ def write(name: str, spec: dict, frames: list[dict]) -> dict:
     return entry
 
 
-def copy_to_game(manifest: dict) -> None:
-    for name in manifest:
-        dest = GAME / name
-        dest.mkdir(parents=True, exist_ok=True)
-        for old in dest.glob("*.png"):
-            if not (OUT / name / old.name).exists():
-                old.unlink()
-                Path(f"{old}.import").unlink(missing_ok=True)
-        for f in sorted((OUT / name).glob("*.png")):
-            shutil.copy2(f, dest / f.name)
-            set_import(dest / f"{f.name}.import")
-    (GAME / "anims.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-
-
 def main() -> None:
     import sprite_previews
     import sprite_report
@@ -301,11 +235,11 @@ def main() -> None:
             at = {f["source_frame"]: f for f in kept[name]}
             kept[name] = [at[k] for k in spec["order"] if k in at]
         if spec.get("by_size"):
-            size_ranges(kept[name])
+            size_ranges(kept[name], "order" in spec, spec.get("even", False))
         manifest[name] = write(name, spec, kept[name])
-    copy_to_game(manifest)
+    copy_to_game(manifest, OUT, GAME)
     report = sprite_report.report(every, kept, ANIMS)
-    (HERE / "consistency.txt").write_text(report, encoding="utf-8")
+    (BUILD / "consistency.txt").write_text(report, encoding="utf-8", newline="\n")
     print(report)
     sprite_previews.previews(every, kept, manifest, PUFF)
 

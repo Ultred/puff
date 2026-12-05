@@ -11,3 +11,5 @@ export_credentials.cfg
 __pycache__/
 .secrets/
 game/android/
+.claude/agent-memory/
+.claude/settings.local.json

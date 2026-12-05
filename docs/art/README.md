@@ -1,1 +1,1 @@
-The UI and art direction (DIRECTION.md, P1.5), the style references, and mockups/ (the direction mockups as HTML; open mockups/index.html to compare them).
+The UI and art direction (DIRECTION.md, P1.5), the cast's reference sheet (CHARACTERS.md), the style guide and its anchor (STYLE.md, STYLE-ANCHOR.png), the style references, and mockups/ (the direction mockups as HTML; open mockups/index.html to compare them).

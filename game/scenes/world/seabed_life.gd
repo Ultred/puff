@@ -147,12 +147,4 @@ func _move_bubble(s: Sprite2D, t: float) -> void:
 
 ## The index a roll lands on in a list of weights.
 static func _pick(rng: RandomNumberGenerator, weights: Array) -> int:
-	var total: float = 0.0
-	for w: Variant in weights:
-		total += float(w)
-	var roll: float = rng.randf() * total
-	for i: int in weights.size():
-		roll -= float(weights[i])
-		if roll < 0.0:
-			return i
-	return weights.size() - 1
+	return Rng.weighted(rng, PackedFloat64Array(weights), weights.size() - 1)

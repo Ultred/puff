@@ -22,10 +22,10 @@ Puff's world after the escape: **the dock outside the sushi bar and the sea belo
 
 ## HUD (from the research, not from PvZ)
 - The left half swims and the right half puffs, so the playfield has no buttons; thumbs rest in the bottom corners and sweep the outer edges, nothing goes there.
-- Everything sits on the **sky strip above the waterline** (top ~44 px of 390): **O₂ + Mega top-left** above Puff, **FLOW** in the strip, **score, distance, pearls** as clean text (no plank: Titan One with a dark outline and shadow, the pearl icon beside its count) to the right, **pause** a 44 px wooden float in the top-right corner inside the safe area.
-- O₂ is a long bar with 10 ticks (bright water fill on a dark wood track); Mega is a separate thinner gold bar; FLOW is 5 pips, not a number.
+- The HUD sits in one transparent row along the top (no sky strip): the **air gauge top-left**, **FLOW** beside it, **score, distance, pearls** as clean text (no plank: Titan One with a dark outline and shadow, the pearl icon beside its count) to the right, **pause** a 44 px wooden float in the top-right corner inside the safe area.
+- Air is one painted piece: a driftwood plank with a porthole for the bubble icon, a glass air tube that drains like water (sloshing edge, foam, wet streaks) and a thin Mega groove with a gold fill; FLOW is 5 painted bubble pips that inflate, flash and burst into the rainbow FEVER word, not a number.
 - Status words (BOOST!, FAST!, slow, SHIELD!, BONK!) are text only (Titan One, thick ink outline and shadow, slight tilt), popping above-right of Puff for a moment; one word at a time.
-- Low O₂: the bar flashes red and a red ring sits round Puff; no full-screen tint.
+- Low O₂: Puff gasps (shocked eyes, paler, gasp bubbles), the gauge brightens and trembles, and the screen edges fade slowly to deep navy; never red, never flashing, no ring round Puff.
 - Safe-area insets, anchored, never one phone's pixels.
 
 ## Screens

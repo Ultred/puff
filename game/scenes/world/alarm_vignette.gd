@@ -2,8 +2,8 @@ class_name AlarmVignette
 extends ColorRect
 ## Low air at the screen's edges: a deep navy band (theme "low_air") along all four edges, the top included (the HUD
 ## is drawn over it), the same width in pixels on every side at any aspect ratio, fading in slowly while O2 is low and
-## breathing, like the light fading; never red, never flashing. Strength and pulse: data/depth.json "alarm_vignette"
-## (its inner/outer are no longer used); the band's width: theme o2_life.low.edge_band.
+## breathing, like the light fading; never red, never flashing. Strength and pulse: data/depth.json "alarm_vignette";
+## band width: theme o2_life.low.edge_band.
 
 const EDGE := preload("res://scenes/world/alarm_edge.gdshader")
 

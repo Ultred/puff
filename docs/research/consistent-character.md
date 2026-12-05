@@ -1,5 +1,7 @@
 # A consistent, alive Puff: 3D from AI, rendered painted in the 2D game
 
+> Decided against (2026-12-05, DECISION-LOG): Puff and the cast stay painted 2D; kept as background research.
+
 Researched 2026-12-05. Question: what technique gives one developer plus AI agents a **consistent**, clean, alive, animated Puff with a painted 2D look, in Godot 4.7 (Compatibility renderer, Android mid-range, the Redmi)? The developer has decided to stop making Puff's frames in ChatGPT and to make the moving Puff a **3D model**. So the 3D path comes first, written as steps.
 
 How to read this file. **Findings** (table F1-F30) come from pages opened on 2026-12-05, each with its date and a supporting line. **(mine)** marks my own conclusions, numbers and plans. **(general knowledge, not checked)** marks background I did not verify this session. Confidence: high = primary source or two independent ones; medium = one good first-hand source; low = secondary, vendor-written about a rival, old, or snippet-only. This file builds on `character-animation.md` (rules R1-R14), `animation-feel.md` (the 2D mesh-deform path) and `character-design.md` (ChatGPT consistency T1-T8) and does not repeat them.

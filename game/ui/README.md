@@ -1,1 +1,1 @@
-theme (the only place colours and type are set), components (reused pieces), screens (one folder each), hud.
+theme (UiTokens, UiArt, Theme: colours and type come from data/theme.json and are set only here), components (reused pieces), screens (one folder each), hud.

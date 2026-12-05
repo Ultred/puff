@@ -1,6 +1,6 @@
 class_name MeterBar
 extends TextureRect
-## A meter on the kit's own bar art: the O2 bar (wood board, blue water, ticks) or the thin gold Mega bar.
+## A meter on the gauge's strip art: the water strip or the thin gold Mega strip.
 ## meter_fill.gdshader shows the fill by amount over the bar's fill span and tints the rest to the empty colour.
 ## Value is 0..1 (the target): a drop snaps the fill and leaves a lighter ghost chunk that catches up after a moment,
 ## a rise eases the fill up. The alarm brightens the water to a pale white-cyan; flash_hit() flashes it white,
@@ -15,10 +15,9 @@ signal filled
 
 const FILL_SHADER := preload("res://ui/components/meter_fill.gdshader")
 
-@export var piece: StringName = &"bar_o2"
+@export var piece: StringName = &"gauge_water"
 @export var scale_token: StringName = &"hud_scale"
 @export var empty_color: StringName = &"track"
-@export var key_water: bool = true
 ## A fill strip drawn over a dark tube: its empty part is left clear instead of tinted.
 @export var hide_empty: bool = false
 
@@ -67,7 +66,6 @@ func _ready() -> void:
 	_shader = ShaderMaterial.new()
 	_shader.shader = FILL_SHADER
 	_shader.set_shader_parameter(&"span", UiArt.fill_span(piece))
-	_shader.set_shader_parameter(&"key_water", key_water)
 	_shader.set_shader_parameter(&"hide_empty", hide_empty)
 	_shader.set_shader_parameter(&"empty_tint", UiTokens.color(empty_color))
 	_shader.set_shader_parameter(&"pale_tint", UiTokens.color(&"air_pale"))

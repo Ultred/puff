@@ -15,13 +15,14 @@ CLEAR = 0.15  # glass: alpha under this is a see-through gap; one enclosed by pa
 LUMA = np.array([0.299, 0.587, 0.114], np.float32)
 
 
-def background(full: np.ndarray, flat: float = 12.0, med: np.ndarray | None = None) -> np.ndarray:
+def background(full: np.ndarray, flat: float = 12.0, med: np.ndarray | None = None, corners: int = 4) -> np.ndarray:
     """The sheet's background colour at every pixel, smoothed from the bare areas around the items (sheets are a little uneven).
-    med: the bare background colour, for a sheet whose corners are covered by items (else taken from the corners)."""
+    med: the bare background colour, for a sheet whose corners are covered by items (else taken from the corners:
+    all 4, or `corners` = 2 for the top-left and bottom-right only)."""
     a = full[::4, ::4]
     if med is None:
-        med = np.median(np.concatenate([a[:30, :30].reshape(-1, 3), a[-30:, -30:].reshape(-1, 3),
-                                        a[:30, -30:].reshape(-1, 3), a[-30:, :30].reshape(-1, 3)]), axis=0)
+        patches = [a[:30, :30], a[-30:, -30:], a[:30, -30:], a[-30:, :30]][:corners]
+        med = np.median(np.concatenate([p.reshape(-1, 3) for p in patches]), axis=0)
     bare = np.abs(a - med).max(axis=2) < flat
     bg = np.empty_like(a)
     for _ in range(3):

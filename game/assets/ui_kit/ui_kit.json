@@ -1,46 +1,4 @@
 {
-  "bar_gold": {
-    "texture": "res://assets/ui_kit/bar_gold.png",
-    "size": [
-      642,
-      55
-    ],
-    "pivot": [
-      320.5,
-      27.1
-    ],
-    "nine": [
-      35,
-      27,
-      35,
-      28
-    ],
-    "fill": [
-      13,
-      627
-    ]
-  },
-  "bar_o2": {
-    "texture": "res://assets/ui_kit/bar_o2.png",
-    "size": [
-      903,
-      166
-    ],
-    "pivot": [
-      448.6,
-      81.5
-    ],
-    "nine": [
-      124,
-      83,
-      124,
-      83
-    ],
-    "fill": [
-      89,
-      825
-    ]
-  },
   "btn_back": {
     "texture": "res://assets/ui_kit/btn_back.png",
     "size": [
@@ -311,17 +269,6 @@
       113.8
     ]
   },
-  "gauge_icon_low": {
-    "texture": "res://assets/ui_kit/gauge_icon_low.png",
-    "size": [
-      266,
-      237
-    ],
-    "pivot": [
-      128.2,
-      114.3
-    ]
-  },
   "gauge_water": {
     "texture": "res://assets/ui_kit/gauge_water.png",
     "size": [
@@ -331,39 +278,6 @@
     "pivot": [
       669.5,
       62.7
-    ]
-  },
-  "icon_o2": {
-    "texture": "res://assets/ui_kit/icon_o2.png",
-    "size": [
-      709,
-      655
-    ],
-    "pivot": [
-      341.7,
-      316.1
-    ]
-  },
-  "icon_o2_low": {
-    "texture": "res://assets/ui_kit/icon_o2_low.png",
-    "size": [
-      719,
-      664
-    ],
-    "pivot": [
-      345.1,
-      322.3
-    ]
-  },
-  "icon_star": {
-    "texture": "res://assets/ui_kit/icon_star.png",
-    "size": [
-      670,
-      636
-    ],
-    "pivot": [
-      331.4,
-      343.0
     ]
   },
   "life_ring": {
@@ -403,28 +317,6 @@
     "pivot": [
       95.5,
       95.3
-    ]
-  },
-  "pip_off": {
-    "texture": "res://assets/ui_kit/pip_off.png",
-    "size": [
-      115,
-      106
-    ],
-    "pivot": [
-      55.8,
-      52.4
-    ]
-  },
-  "pip_on": {
-    "texture": "res://assets/ui_kit/pip_on.png",
-    "size": [
-      114,
-      107
-    ],
-    "pivot": [
-      54.9,
-      53.4
     ]
   },
   "sign": {
