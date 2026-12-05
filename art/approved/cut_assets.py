@@ -24,6 +24,7 @@ OUT = HERE / "cut"
 GAME = ROOT / "game" / "assets"
 PAD = 3
 GAP = 4  # marks closer than this belong to one piece
+TRIM_ALPHA = 8  # a transparent render is trimmed to its paint above this alpha; fainter is the render's haze
 
 # Per sheet: grid (cols, rows), matting settings, and per cell the items cut from it in grid order.
 # An item keeps "all" marks in its cell, only the "main" piece (detached bubbles, sparkles and motion lines dropped),
@@ -35,8 +36,6 @@ CREAM = {"weak": 6.0, "seed": 40.0, "reach": 8, "solid_at": 70.0, "hole_paint": 
 TEAL = {"weak": 8.0, "seed": 40.0, "reach": 40, "solid_at": 110.0, "hole_paint": 30.0, "hole_frac": 0.9}
 # Glassy paint: only the outline is solid; the pastel sheen keeps its colour with a soft alpha (matting.glass).
 SHEEN = {"glass": 90.0}
-# Foam: glass paint whose every enclosed white (foam, streak cores, bubble middles) is kept at "shine".
-FOAM = {"glass": 90.0, "shine": 0.92, "open_share": 0.5}
 SHEETS = {
     "hazards.png": {"kind": "hazards", "grid": (4, 2), "matte": CREAM, "cells": [
         [("shark", "main", 110, {"fill": [(323, 167), (377, 161), (304, 271), (299, 249)]})],
@@ -84,9 +83,13 @@ SHEETS = {
                                  "anim": {"name": "shield_break", "fps": 14, "loop": False},
                                  "cells": [[(f"shield_break_{i}", "all", 40, SHEEN)] for i in range(6)]},
     # White foam inside its outlines is paint (only the outside is clear), kept a little see-through.
-    "sprites/water_boost_trail.png": {"kind": "vfx", "grid": (4, 1), "matte": CREAM, "pivot": "cell",
-                                      "anim": {"name": "water_boost_trail", "fps": 11, "loop": True},
-                                      "cells": [[(f"water_boost_trail_{i}", "all", 70, FOAM)] for i in range(4)]},
+    # Arrived transparent: cut with its own alpha (cut_transparent).
+    "sprites/water_boost_trail_v2.png": {"kind": "vfx", "grid": (4, 1), "matte": CREAM, "pivot": "cell",
+                                         "anim": {"name": "water_boost_trail", "fps": 11, "loop": True},
+                                         "cells": [[(f"water_boost_trail_{i}", "all", 70)] for i in range(4)]},
+    # Eight speed streaks stacked in rows (head on the right), each its own piece for the screen-edge speed lines.
+    "sprites/speed_streaks.png": {"kind": "vfx", "grid": (1, 8), "matte": CREAM, "pieces": 30,
+                                  "cells": [[(f"speed_streak_{i}", "all", None)] for i in range(8)]},
     # Soft glows close to the paper's white keep their light colour with an alpha that fades with them (matting.glass).
     "sprites/mega_powerup.png": {"kind": "vfx", "grid": (6, 1), "matte": CREAM, "pivot": "cell",
                                  "anim": {"name": "mega_powerup", "fps": 14, "loop": False},
@@ -124,8 +127,57 @@ def pick(cell: np.ndarray, d: np.ndarray, how, m: dict) -> np.ndarray:
     return cell & (near | nd.binary_fill_holes(keep))
 
 
+def cut_transparent(sheet: str, spec: dict, img: Image.Image) -> list[dict]:
+    """A sheet that arrived on a transparent background: each item's paint as it is (its own alpha, only trimmed and
+    its edge colour decontaminated). Items are the grid's cells, hung on the cell's centre, or with "pieces" the
+    sheet's separate pieces (each with the specks within "pieces" px of it), top to bottom, hung on their middle."""
+    rgba = np.asarray(img.convert("RGBA"))
+    h, w = rgba.shape[:2]
+    cols, rows = spec["grid"]
+    boxes = []
+    if "pieces" in spec:
+        lab, _ = matting.groups(rgba[..., 3] > TRIM_ALPHA, int(spec["pieces"]))
+        sizes = np.bincount(lab.ravel())
+        sizes[0] = 0
+        keep = list(np.argsort(sizes)[::-1][:len(spec["cells"])])
+        for k in sorted(keep, key=lambda k: np.nonzero(lab == k)[0].min()):
+            ys, xs = np.nonzero(lab == k)
+            boxes.append((lab == k, ys.min(), xs.min(), ys.max() + 1, xs.max() + 1, None))
+    else:
+        for c in range(1, len(spec["cells"]) + 1):
+            col, row = (c - 1) % cols, (c - 1) // cols
+            y0, x0, y1, x1 = row * h // rows, col * w // cols, (row + 1) * h // rows, (col + 1) * w // cols
+            mask = np.zeros((h, w), bool)
+            mask[y0:y1, x0:x1] = True
+            ys, xs = np.nonzero(mask & (rgba[..., 3] > TRIM_ALPHA))
+            boxes.append((mask, ys.min(), xs.min(), ys.max() + 1, xs.max() + 1, ((col + 0.5) * w / cols, (row + 0.5) * h / rows)))
+    out = []
+    for items, (mask, t, l, b, r) in zip(spec["cells"], [box[:5] for box in boxes]):
+        hang = boxes[len(out)][5]
+        t, l, b, r = max(t - PAD, 0), max(l - PAD, 0), min(b + PAD, h), min(r + PAD, w)
+        sub = rgba[t:b, l:r].copy()
+        sub[~mask[t:b, l:r]] = 0
+        sub = matting.decontaminate(sub)
+        name, _, logic = items[0][:3]
+        rel = f"{spec['kind']}/{name}.png"
+        (OUT / spec["kind"]).mkdir(parents=True, exist_ok=True)
+        Image.fromarray(sub, "RGBA").save(OUT / rel, optimize=True)
+        bys, bxs = np.nonzero(sub[..., 3] > 128)
+        pivot = [round(hang[0] - l, 1), round(hang[1] - t, 1)] if hang else [round((r - l) / 2, 1), round((b - t) / 2, 1)]
+        out.append({"kind": spec["kind"], "name": name, "texture": f"res://assets/{rel}",
+                    "size": [int(sub.shape[1]), int(sub.shape[0])], "pivot": pivot,
+                    "source_sheet": f"art/approved/{sheet}", "source_rect": [int(l), int(t), int(r), int(b)],
+                    "_visible": [int(np.ptp(bxs)) + 1, int(np.ptp(bys)) + 1], "_logic": logic, "_err": 0.0,
+                    "_anim": spec.get("anim")})
+        print(f"{rel}: {tuple(out[-1]['size'])} (own alpha)")
+    return out
+
+
 def cut_sheet(sheet: str, spec: dict) -> list[dict]:
-    a = np.asarray(Image.open(HERE / sheet).convert("RGB")).astype(np.float32)
+    img = Image.open(HERE / sheet)
+    if img.mode == "RGBA" and img.getextrema()[3][0] == 0:
+        return cut_transparent(sheet, spec, img)
+    a = np.asarray(img.convert("RGB")).astype(np.float32)
     h, w, _ = a.shape
     m = spec["matte"]
     # A sheet whose corners are painted (a band running off its edges) names its bare background colour.

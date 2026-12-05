@@ -23,12 +23,18 @@ static func _vertex(rest: Vector2, w: Color, fixed: Dictionary, now: Dictionary)
 			near = i
 	var p: Vector2 = _turn(rest, roots[near], (now[&"fin_angle"] as PackedFloat32Array)[near] * w.g * free)
 	p = _turn(p, fixed[&"tail_root"], float(now[&"tail_angle"]) * w.r * free)
-	p += p * float(now[&"cheek_swell"]) * w.b * free
-	var span: float = float(fixed[&"wave_tail_x"]) - float(fixed[&"wave_head_x"])
-	var back: float = smoothstep(0.0, 1.0, clampf((rest.x - float(fixed[&"wave_head_x"])) / span, 0.0, 1.0))
-	var wave: float = sin(rest.x / float(fixed[&"wave_len"]) * TAU - float(now[&"wave_phase"]))
-	p.y += float(now[&"wave_amp"]) * back * free * wave
+	p += p * float(now[&"cheek_swell"]) * w.b * free * (1.0 - maxf(w.g, w.r))
+	var tail_x: float = (fixed[&"tail_root"] as Vector2).x
+	var wave: float = lerpf(lerpf(_wave_at(rest.x, fixed, now), _wave_at(roots[near].x, fixed, now), w.g),
+		_wave_at(tail_x, fixed, now), w.r)
+	p.y += wave * free
 	return p * (now[&"body_scale"] as Vector2)
+
+
+static func _wave_at(x: float, fixed: Dictionary, now: Dictionary) -> float:
+	var span: float = float(fixed[&"wave_tail_x"]) - float(fixed[&"wave_head_x"])
+	var back: float = smoothstep(0.0, 1.0, clampf((x - float(fixed[&"wave_head_x"])) / span, 0.0, 1.0))
+	return float(now[&"wave_amp"]) * back * sin(x / float(fixed[&"wave_len"]) * TAU - float(now[&"wave_phase"]))
 
 
 static func _turn(p: Vector2, centre: Vector2, angle: float) -> Vector2:

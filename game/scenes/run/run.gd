@@ -5,18 +5,20 @@ var _world: RunState
 var _clock: RunClock
 var _puff_x: float
 var _last_centre: Vector2
-var _charge_full: float
 var _boost_full: float
+var _feel: SpeedFeel
 
 @onready var _input: ThumbInput = $ThumbInput
-@onready var _puff: PuffRig = $Puff
-@onready var _bubbles: BubbleLayer = $Bubbles
-@onready var _sea: SeaWorld = $World
-@onready var _hazards: ActorLayer = $Hazards
-@onready var _pickups: ActorLayer = $Pickups
+@onready var _puff: PuffRig = $Play/Puff
+@onready var _bubbles: BubbleLayer = $Play/Bubbles
+@onready var _sea: SeaWorld = $Play/World
+@onready var _hazards: ActorLayer = $Play/Hazards
+@onready var _pickups: ActorLayer = $Play/Pickups
 @onready var _alarm: AlarmVignette = $Alarm
 @onready var _events: RunEvents = $RunEvents
-@onready var _fx: FxSpawner = $Fx
+@onready var _fx: FxSpawner = $Play/Fx
+@onready var _play: Node2D = $Play
+@onready var _streaks: EdgeStreaks = $Play/EdgeStreaks
 @onready var _hud: Hud = $Hud
 @onready var _over: TapPrompt = $Prompts/Over
 @onready var _paused: TapPrompt = $Prompts/Paused
@@ -26,18 +28,20 @@ func _ready() -> void:
 	var data: TuningData = Tuning.data
 	_clock = RunClock.new(data)
 	_puff_x = data.num("field.puff_x")
-	_charge_full = data.num("puff.mega.charge_full")
 	var depth: Dictionary = data.table("depth")
 	_boost_full = float(depth["camera"]["boost_full"])
+	_feel = SpeedFeel.new(data)
 	var field := Vector2(data.num("field.width"), data.num("field.height"))
-	_sea.build(depth, $WorldFront, field, depth["run_off"])
-	_fx.setup(_puff, $FxBack as Node2D)
+	_sea.build(depth, $Play/WorldFront, field, depth["run_off"])
+	_streaks.setup(data, field)
+	_fx.setup(_puff, $Play/FxBack as Node2D)
 	_hazards.setup(HazardViews.classes(), "views.hazards", _fx)
 	_pickups.setup(PickupViews.classes(), "views.pickups", _fx)
 	get_viewport().size_changed.connect(_fit_view)
 	_fit_view()
 	_events.setup(_puff)
 	_events.ended.connect(_end)
+	_events.shaken.connect(_feel.pulse)
 	_events.status_popped.connect(_pop_status)
 	_events.happened.connect(_fx.on_event)
 	_hud.pause_pressed.connect(_pause)
@@ -53,6 +57,7 @@ func _fit_view() -> void:
 	($Water as ColorRect).size = visible_size
 	_alarm.size = visible_size
 	_sea.fit(visible_size)
+	_streaks.fit(visible_size)
 
 
 func _start() -> void:
@@ -60,6 +65,7 @@ func _start() -> void:
 	rng.randomize()
 	_world = RunState.new(Tuning.data, rng.randi())
 	_clock.reset()
+	_feel.reset()
 	_last_centre = _world.model.centre()
 	_sea.set_floor(_world.field.seabed)
 	_puff.start(_world.model)
@@ -96,11 +102,15 @@ func _show(centre: Vector2, blend: float, delta: float) -> void:
 	_hazards.show_items(_world.field.hazards, scroll)
 	_pickups.show_items(_world.pickups.pickups, scroll)
 	_fx.show_at(scroll, delta)
+	_feel.advance(model.flow.is_fever(), model.mega.is_active(), _boost_share(model), delta)
+	_play.position = _feel.shake_offset()
+	_streaks.show_at(_feel.value, delta)
 	_show_world(model, scroll, delta)
-	var mega: float = model.mega.share() if model.mega.is_active() else model.mega.charge / _charge_full
+	var mega: float = model.mega.share() if model.mega.is_active() else model.mega.charge.share()
 	_hud.show_state({
 		"o2": model.oxygen.level / model.oxygen.capacity,
 		"mega": mega,
+		"mega_ready": model.mega.charge.is_ready() and not model.mega.is_active(),
 		"boost": _boost_share(model),
 		"flow": model.flow.level,
 		"fever": model.flow.is_fever(),
@@ -118,7 +128,7 @@ func _show_world(model: PuffModel, scroll: float, delta: float) -> void:
 		casters.append(Vector3(box.get_center().x, box.end.y, box.size.x))
 	var targets: Array[Rect2] = [Rect2(_puff.position - Vector2.ONE * r, Vector2.ONE * r * 2.0)]
 	targets.append_array(_hazards.art_boxes(true))
-	_sea.show_at(scroll, _boost_share(model), _puff.position.y, casters, targets, model.time, delta)
+	_sea.show_at(scroll, _boost_share(model), _puff.position.y, casters, targets, model.time, delta, _feel.value)
 
 
 # Only boosts count (the background zooms, the HUD water sloshes), not the run's slow speed-up.

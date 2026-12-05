@@ -22,7 +22,13 @@
       { "strip": "puff.charge", "when": { "dash": [0.5, 0.3] }, "stretch_x": 1.25 },
       { "strip": "puff.charge", "when": { "a": [0.95, 0.9], "speed": [0.95, 0.85] }, "stretch_x": 1.25 },
       { "strip": "puff.fierce", "when": { "mega": [0.25, 0.2] } },
-      { "strip": "puff.fever", "when": { "fever": [0.5, 0.3] }, "below": { "a": [0.6, 0.7] }, "fps": 8 }
+      { "strip": "puff.fever_big", "when": { "fever": [0.5, 0.3], "a": [0.6, 0.5] }, "fps": 12,
+        "glide": { "tilt_deg": 5, "bob_r": 0.05, "squash": 0.03, "ease_s": 0.25 } },
+      { "strip": "puff.fever", "when": { "fever": [0.5, 0.3] }, "below": { "a": [0.6, 0.6] }, "fps": 15,
+        "glide": { "tilt_deg": 5, "bob_r": 0.05, "squash": 0.03, "ease_s": 0.25 } }
+    ],
+    "bridges": [
+      { "from": "puff.charge", "to": "puff.fierce", "strip": "puff.charge_fierce", "fps": 15 }
     ],
     "swap_hold_s": 0.3,
     "reaction_wait_s": 0.3,
@@ -135,7 +141,7 @@
   },
   "shield": {
     "gap": 4,
-    "ring_r": 1.5, "stretch_share": 0.5,
+    "ring_r": 1.5, "stretch_share": 0.5, "big_ring_r": 1.2, "dash_stretch_share": 0.15,
     "stretch_per_s": 3.0,
     "worn": { "art": "vfx.shield_bubble", "pivot_at": [0.503, 0.494], "ring": 0.483 },
     "hit": { "art": "vfx.shield_hit", "pivot_at": [0.466, 0.505], "ring": 0.446 },

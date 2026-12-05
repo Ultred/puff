@@ -4,9 +4,9 @@ extends CanvasLayer
 ## bubbles and the O2 bar (water revealed by amount) with the star and gold Mega bar under it top-left, FLOW pips in
 ## the middle, then the score and distance and the pearl count as clean text (no boards), and the round pause button.
 ## Everything sits on one row of hud.board_h inside the safe area, over a soft shade that lifts it off the scene.
-## The run scene feeds it with show_state({o2, mega, flow, fever, score, distance, pearls, boost}); o2, mega and
-## boost are 0..1.
-## Low O2 flashes the water and emits low_o2_changed, which drives the red edge pulse (AlarmVignette).
+## The run scene feeds it with show_state({o2, mega, mega_ready, flow, fever, score, distance, pearls, boost});
+## o2, mega and boost are 0..1; mega_ready (the Mega meter almost full) makes the Mega bar pulse.
+## Low O2 flashes the water and emits low_o2_changed, which drives the calm navy edge (AlarmVignette).
 
 signal low_o2_changed(low: bool)
 signal pause_pressed
@@ -54,6 +54,8 @@ func show_state(state: Dictionary) -> void:
 		_set_low(o2 < UiTokens.hud(&"low_o2"))
 	if state.has("mega"):
 		_o2_board.mega.value = state["mega"]
+	if state.has("mega_ready"):
+		_o2_board.life.set_ready(state["mega_ready"])
 	if state.has("boost"):
 		_o2_board.life.set_boost(state["boost"])
 	if state.has("fever") and not state["fever"]:

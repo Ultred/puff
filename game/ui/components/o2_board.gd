@@ -2,13 +2,14 @@ class_name O2Board
 extends Control
 ## The air gauge top-left, one painted piece (the plank, its porthole, the O2 tube and the Mega groove with the star):
 ## the blue bubble icon sits in the porthole behind the frame, the water strip fills the tube and the gold strip the
-## groove, each revealed by amount (MeterBar). During the low-O2 alarm the bubbles cross-fade to the red ones and
-## shiver while the water pulses red; O2Life (hits, gulps, bubbles, the full Mega pop) does the rest.
+## groove, each revealed by amount (MeterBar). During the low-O2 alarm the bubbles turn pale and shrink a little, as
+## if deflating, and shiver while the water brightens and dims; nothing turns red. O2Life (hits, gulps, bubbles, the
+## full Mega pop) does the rest.
 
 var water := MeterBar.new()
 var mega := MeterBar.new()
 var life := O2Life.new()
-var _low_icon: TextureRect
+var _icon: TextureRect
 var _icon_list: Array[TextureRect] = []
 var _fade: Tween
 
@@ -24,14 +25,12 @@ func _ready() -> void:
 	size = source * k
 	var porthole: Array = entry["porthole"]
 	var side: float = float(porthole[2]) * 2.0 * k * UiTokens.hud(&"gauge_icon")
-	for piece: StringName in [&"gauge_icon", &"gauge_icon_low"]:
-		var icon: TextureRect = UiArt.icon(piece, side)
-		icon.size = Vector2(side, side)
-		icon.position = Vector2(float(porthole[0]), float(porthole[1])) * k - icon.size * 0.5
-		add_child(icon)
-		_icon_list.append(icon)
-		_low_icon = icon
-	_low_icon.modulate.a = 0.0
+	_icon = UiArt.icon(&"gauge_icon", side)
+	_icon.size = Vector2(side, side)
+	_icon.position = Vector2(float(porthole[0]), float(porthole[1])) * k - _icon.size * 0.5
+	_icon.pivot_offset = _icon.size * 0.5
+	add_child(_icon)
+	_icon_list.append(_icon)
 	var frame: TextureRect = UiArt.icon(&"gauge", 0.0)
 	frame.texture = UiArt.texture(&"gauge", 1.0 / k)
 	frame.size = source * k
@@ -55,11 +54,14 @@ func _fill(bar: MeterBar, piece: StringName, box: Array, k: float) -> void:
 	bar.size = bar.fit_size
 
 
-## The low-O2 alarm: the water pulses red, the bubbles cross-fade to the red ones and shiver.
+## The low-O2 alarm: the water brightens and dims, the bubbles go pale and shrink a little, and shiver.
 func set_alarm(on: bool) -> void:
 	water.set_alarm(on)
 	life.set_low(on)
 	if _fade != null and _fade.is_valid():
 		_fade.kill()
 	_fade = create_tween()
-	_fade.tween_property(_low_icon, ^"modulate:a", 1.0 if on else 0.0, UiTokens.motion(&"icon_fade_s"))
+	var seconds: float = UiTokens.num("o2_life.low.icon_s")
+	_fade.set_parallel(true)
+	_fade.tween_property(_icon, ^"modulate", UiTokens.color(&"air_dim") if on else Color.WHITE, seconds)
+	_fade.tween_property(_icon, ^"scale", Vector2.ONE * (UiTokens.num("o2_life.low.icon_scale") if on else 1.0), seconds)

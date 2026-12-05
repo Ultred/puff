@@ -18,6 +18,8 @@ const HURT := &"hurt"
 ## A Bubble Shield was taken; one while a shield is already on doesn't stack (the bubble only refreshes).
 const SHIELD_UP := &"shield_up"
 const SHIELD_SAVED := &"shield_saved"
+## A Bubble Shield taken while one is on: it refreshes and pays a small bonus.
+const SHIELD_BONUS := &"shield_bonus"
 const CAUGHT := &"caught"
 const FAINT := &"faint"
 ## A hazard's warning started (marker, shadow, reach zone, creak); `first`: its kind's first warning this run.

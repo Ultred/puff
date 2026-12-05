@@ -32,6 +32,7 @@ var warm_up: WarmUp
 var ramp: SpeedRamp
 
 var _events: Array[Dictionary] = []
+var _flow_ups_seen: int = 0
 
 
 func _init(tuning: TuningData, warm_up_on: bool = true) -> void:
@@ -63,6 +64,7 @@ func step(input_swim: bool, input_puff: bool, dt: float) -> void:
 	time += dt
 	gulp.tick(dt)
 	warm_up.tick(dt)
+	_feed_mega(dt)
 	_breathe(dt)
 	if is_over:
 		return
@@ -88,6 +90,7 @@ func hit() -> bool:
 		return false
 	flow.lose()
 	if warm_up.is_on(time):
+		mega.charge.lose_hit()
 		oxygen.level = maxf(warm_up.hit_o2_min, oxygen.level - warm_up.hit_cost)
 		warm_up.start_safety()
 		Events.add(events, Events.HURT, {&"o2": oxygen.level})
@@ -96,17 +99,20 @@ func hit() -> bool:
 		has_shield = false
 		Events.add(events, Events.SHIELD_SAVED)
 		return false
+	mega.charge.lose_hit()
 	_end(Events.CAUGHT)
 	return true
 
 
-## A Bubble Shield: one saves one hit, and a second taken while one is on doesn't stack (RULES gap 4).
+## A Bubble Shield: one saves one hit; a second taken while one is on doesn't stack, it refreshes (a bonus).
 func take_shield() -> void:
+	if has_shield:
+		Events.add(_events, Events.SHIELD_BONUS)
 	has_shield = true
 	Events.add(_events, Events.SHIELD_UP)
 
 
-## Mega from a power-up or the opening script, as well as from a full overflow charge.
+## Mega from a power-up or the opening script, as well as from a full Mega meter.
 func start_mega() -> void:
 	mega.start()
 	size.fill()
@@ -128,9 +134,9 @@ func is_small() -> bool:
 
 func _breathe(dt: float) -> void:
 	if mega.is_active():
-		size.fill()
 		if mega.drain(puffing, dt):
 			boost.hand_over(mega.end_jet, mega.end_multiplier)
+		size.follow_mega(mega.share())
 	elif puffing and oxygen.level > 0.0 and not size.is_full():
 		size.inflate(dt)
 		oxygen.spend_inflating(dt)
@@ -148,6 +154,8 @@ func _move(dt: float) -> void:
 	var released: float = size.take_released()
 	if flow.track_release(puffing, size.amount, mega.is_active(), time, dt):
 		boost.add_chain_kick(flow.level)
+		if flow.chain_perfect:
+			mega.earn(&"perfect_release")
 	flow.tick(dt)
 	if released > 0.0 and not mega.is_active():
 		boost.add_release(released, flow.level)
@@ -167,8 +175,15 @@ func _swallow() -> void:
 	var overflow: bool = oxygen.gulp()
 	Events.add(events, Events.GULP, {&"note": gulp.next_note(), &"overflow": overflow})
 	if overflow:
-		mega.add_overflow()
-	if mega.is_charged():
+		mega.earn(&"overflow", false)
+
+
+# FLOW level-ups since the last step fill the meter (some come from the run's awards and full sets between steps).
+func _feed_mega(dt: float) -> void:
+	for _i: int in flow.level_ups - _flow_ups_seen:
+		mega.earn(&"flow_up")
+	_flow_ups_seen = flow.level_ups
+	if mega.tick_charge(dt):
 		start_mega()
 
 

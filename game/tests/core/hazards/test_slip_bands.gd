@@ -45,3 +45,14 @@ func test_mega_smashes_through() -> void:
 		var events: Array[Dictionary] = _cross(kind, {"variant": "full", "y": 250.0}, 1.0, 250.0, true)
 		assert_eq(Kit.hits(events), 0)
 		assert_eq(Kit.count(events, Events.HAZARD_BEATEN, &"smash"), 1)
+
+
+func test_a_net_right_after_a_mega_can_be_slipped() -> void:
+	var field: HazardField = Kit.field()
+	var puff: PuffModel = Kit.puff(250.0)
+	puff.start_mega()
+	Kit.play(puff, field, 10.0, 250.0, Kit.Mode.SMALL, func() -> bool: return not puff.mega.is_active())
+	Kit.place(field, &"net", puff, 150.0, {"variant": "full"})
+	var events: Array[Dictionary] = Kit.play(puff, field, 2.0, 250.0, Kit.Mode.SMALL)
+	assert_eq(Kit.hits(events), 0, "Puff comes out of Mega small enough to slip through")
+	assert_eq(Kit.count(events, Events.HAZARD_BEATEN, &"slip"), 1)

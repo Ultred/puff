@@ -57,6 +57,21 @@ func carried() -> Array[Dictionary]:
 	return [{"kind": _tuning.text(_path + "carries"), "x": x, "y": y, "link": group}]
 
 
+## The height its warning points at (an off-screen marker sits there).
+func warn_y() -> float:
+	return y
+
+
+## How fast it swims at Puff on its own, px/s (0 for one that waits in place).
+func closing_speed() -> float:
+	return 0.0
+
+
+## How far the run is into its difficulty ramp, 0 .. 1 (RunHeat).
+func heat(puff: PuffModel) -> float:
+	return RunHeat.at(_tuning, puff.distance)
+
+
 func num(key: String) -> float:
 	return _tuning.num(_path + key)
 
@@ -81,6 +96,22 @@ func _warn(field: HazardField) -> void:
 	_first_warning = field.is_new(kind)
 	field.mark_seen(kind)
 	field.emit(Events.HAZARD_WARNED, self, {KEY_FIRST: _first_warning})
+
+
+## How long before it can hit Puff this kind must warn, whatever the speed (data warn_ahead_s, else the default).
+func warn_ahead_s() -> float:
+	return num("warn_ahead_s") if has_num("warn_ahead_s") else _tuning.num("hazards.warn_ahead_s")
+
+
+## How far ahead of Puff's screen spot it warns: warn_ahead_s at Puff's speed (plus what it closes itself, and the
+## reach at which it can hit), never nearer than `floor_px` so slow play keeps its old distances.
+func warn_distance(puff: PuffModel, floor_px: float, closing: float = 0.0, reach: float = 0.0) -> float:
+	return maxf(floor_px, (puff.speed + closing) * warn_ahead_s() + reach)
+
+
+## The stretch before it in which it can warn, at `speed` (data lead_px is the floor).
+func lead_px(speed: float) -> float:
+	return maxf(num("lead_px"), speed * warn_ahead_s())
 
 
 ## The warning time for this kind: longer for the first of its kind to warn in a run.

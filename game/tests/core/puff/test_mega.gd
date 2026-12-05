@@ -1,18 +1,17 @@
 extends GutTest
-## Mega Puff: a full overflow charge overfills Puff; let go and it blasts forward past the normal cap, then hands over.
+## Mega Puff: a full Mega meter overfills Puff; let go and it blasts forward past the normal cap, then hands over.
 
 const Kit := preload("res://tests/core/puff/puff_kit.gd")
 
 
-func test_a_full_charge_starts_mega() -> void:
+func test_a_full_meter_starts_mega() -> void:
 	var puff: PuffModel = Kit.model()
-	puff.oxygen.level = Kit.num("puff.gulp.overflow_at")
-	puff.mega.charge = Kit.num("puff.mega.full") - Kit.num("puff.gulp.overflow_charge")
-	puff.gulp_bubbles([puff.centre()] as Array[Vector2], PackedFloat32Array([8.0]), Kit.STEP)
+	puff.mega.charge.fill(puff.mega.charge.cost())
+	Kit.run(puff, false, false, Kit.STEP)
 	assert_eq(Kit.count(puff, Events.MEGA_START), 1)
 	assert_true(puff.mega.is_active())
-	assert_eq(puff.mega.charge, 0.0)
-	assert_eq(puff.size.amount, 1.0)
+	assert_eq(puff.mega.charge.points, 0.0)
+	assert_almost_eq(puff.size.amount, 1.0, 0.01, "fully puffed as it starts")
 	assert_true(puff.is_big())
 
 
@@ -50,6 +49,18 @@ func test_mega_runs_out_and_hands_over_to_a_boost() -> void:
 	assert_gte(puff.boost.multiplier, Kit.num("puff.mega.end_mul"))
 
 
+func test_puff_shrinks_with_the_meter_and_comes_out_small() -> void:
+	var puff: PuffModel = Kit.model()
+	puff.start_mega()
+	Kit.run(puff, false, false, 2.0)
+	assert_almost_eq(puff.size.amount, puff.mega.share(), 0.0001, "the size follows the meter")
+	assert_lt(puff.size.amount, 0.6)
+	Kit.run_until(puff, false, false, 10.0, func() -> bool: return not puff.mega.is_active())
+	assert_true(puff.size.amount < 0.05, "he is small as Mega ends")
+	Kit.run(puff, false, false, 0.4)
+	assert_true(puff.is_small(), "and deflates normally after it")
+
+
 func test_mega_shrugs_off_hits() -> void:
 	var puff: PuffModel = Kit.model()
 	puff.start_mega()
@@ -66,13 +77,11 @@ func test_starting_mega_clears_the_jet_and_refills_o2() -> void:
 	assert_eq(puff.oxygen.level, puff.oxygen.capacity)
 
 
-func test_a_full_charge_waits_through_a_running_mega() -> void:
+func test_a_full_meter_waits_through_a_running_mega() -> void:
 	var puff: PuffModel = Kit.model()
-	var bubble: PackedFloat32Array = PackedFloat32Array([8.0])
 	puff.start_mega()
-	puff.mega.charge = Kit.num("puff.mega.full")
-	puff.gulp_bubbles([puff.centre()] as Array[Vector2], bubble, Kit.STEP)
+	puff.mega.charge.points = puff.mega.charge.cost()
+	Kit.run(puff, false, false, 1.0)
 	assert_eq(Kit.count(puff, Events.MEGA_START), 1, "no second Mega while one runs")
-	Kit.run_until(puff, false, false, 10.0, func() -> bool: return not puff.mega.is_active())
-	puff.gulp_bubbles([puff.centre()] as Array[Vector2], bubble, Kit.STEP)
-	assert_eq(Kit.count(puff, Events.MEGA_START), 2, "the waiting charge starts the next one on the next gulp")
+	Kit.run_until(puff, false, false, 10.0, func() -> bool: return Kit.count(puff, Events.MEGA_START) == 2)
+	assert_eq(Kit.count(puff, Events.MEGA_START), 2, "the waiting meter starts the next one when Mega ends")

@@ -9,6 +9,8 @@ from scipy import ndimage as nd
 NOISE = 2.0  # channel differences this small are background, not paint
 RIM = 6  # px from the opaque core where alpha also follows the nearest solid paint
 MIN_ALPHA = 0.02
+HALO_REACH = 3  # px from the solid paint where an edge pixel's colour is taken from that paint
+HALO_LIFT = 24.0  # an edge pixel this much brighter than the solid paint beside it is paper, not paint
 CLEAR = 0.15  # glass: alpha under this is a see-through gap; one enclosed by paint is a highlight
 LUMA = np.array([0.299, 0.587, 0.114], np.float32)
 
@@ -37,6 +39,42 @@ def background(full: np.ndarray, flat: float = 12.0, med: np.ndarray | None = No
         bare = np.abs(a - bg).max(axis=2) < 5
     zoom = (full.shape[0] / bg.shape[0], full.shape[1] / bg.shape[1], 1)
     return nd.zoom(bg, zoom, order=1)[: full.shape[0], : full.shape[1]]
+
+
+def decontaminate(rgba: np.ndarray) -> np.ndarray:
+    """Straight-alpha RGBA cut off a light sheet, cleaned of the white it was cut against: an edge pixel within
+    HALO_REACH of the solid paint that is paler than that paint (or paper white) takes the paint's colour and keeps its
+    alpha, so no pale fringe survives at the edge; every fully transparent pixel carries the nearest solid colour
+    instead of black or white, so Linear filtering and mipmaps pull in the neighbouring paint; and the faintest alpha
+    (a trace of the paper) is dropped, tightening the edge by about a pixel. Pieces with no solid body are left alone."""
+    alpha = rgba[..., 3].astype(np.float32)
+    rgb = rgba[..., :3].astype(np.float32)
+    # Paper-white specks left in the outermost pixels of the body are not solid paint (a stray one is dropped below,
+    # the rest take the paint beside).
+    inside = nd.distance_transform_edt(alpha >= 128.0)
+    speck = (alpha >= 128.0) & (inside <= HALO_REACH - 0.5) & (rgb.min(axis=2) > 215.0)
+    core = (alpha >= 230.0) & ~speck
+    if core.sum() < 64:
+        return rgba
+    dist, (iy, ix) = nd.distance_transform_edt(~core, return_indices=True)
+    near = rgb[iy, ix]
+    pale = (rgb @ LUMA) > (near @ LUMA) + HALO_LIFT
+    paper = rgb.min(axis=2) > 232.0
+    edge = ~core & (dist <= HALO_REACH) & (pale | paper)
+    out = rgba.copy()
+    out[edge, :3] = near[edge].round().astype(np.uint8)
+    clear = alpha < 1.0
+    out[clear, :3] = near[clear].round().astype(np.uint8)
+    beside = nd.uniform_filter(core.astype(np.float32), 3) * 9.0
+    out[speck & (beside < 4.5), 3] = 0
+    # Pale flecks farther out are loose paper, not paint.
+    loose = ~core & (dist > HALO_REACH) & (alpha > 0.0) & (rgb.min(axis=2) > 200.0)
+    out[loose, 3] = 0
+    out[loose, :3] = near[loose].round().astype(np.uint8)
+    faint = (alpha > 0.0) & (alpha < 14.0)
+    out[faint, 3] = 0
+    out[faint, :3] = near[faint].round().astype(np.uint8)
+    return out
 
 
 def is_dark(bg: np.ndarray) -> bool:
@@ -135,7 +173,8 @@ def matte(a: np.ndarray, bg: np.ndarray, mask: np.ndarray, solid_at: float, hole
     keep = core | (a_proj >= 0.98)
     colour[keep] = a[keep]
     colour[alpha == 0] = 0.0
-    return np.dstack([colour.clip(0, 255), alpha * 255.0]).round().astype(np.uint8)
+    out = np.dstack([colour.clip(0, 255), alpha * 255.0]).round().astype(np.uint8)
+    return out if dark else decontaminate(out)
 
 
 def glass(a: np.ndarray, bg: np.ndarray, mask: np.ndarray, full_at: float, from_d: float = 6.0,

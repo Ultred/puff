@@ -5,16 +5,18 @@ const Kit := preload("res://tests/core/puff/puff_kit.gd")
 
 var _puff: PuffModel
 var _stats: RunStats
+var _score: Score
 
 
 func before_each() -> void:
 	_puff = Kit.model()
 	_stats = RunStats.new()
+	_score = Score.new(Kit.tuning())
 
 
 func _take(kind: StringName) -> bool:
 	var pickup: Pickup = PickupRegistry.make(Kit.tuning(), kind, _puff.centre())
-	return pickup.try_take(_puff, Score.new(Kit.tuning()), _stats)
+	return pickup.try_take(_puff, _score, _stats)
 
 
 func test_the_o2_tank_fills_o2_to_the_top() -> void:
@@ -32,13 +34,16 @@ func test_the_shield_saves_exactly_one_hit_and_is_used_up() -> void:
 	assert_true(_puff.hit(), "the second hit ends the run")
 
 
-# RULES gap 4 is open, so shields don't stack: a second one only refreshes the bubble (its event says it was taken).
-func test_a_second_shield_does_not_stack() -> void:
+func test_a_second_shield_does_not_stack_but_refreshes_with_a_bonus() -> void:
 	assert_true(_take(&"shield"))
+	assert_eq(_score.bonus, 0.0, "the first shield pays nothing")
+	assert_eq(Kit.count(_puff, Events.SHIELD_BONUS), 0)
 	assert_true(_take(&"shield"))
-	assert_eq(Kit.count(_puff, Events.SHIELD_UP), 2)
+	assert_eq(Kit.count(_puff, Events.SHIELD_UP), 2, "the bubble refreshes")
+	assert_eq(Kit.count(_puff, Events.SHIELD_BONUS), 1)
+	assert_eq(_score.bonus, Kit.num("pickups.kinds.shield.bonus_points"), "flat points, not raised by FLOW")
 	assert_false(_puff.hit())
-	assert_true(_puff.hit(), "two shields saved two hits")
+	assert_true(_puff.hit(), "two shields still save only one hit")
 
 
 func test_mega_smashes_through_without_using_the_shield() -> void:

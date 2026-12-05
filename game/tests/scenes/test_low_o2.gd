@@ -34,7 +34,7 @@ func test_puff_gasps_while_o2_is_low() -> void:
 	assert_lt(pale.r / pale.b, calm.r / calm.b, "Puff should look paler and cooler while gasping")
 
 
-func test_the_screen_edges_pulse_red() -> void:
+func test_the_screen_edges_darken_and_clear_with_the_alarm() -> void:
 	var alarm := AlarmVignette.new()
 	add_child_autofree(alarm)
 	assert_false(alarm.visible, "the alarm shows before O2 is low")

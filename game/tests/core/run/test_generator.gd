@@ -75,7 +75,12 @@ func test_clams_leave_a_wider_gap_in_the_first_picks() -> void:
 			continue
 		var early: bool = group < int(gaps["early_until"])
 		seen[early] += 1
-		assert_eq(clams[group], float(gaps["early"] if early else gaps["then"]), "clam from pick %d" % group)
+		if early:
+			assert_eq(clams[group], float(gaps["early"]), "clam from pick %d" % group)
+		else:
+			# Later in a hot run the gap closes a little tighter, never below what a small Puff fits through.
+			assert_lte(clams[group], float(gaps["then"]), "clam from pick %d" % group)
+			assert_gte(clams[group], Kit.num("hazards.kinds.clam.heat_min_gap_floor"), "clam from pick %d" % group)
 	assert_gt(seen[true], 0, "the opening's clam")
 	assert_gt(seen[false], 0, "a later clam")
 

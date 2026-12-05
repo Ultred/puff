@@ -65,7 +65,8 @@ func _watch(dt: float, puff: PuffModel, field: HazardField) -> void:
 
 func _dive(puff: PuffModel, field: HazardField) -> void:
 	var top: float = field.surface_y - num("start_above")
-	beak_y = lerpf(top, field.surface_y + num("dive_depth"), minf(1.0, _t / num("dive_s")))
+	var dive_s: float = num("dive_s") * (1.0 - num("heat_dive_share") * heat(puff))
+	beak_y = lerpf(top, field.surface_y + num("dive_depth"), minf(1.0, _t / dive_s))
 	var beak: Vector2 = Vector2(x, beak_y)
 	var reach: float = _gap_to(puff.centre(), beak - Vector2(0.0, num("beak_up")), beak + Vector2(0.0, num("beak_down")))
 	if not _struck_puff and reach < puff.size.radius + num("reach"):

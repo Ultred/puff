@@ -96,6 +96,12 @@ func show_at(distance: float, flat: bool, rise: float, t: float) -> void:
 			DepthFx.sway_prop(child as Sprite2D, t)
 
 
+## Trails the painting along x by the layer's "speed_feel" smear_px at feel 1 (nothing for layers without one).
+func set_smear(feel: float) -> void:
+	if haze_material != null and spec.has("speed_feel"):
+		haze_material.set_shader_parameter(&"smear", float(spec["speed_feel"].get("smear_px", 0.0)) * feel)
+
+
 func set_haze(on: bool) -> void:
 	var all: Array[ShaderMaterial] = []
 	if haze_material != null:

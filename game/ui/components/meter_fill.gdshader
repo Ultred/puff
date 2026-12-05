@@ -14,7 +14,7 @@ uniform bool key_water = true;
 // A fill drawn over a dark tube hides its empty part instead of tinting it.
 uniform bool hide_empty = false;
 uniform vec4 empty_tint : source_color = vec4(0.16, 0.23, 0.29, 1.0);
-uniform vec4 warn_tint : source_color = vec4(0.91, 0.25, 0.16, 1.0);
+uniform vec4 pale_tint : source_color = vec4(0.81, 0.96, 1.0, 1.0);
 uniform float warn : hint_range(0.0, 1.0) = 0.0;
 uniform float flash : hint_range(0.0, 1.0) = 0.0;
 uniform float glow : hint_range(0.0, 1.0) = 0.0;
@@ -48,7 +48,8 @@ void fragment() {
 	float past = smoothstep(line - edge, line + edge, UV.x);
 	float past_ghost = smoothstep(ghost_line - edge, ghost_line + edge, UV.x);
 	float lum = dot(c.rgb, vec3(0.299, 0.587, 0.114));
-	vec3 shown = mix(c.rgb, warn_tint.rgb * (0.45 + 0.75 * lum), clamp(max(warn, flash), 0.0, 1.0) * m);
+	// Low air and hits brighten the water toward a pale white-cyan; nothing here goes red.
+	vec3 shown = mix(c.rgb, pale_tint.rgb * (0.7 + 0.5 * lum), clamp(max(warn, flash), 0.0, 1.0) * m);
 	float near = exp(-pow((UV.x - line) / glow_width, 2.0)) * (1.0 - past);
 	shown += vec3(0.55, 0.7, 0.8) * glow * near * m;
 	float foam_band = exp(-pow((UV.x - line + foam_w * 0.6) / foam_w, 2.0)) * (1.0 - past);

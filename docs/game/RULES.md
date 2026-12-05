@@ -30,11 +30,22 @@ Keyboard (testing): Up arrow = swim, Space = puff. Setting **Swap sides** mirror
 - Holding Puff near bubbles pulls them in; pull radius = 70 + 170 × size (70 → 240 px), × Big Gulp upgrade.
 - Each gulp plays a rising note (scale C5 → E6) and flies into the O₂ meter.
 - Each gulp gives +9 O₂.
-- **Overflow:** gulping at O₂ ≥ 90 sets O₂ to 100 and adds +12 to the Mega charge (100 starts Mega; a full charge waits through a running Mega and starts the next one on the next gulp).
+- **Overflow:** gulping at O₂ ≥ 90 sets O₂ to 100 and trickles +0.25 into the Mega meter (see Mega Puff).
 
 ## Mega Puff
-- Mega meter 0–100. When full, Puff overfills, turns giant and golden.
-- Let go: the extra air blasts Puff forward, smashing everything, shrinking back to small over about 4 s (−24/s while boosting). Hold Puff to save it (−4/s).
+- **The Mega meter is earned with skill** (the developer, 2026-12-05; overflow gulps refilled it almost at once). It fills from:
+  - a FLOW level-up: +1.4;
+  - a **perfect release**: a chain whose puff lasted at most 0.6 s and came at most 1.0 s after the previous release (the good rhythm): +0.7;
+  - getting past a warned hazard (each dodge or escape, the clam pearl included): +1;
+  - beating a hazard by bonking it: +0.8;
+  - an overflow gulp (O₂ ≥ 90): +0.2, a trickle.
+  - These are small because the events are frequent (the bot sim: about 0.4 FLOW level-ups, 0.5 hazards passed and 1.6 overflow gulps a second). Sim, 2026-12-05, seeds 1-100 (with the difficulty ramp): the first earned Mega at about 45 s (most runs that last a minute earn one by 60 s), about 1 earned Mega in a median 85-88 s run.
+- **Rising cost:** the 1st Mega the meter starts in a run needs 100, the 2nd 200, the 3rd and later 300; the meter shows progress toward the current cost. Megas from a power-up or the opening don't raise the cost and don't touch the meter.
+- A hit that lands (a warm-up hit or the one that ends the run) costs 25; a hit the Bubble Shield blocks costs nothing.
+- With no skilled fill for 8 s (the overflow trickle doesn't count) the meter leaks 2 per second, never below 0.
+- The meter doesn't fill, leak or drain during a running Mega. At 80% of the cost it is **almost full** (the HUD pulses); when it reaches the cost, Mega starts and the meter empties.
+- When Mega starts, Puff overfills, turns giant and golden.
+- Let go: the extra air blasts Puff forward, smashing everything, shrinking back to small over about 4 s (−24/s while boosting). Hold Puff to save it (−4/s). **Puff's size follows the meter** (the developer delegated, 2026-12-05): fully puffed at the start, small as it runs out, so the end is visible and a hazard right after Mega can be answered; after Mega he puffs and deflates normally.
 - Speed during Mega is ×1.7 + 0.8 × the meter left (so it falls 2.5 → 1.7, above the normal cap), ×0.7 while Puff is held; when it runs out it hands over to a normal boost (jet at least 1.5, speed multiplier at least 1.8).
 
 ## FLOW and FEVER
@@ -51,20 +62,26 @@ Few types, each with a clear warning; introduce, develop, twist; never more than
 
 | Obstacle | Answer | Numbers |
 |---|---|---|
-| Shark | Puff (bonk it) | Bounces off a big Puff; a smaller Puff that survives the hit (warm-up, Shield) also knocks it away |
+| Shark | Puff (bonk it) | Bounces off a big Puff; a smaller Puff that survives the hit (warm-up, Shield) also knocks it away; swims at 120 px/s, up to 240 in a hot run |
 | Moray eel | Puff (half a puff is enough) or boost past, or swim above | Red reach zone warns 0.75 s (1.1 s the first time), then lunges 200 px |
 | Seabird | Puff (it drops you) or stay deep | Triggers near the surface; shadow warns 0.8 s (1.25 s the first time) |
-| Tiger shark | Boost away (puffing won't scare it) | Chases at 1.62× speed; gives up after 9.5 s |
-| Giant clam | Stay small and aim for the pearl, or boost through | Closes over 1.6 s with a pearl target line; minimum gap 56 px (96 early) |
+| Tiger shark | Boost away (puffing won't scare it) | Chases at 1.62× speed (up to 1.87× in a hot run); gives up after 9.5 s |
+| Giant clam | Stay small and aim for the pearl, or boost through | Closes over 1.6 s with a pearl target line; minimum gap 56 px (96 early, down to 44 in a hot run); the jaws are drawn exactly at that gap and only drawn shut when it catches Puff |
 | Fishing net | Shrink or dodge | Small slips through |
 | Jellyfish | Dodge, or squeeze past small | Stings a Puff that isn't small; a small Puff slips past its tentacles (as in the prototype) |
 | Buried pearl | Boost low over glittering sand | A bonus, not a threat |
 
 **Opening** (every run, the tutorial): bubbles, pearls, net, bubbles, jellyfish, bubbles, shark, pearls, moray, bubbles, buried pearl, bird bait, bubbles, clam, Mega, bubbles, Shield, tiger shark. Then random, with combos such as moray + net, tiger + clam, bird + jellyfish.
 
+**Warn by time, not distance** (the developer, 2026-12-05): every hazard warns a fixed time before it can hit Puff, whatever the speed: 1.2 s by default (`warn_ahead_s` in data/hazards.json; the moray 0.75 s and the seabird 0.8 s, their own warning timers). The distance is that time at Puff's speed now (plus what the hazard closes itself and its reach), never nearer than the old pixel trigger, so slow play is unchanged. The clam warns by time but still starts closing at its old distance, so speed doesn't shut it early. Why: at top speed (about 1350-1800 px/s) the old distances gave the clam, net and jellyfish about 0.5 s on screen (sim, 2026-12-05: 405 clams, median 0.58 s on screen; the 37 that caught Puff appeared a median 108 px from his height, more than a small Puff can sink in that time).
+- **Off-screen warning:** a hazard that is warning but still past the right edge (fast play) shows the "!" marker at the right edge at its height, sliding in and gently pulsing; it hands over to the hazard's own warning as it comes into view.
+- **The run is placed in time too:** the generator keeps 1.7 s of travel placed ahead (at least 1360 px); a hazard pick never starts within 0.75 s of travel after the last one ends (a random one becomes a bubble set instead, a scripted one waits); a pick's own spacing (combos, rows of jellyfish) is laid out for 500 px/s and widens with speed; each encounter claims its warning time at Puff's speed (at least its old `lead_px`) for the encounter cap.
+
+**Difficulty ramp** (the developer delegated, 2026-12-05): after the opening a run heats up with distance, 0 at 9,000 px to full at 29,000 px (`generator.heat`). As it heats: a hazard pick that comes too soon is kept for the next pick instead of dropped (50% of the time cold, always when hot), so calm stretches get shorter; the gap between picks shrinks up to 50%; combo picks grow (+20 weight) and a shark + moray combo joins them; nets and jellyfish come less often (−7, −5), sharks, morays, clams and bird bait more (+6, +6, +4, +4) and tigers late (9); sharks swim up to twice as fast, tigers chase up to 1.87×, seabirds dive up to 35% faster, clams close to 44 px. Warnings and the 0.75 s spacing stay as they are. Target, bot sim: a median run of 60-90 s, no hazard more than about 35% of deaths, 40-80 pearls in a good run, about one earned Mega by 60 s.
+
 **Encounter cap:** at most 3 encounters at once (a pick's hazards count as one; warning, active, or due to start soon). A random pick that would make a 4th becomes a bubble set instead; the seabird and the tiger shark wait for room before they warn.
 
-**Fairness invariants (tested):** every hazard warns before it can hit; every combo the generator makes has an answer; the encounter cap holds.
+**Fairness invariants (tested):** every hazard warns before it can hit, and at top speed (FEVER at full FLOW, the boost cap or a Mega dash) at least its `warn_ahead_s` before; every combo the generator makes has an answer; the encounter cap holds.
 
 ## Bubbles
 - Sets of bubbles, radius 8–11 px, in a **formation** (below); the first set is a straight line at mid-height, 1080 px in (the opening's first pick). Bubble sets are placed only by the generator, as its "bubbles" picks (gap scale 0.8 of the pick gap).
@@ -75,7 +92,7 @@ Few types, each with a clear warning; introduce, develop, twist; never more than
 | Power-up | Effect |
 |---|---|
 | O₂ Tank | Refills O₂ |
-| Bubble Shield | Saves you from one hit |
+| Bubble Shield | Saves you from one hit. Shields don't stack: one taken while shielded refreshes the bubble and gives +5 flat points and a "BONUS!" |
 | Mega | Triggers Mega Puff (scripted in the opening) |
 
 Taken by touch (within Puff's radius + 18 px).
@@ -86,7 +103,7 @@ Taken by touch (within Puff's radius + 18 px).
 - **Clam pearl:** getting 50 px past an open clam's centre without it shutting on you earns an award of 4, one pearl and one escape. A Mega smash gives the award only.
 - **Buried pearl:** found when Puff is within 44 px of it along the run, no higher than 75 px above the sand plus its radius, and boosting (jet over 0.3) or in a let-go Mega: an award of 8 and one pearl.
 - Earnings target: an early run about 10–25, a good run 40–80+.
-- Pick weights (`data/generator.json`): pearl trails 2 (prototype 6), buried pearls 4 (8), bird bait 4 (7), so the bot, which collects nearly everything, earns about 25 by 30 s and 46 per run (sim, 2026-12-05, seeds 1-100; 32 and 56 before); a real player earns fewer.
+- Pick weights (`data/generator.json`): pearl trails 10 (prototype 6), buried pearls 6 (8), bird bait 4 (7, +4 in a hot run), so the bot, which collects nearly everything, earns about 40 per run (median, sim 2026-12-05, seeds 1-100, runs a median 85-88 s); a real player earns fewer.
 
 ## Score
 Ported from the prototype as it is (`data/score.json`).
@@ -95,7 +112,7 @@ Ported from the prototype as it is (`data/score.json`).
 - **Awards** (beating a hazard, a clam or buried pearl): the points × (1 + 0.5 × FLOW level), rounded. Earned while the multiplier is over 1.6 or in Mega, an award also steps FLOW up.
 - **Flat points**, not raised by FLOW: a trail pearl +2, smashing a net or jellyfish in Mega +2.
 - **Full set:** see Bubbles.
-- **Run stats** (game-over card and records): bonks, dodges, escapes, pearls, metres and Megas (every Mega start, from a power-up, a full charge or the opening).
+- **Run stats** (game-over card and records): bonks, dodges, escapes, pearls, metres and Megas (every Mega start, from a power-up, a full Mega meter or the opening).
 
 ## Crab Shack (permanent)
 | Skin | Price |
@@ -150,10 +167,8 @@ Settings (sound, haptics, swap sides, screen shake, hints, warm-up), records (be
 1. **Skins:** the prototype unlocks skins by score; the design doc now sells them for pearls. Plan: pearls, per the design doc.
 2. **Blitz race rules:** how long a race lasts, what "ahead" means (distance at the end, or never passed), what losing costs, and the bonus size.
 3. **Great Reef Race:** at what distance, and is it a separate mode or a milestone inside a normal run?
-4. **Revive ad vs warm-up and shields:** where does a revived Puff restart, with how much O₂, and does Bubble Shield stack with Rice Ball Shield?
+4. **Revive ad vs warm-up:** where does a revived Puff restart, and with how much O₂? (Shields never stack; see Power-ups.)
 5. **Lucky Fortune and Lucky Shell:** Lucky Shell adds pearl spawns, Lucky Fortune doubles pearls collected; do both apply (they multiply)?
 6. **Soy Sauce Magnet:** pull radius, and does it pull buried pearls?
 7. **Chef's Specials before every run** could slow "Again"; show it only once the player can afford one?
 8. **Chef's Specials and the run start:** Specials are offered before a run; the chase plays after START. Does buying from the Chef right before he chases Puff need a joke to explain it (e.g. he sells from his boat)?
-9. **Mega's end size:** the design doc and the Mega section say Puff shrinks "to small over about 4 s", but the prototype's formulas (and the code) keep Puff fully puffed all through Mega (`S.a=1` each step) and only the overfill radius shrinks over ~4 s; after Mega he deflates normally (~0.5 s to big-to-small threshold). Keep the prototype's behaviour, or shrink Puff with the meter?
-10. **Net and jellyfish warning:** the prototype has none, and at top speed (about 1500 px/s) they are on screen about 0.5 s. An off-screen cue (an arrow or edge flash) would need a new UI element; the developer decides.

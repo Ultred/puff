@@ -1,6 +1,6 @@
 extends Control
 ## Shows the HUD over a stand-in reef with fake values that move, so its look and motion can be checked on the PC.
-## O2 drains into the low zone to show the bar flash and the red edge pulse; status words pop over the stand-in Puff.
+## O2 drains into the low zone to show the bar brighten and the navy edge; status words pop over the stand-in Puff.
 
 const PUFF_RADIUS := 30.0
 const STATUS_KEYS: Array[String] = ["boost", "bonk", "fast", "shield"]

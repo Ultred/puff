@@ -1,0 +1,25 @@
+{
+  "about": "The speed feel (docs/research/power-meters-and-speed-feel.md): one value 0..1 from the run (FEVER on, Mega dash, boosting near top speed) scales edge speed lines, the far world's smear and stretch, stretched particles (scenes/fx/speed_feel.gd). Puff, hazards, pickups and the HUD are never touched. Shake is a short pulse (FEVER start, Mega start, Mega smash: data/cues.json 'shake'), on the play layer only.",
+  "feel": {
+    "fever": 0.75,
+    "mega": 1.0,
+    "boost": 0.7,
+    "boost_from": 0.35,
+    "rise_per_s": 3.0,
+    "fall_per_s": 1.4
+  },
+  "shake": {"px": 4.0, "s": 0.12, "hz": 40.0},
+  "edge_streaks": {
+    "note": "The painted speed streaks (art/approved/sprites/speed_streaks.png, head on the right), one picked at random per streak; flip mirrors them so the head leads the way they rush (left).",
+    "pieces": ["vfx.speed_streak_0", "vfx.speed_streak_1", "vfx.speed_streak_2", "vfx.speed_streak_3",
+      "vfx.speed_streak_4", "vfx.speed_streak_5", "vfx.speed_streak_6", "vfx.speed_streak_7"],
+    "flip": true,
+    "seed": 17,
+    "count": 28,
+    "band": 0.18,
+    "length_px": [120, 300],
+    "speed_px_s": [900, 1700],
+    "alpha": 0.8,
+    "tint": [0.85, 0.97, 1.0]
+  }
+}

@@ -3,7 +3,7 @@
   "ink": "ink",
   "outline_px": 2,
   "lost_alpha": 0.3,
-  "marker": { "edge_px": 26, "size_px": 18, "color": "warn", "ink": "sticker", "pulse_per_s": 6 },
+  "marker": { "edge_px": 26, "size_px": 18, "color": "warn", "ink": "sticker", "pulse_per_s": 6, "slide_px": 48, "slide_s": 0.25 },
   "squash": { "freq": 22, "damping": 0.35, "kick": 7 },
   "bubble": { "art": "pickups.bubbles", "crop_px": [163, 17, 187, 187], "radius_share": 0.95 },
   "hazards": {
@@ -26,8 +26,8 @@
     },
     "seabird": {
       "contact_shadow": false,
-      "shadow": { "art": "hazards.seagull_shadow", "size_px": [130, 0] },
-      "bird": { "art": "hazards.seagull", "size_px": [120, 0], "flip": true, "pivot_at": [0.705, 0.96] },
+      "shadow": { "art": "hazards.seagull_shadow", "size_px": [95, 0] },
+      "bird": { "art": "hazards.seagull", "size_px": [88, 0], "flip": true, "pivot_at": [0.705, 0.96] },
       "shadow_dy": 24, "shadow_shade": 0.35, "shadow_from": 0.3, "shadow_fade_s": 0.35, "dive_turn_deg": -15
     },
     "tiger": {

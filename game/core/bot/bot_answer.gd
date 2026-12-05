@@ -11,12 +11,13 @@ func _init(tuning: TuningData, params: Dictionary) -> void:
 	_params = params
 
 
-## Whether the bot is dealing with this hazard now: it warns or can hit, or ("on_screen") it is placed and in view.
-func relevant(hazard: Hazard, puff: PuffModel, field: HazardField) -> bool:
+## Whether the bot is dealing with this hazard now: it warns or can hit, or it is placed and Puff reaches it within
+## "notice_s" seconds (time to line up for one that must be met at the right height and size).
+func relevant(hazard: Hazard, puff: PuffModel, _field: HazardField) -> bool:
 	if hazard.threatens() or hazard.can_hit():
 		return true
-	var in_view: bool = hazard.x - puff.distance < field.width and hazard.group > 0
-	return bool(_params.get("on_screen", false)) and hazard.phase == Hazard.Phase.WAIT and in_view
+	var placed: bool = hazard.group > 0 and hazard.phase == Hazard.Phase.WAIT
+	return placed and eta(hazard, puff) < float(_params.get("notice_s", 0.0))
 
 
 ## What it asks of the bot this step; `aim` is this encounter's aiming error in px.

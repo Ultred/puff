@@ -116,77 +116,77 @@
       {
         "texture": "res://assets/vfx/water_boost_trail_0.png",
         "size": [
-          506,
-          318
+          530,
+          331
         ],
         "pivot": [
-          252.5,
-          161.0
+          258.5,
+          159.0
         ],
         "source_rect": [
-          19,
-          201,
-          525,
-          519
+          13,
+          203,
+          543,
+          534
         ]
       },
       {
         "texture": "res://assets/vfx/water_boost_trail_1.png",
         "size": [
-          519,
-          326
+          537,
+          357
         ],
         "pivot": [
-          256.5,
-          166.0
+          268.5,
+          174.0
         ],
         "source_rect": [
-          558,
-          196,
-          1077,
-          522
+          546,
+          188,
+          1083,
+          545
         ]
       },
       {
         "texture": "res://assets/vfx/water_boost_trail_2.png",
         "size": [
-          518,
-          338
+          540,
+          365
         ],
         "pivot": [
-          254.5,
-          164.0
+          269.5,
+          191.0
         ],
         "source_rect": [
-          1103,
-          198,
-          1621,
+          1088,
+          171,
+          1628,
           536
         ]
       },
       {
         "texture": "res://assets/vfx/water_boost_trail_3.png",
         "size": [
-          513,
-          329
+          541,
+          376
         ],
         "pivot": [
-          249.5,
-          169.0
+          269.5,
+          188.0
         ],
         "source_rect": [
-          1651,
-          193,
-          2164,
-          522
+          1631,
+          174,
+          2172,
+          550
         ]
       }
     ],
     "fps": 11,
     "loop": true,
     "size": [
-      515,
-      327
+      538,
+      361
     ]
   },
   "mega_powerup": {

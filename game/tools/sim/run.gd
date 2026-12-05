@@ -14,6 +14,11 @@ func _init() -> void:
 	var seconds: Array[float] = []
 	var pearls: Array[float] = []
 	var scores: Array[float] = []
+	var megas: Array[float] = []
+	var earned: Array[float] = []
+	var first_earned: Array[float] = []
+	var earned_by_60: int = 0
+	var lasted_60: int = 0
 	var deaths: Dictionary[String, int] = {}
 	for i: int in args["runs"]:
 		var result: Dictionary = BotRun.play(tuning, int(args["seed"]) + i, cap_s)
@@ -21,6 +26,14 @@ func _init() -> void:
 		seconds.append(result["seconds"])
 		pearls.append(result["pearls"])
 		scores.append(result["score"])
+		megas.append(result["megas"])
+		earned.append(result["earned_megas"])
+		if result["seconds"] >= 60.0:
+			lasted_60 += 1
+		if result["first_earned_s"] >= 0.0:
+			first_earned.append(result["first_earned_s"])
+			if result["first_earned_s"] <= 60.0:
+				earned_by_60 += 1
 		deaths[result["end"]] = deaths.get(result["end"], 0) + 1
 	print("Puff sim: %d runs from seed %d, %d Hz, capped at %d s" % [
 		args["runs"], args["seed"], tuning.whole("run.step_hz"), cap_s])
@@ -28,6 +41,11 @@ func _init() -> void:
 	print(_row("run length s", seconds))
 	print(_row("pearls", pearls))
 	print(_row("score", scores))
+	print(_row("megas", megas))
+	print(_row("meter megas", earned))
+	print(_row("1st meter s", first_earned))
+	print("meter Mega by 60 s: %d runs (%d lasted 60 s, %d ever earned one)" % [
+		earned_by_60, lasted_60, first_earned.size()])
 	print("hit the cap: %d" % deaths.get(BotRun.END_CAP, 0))
 	deaths.erase(BotRun.END_CAP)
 	var ends: PackedStringArray = []

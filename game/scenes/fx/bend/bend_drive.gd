@@ -48,6 +48,8 @@ var idle: BendIdle
 
 var _cfg: Dictionary
 var _slots: Array = []
+## One spring per fin slot: the fin follows its stroke with a little lag and overshoot, as a solid fin would.
+var _fin_follow: Array[Spring] = []
 var _tail: Spring
 var _cheek: Spring
 var _wave: Spring
@@ -62,6 +64,8 @@ func _init(cfg: Dictionary) -> void:
 	_cfg = cfg
 	_slots = (cfg["fins"]["slots"] as Dictionary).keys()
 	fin_angles.resize(_slots.size())
+	for _slot: Variant in _slots:
+		_fin_follow.append(Spring.new(cfg["fins"]["follow"], 0.0))
 	_tail = Spring.new(cfg["tail"]["spring"], 0.0)
 	_cheek = Spring.new(cfg["cheek"]["spring"], 0.0)
 	_wave = Spring.new(cfg["wave"]["spring"], 0.0)
@@ -77,6 +81,8 @@ func slot_index(slot: String) -> int:
 ## Everything back to rest with phases at 0 (a new run); the seed makes the pulses and drifts repeat.
 func reset(seed_offset: int = 0) -> void:
 	for spring: Spring in [_tail, _cheek, _wave]:
+		spring.settle(0.0)
+	for spring: Spring in _fin_follow:
 		spring.settle(0.0)
 	_tail_phase = 0.0
 	_fin_phase = 0.0
@@ -159,4 +165,6 @@ func _step_fins(v: Values, heavy: float, dt: float) -> void:
 	for i: int in _slots.size():
 		var slot: Dictionary = fins["slots"][_slots[i]]
 		var beat: float = amp * float(slot["amp"]) * sin(_fin_phase * float(slot["rate"]) + float(slot["phase"]))
-		fin_angles[i] = deg_to_rad(beat + float(slot["fold"]) * float(fins["fold_deg"]) * v.boost)
+		_fin_follow[i].target = beat + float(slot["fold"]) * float(fins["fold_deg"]) * v.boost
+		_fin_follow[i].step(dt)
+		fin_angles[i] = deg_to_rad(_fin_follow[i].value)

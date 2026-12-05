@@ -22,7 +22,7 @@
     "gulp": { "art": "vfx.gulp_burst", "size_px": 20, "size_r": 0.6, "at_r": [1.0, 0], "follow": true, "life_s": 0.3, "fade_s": 0.15, "from": 0.5, "grow": 1.1, "alpha": 0.9 },
     "jet": { "art": "vfx.air_jet", "size_px": 40, "size_r": 1.6, "at_r": [-1.0, 0], "follow": true, "behind": true, "life_s": 0.35, "fade_s": 0.2, "from": 0.7, "grow": 1.1 },
     "mega_powerup": { "anim": "vfx.mega_powerup", "size_px": 20, "size_r": 3.2, "follow": true, "behind": true, "life_s": 0.5, "fade_s": 0.12, "from": 1.0, "grow": 1.15, "cue": "mega_burst", "cue_frame": 2 },
-    "sand": { "art": "vfx.sand_puff", "size_px": 40, "size_r": 1.4, "at_r": [0, 0.8], "life_s": 0.5, "fade_s": 0.3, "from": 0.7, "grow": 1.15 },
+    "sand": { "art": "vfx.sand_puff", "size_px": 40, "size_r": 2.4, "at_r": [0, 0.5], "behind": true, "life_s": 0.5, "fade_s": 0.3, "from": 0.7, "grow": 1.15 },
     "dizzy": { "art": "vfx.dizzy", "size_px": 36, "size_r": 0.9, "at_r": [0, -1.3], "follow": true, "life_s": 2.5, "fade_s": 0.6, "from": 0.5, "grow": 1.0 },
     "zap": { "art": "vfx.jelly_zap", "size_px": 40, "size_r": 1.4, "follow": true, "behind": true, "life_s": 0.5, "fade_s": 0.25, "from": 0.8, "grow": 1.1, "alpha": 0.9 },
     "splash": { "art": "vfx.splash", "size_px": 90, "at_px": [0, -20], "life_s": 0.5, "fade_s": 0.25, "from": 0.6, "grow": 1.1 },

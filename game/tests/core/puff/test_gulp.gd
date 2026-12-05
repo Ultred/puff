@@ -1,5 +1,5 @@
 extends GutTest
-## A puffing Puff pulls nearby bubbles in, wider the bigger it is; gulps refill O2, and near full charge Mega.
+## A puffing Puff pulls nearby bubbles in, wider the bigger it is; gulps refill O2, and near full O2 a trickle into the Mega meter.
 
 const Kit := preload("res://tests/core/puff/puff_kit.gd")
 
@@ -57,15 +57,15 @@ func test_gulp_refills_o2() -> void:
 	puff.oxygen.level = 50.0
 	puff.gulp_bubbles([puff.centre()] as Array[Vector2], PackedFloat32Array([8.0]), Kit.STEP)
 	assert_almost_eq(puff.oxygen.level, 50.0 + Kit.num("puff.gulp.o2"), 0.0001)
-	assert_eq(puff.mega.charge, 0.0)
+	assert_eq(puff.mega.charge.points, 0.0)
 
 
-func test_overflow_fills_the_mega_charge() -> void:
+func test_overflow_only_trickles_into_the_mega_meter() -> void:
 	var puff: PuffModel = Kit.model()
 	puff.oxygen.level = Kit.num("puff.gulp.overflow_at")
 	puff.gulp_bubbles([puff.centre()] as Array[Vector2], PackedFloat32Array([8.0]), Kit.STEP)
 	assert_eq(puff.oxygen.level, Kit.num("puff.oxygen.capacity"))
-	assert_eq(puff.mega.charge, Kit.num("puff.gulp.overflow_charge"))
+	assert_eq(puff.mega.charge.points, Kit.num("puff.mega.meter.fill.overflow"))
 	assert_true(puff.events.back()[&"overflow"])
 
 

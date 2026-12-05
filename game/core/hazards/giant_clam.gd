@@ -15,6 +15,7 @@ var floor_y: float = 0.0
 var _t: float = 0.0
 var _shut: bool = false
 var _done: bool = false
+var _base_min_gap: float = 0.0
 
 
 func _configure(args: Dictionary, field: HazardField, _rng: RandomNumberGenerator) -> void:
@@ -22,12 +23,19 @@ func _configure(args: Dictionary, field: HazardField, _rng: RandomNumberGenerato
 	surface_y = field.surface_y
 	floor_y = field.floor_at(x)
 	min_gap = float(args.get("min_gap", num("min_gap")))
+	_base_min_gap = min_gap
 	gap = num("open_gap")
 
 
 func step(dt: float, puff: PuffModel, field: HazardField) -> void:
 	var sx: float = _screen_x(puff)
 	var ahead: float = puff.ramp.at(puff.distance) * num("trigger_mul") * num("trigger_boost") + num("trigger_px")
+	# It warns by time (in sight or not), but still starts closing at its old distance, so speed doesn't shut it early.
+	if phase == Phase.WAIT and sx - puff.puff_x < warn_distance(puff, ahead, 0.0, num("half_width")):
+		_warn(field)
+	# Hotter runs close it a little tighter, never below what a small Puff fits through.
+	if not closing:
+		min_gap = maxf(num("heat_min_gap_floor"), _base_min_gap - num("heat_min_gap_cut") * heat(puff))
 	if not closing and sx - puff.puff_x < ahead:
 		closing = true
 		_t = 0.0
@@ -39,7 +47,7 @@ func step(dt: float, puff: PuffModel, field: HazardField) -> void:
 			_shut = true
 			_strike(field)
 	var inside: bool = not _done and absf(sx - puff.puff_x) < num("half_width")
-	if closing and not _done:
+	if phase != Phase.WAIT and not _done:
 		phase = Phase.ACTIVE if inside else Phase.WARN
 	if inside:
 		_pass_between(puff, field)

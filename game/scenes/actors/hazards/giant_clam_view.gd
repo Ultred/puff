@@ -3,11 +3,12 @@ extends HazardView
 ## The giant clam's rule drawn as the Chef's trap (data "trap": cut pieces in assets/hazards/anim/anims.json): two
 ## wooden jaws placed by the core's live gap, the top jaw's teeth on its top edge and the bottom jaw's on its bottom
 ## edge. The top jaw is one of several drawings of it dropping (the manifest's "closing"), picked and dissolved by the
-## live gap; once the gap is at its minimum the in-betweens with the teeth overlapping ("approach") play, then the
-## snap. Each jaw is part of a solid cage: cap at the surface + whole cage sections + top jaw; bottom jaw + sections
-## + foot in the sand. The sections hang from the jaws, so they slide with them as the gap closes. When it shuts,
-## the snapped pair takes the jaws' place with a small shake, then the bounce, then it holds shut. Darkened once
-## smashed; while it closes, a dashed line leads to the pearl inside.
+## live gap, so what is drawn is exactly what hits: at its minimum the jaws stay that far apart (with a small shake)
+## and a small Puff threads them. Only when it catches Puff do the in-betweens with the teeth overlapping ("approach")
+## play, then the snapped pair with a small shake, the bounce, and it holds shut. Each jaw is part of a solid cage:
+## cap at the surface + whole cage sections + top jaw; bottom jaw + sections + foot in the sand. The sections hang
+## from the jaws, so they slide with them as the gap closes. Darkened once smashed; while it closes, a dashed line
+## leads to the pearl inside.
 
 var clam: GiantClam:
 	get:
@@ -28,6 +29,7 @@ var _bottom: Sprite2D
 var _approach: Array[Sprite2D] = []
 var _snaps: Array[Sprite2D] = []
 var _shut_t: float = -1.0
+var _strike_t: float = -1.0
 
 
 func _build() -> void:
@@ -90,17 +92,24 @@ func _animate(dt: float) -> void:
 	if not _rig.visible:
 		return
 	_rig.modulate = Color.WHITE.darkened(look("smashed_dark")) if clam.smashed else Color.WHITE
-	if _shut_t < 0.0 and clam.closing and clam.gap <= clam.min_gap:
+	# It is drawn shut only when it really caught Puff; a Mega smash shows its own drawing instead.
+	if _shut_t < 0.0 and clam.smashed and clam.beaten != &"smash":
 		_shut_t = 0.0
-	var joins: Vector2 = _show_jaws() if _shut_t < 0.0 else _show_snap(dt)
+	if _strike_t < 0.0 and clam.closing and clam.gap <= clam.min_gap:
+		_strike_t = 0.0
+	var joins: Vector2 = _show_jaws(dt) if _shut_t < 0.0 else _show_snap(dt)
 	if _top_cage != null:
 		_show_cage(joins)
 
 
 ## The open jaws on the gap's edges, the top one drawn as the pose the gap's share picks (a pose holds, then dissolves
-## into the next over look("pose_blend") of the way); returns the rows (view space) where the top cage ends and the
-## bottom one starts.
-func _show_jaws() -> Vector2:
+## into the next over look("pose_blend") of the way), shaking a moment as it reaches its minimum; returns the rows
+## (view space) where the top cage ends and the bottom one starts.
+func _show_jaws(dt: float) -> Vector2:
+	_rig.position.x = 0.0
+	if _strike_t >= 0.0:
+		_strike_t += dt
+		_rig.position.x = _shake(_strike_t)
 	var half: float = clam.gap * 0.5
 	var open_share: float = clampf((clam.gap - clam.min_gap) / (clam.num("open_gap") - clam.min_gap), 0.0, 1.0)
 	var at: float = (1.0 - open_share) * float(_tops.size() - 1)
@@ -133,10 +142,16 @@ func _show_snap(dt: float) -> Vector2:
 	var t: float = _shut_t - lead
 	var snap_s: float = look("snap_s")
 	var pick: int = 1 if t >= snap_s and t < snap_s + look("bounce_s") else 0
-	var shake: float = 0.0
-	if t < snap_s:
-		shake = sin(t * TAU * look("shake_hz")) * look("shake_px") * (1.0 - t / snap_s)
-	return _show_pose(_snaps, _trap["snap"], pick, shake)
+	_rig.position.x = 0.0
+	return _show_pose(_snaps, _trap["snap"], pick, _shake(t))
+
+
+# A sideways shake that dies away over snap_s.
+func _shake(t: float) -> float:
+	var snap_s: float = look("snap_s")
+	if t >= snap_s:
+		return 0.0
+	return sin(t * TAU * look("shake_hz")) * look("shake_px") * (1.0 - t / snap_s)
 
 
 func _hide_open_jaws() -> void:

@@ -3,8 +3,9 @@ extends TextureRect
 ## A meter on the kit's own bar art: the O2 bar (wood board, blue water, ticks) or the thin gold Mega bar.
 ## meter_fill.gdshader shows the fill by amount over the bar's fill span and tints the rest to the empty colour.
 ## Value is 0..1 (the target): a drop snaps the fill and leaves a lighter ghost chunk that catches up after a moment,
-## a rise eases the fill up. The alarm pulses the water red softly; flash_hit() flashes it, flash_glow() brightens
-## the fill's edge, slosh_target sets how much the water's edge wobbles. Numbers: data/theme.json "o2_life".
+## a rise eases the fill up. The alarm brightens the water to a pale white-cyan; flash_hit() flashes it white,
+## flash_glow() brightens the fill's edge, slosh_target sets how much the water's edge wobbles. Numbers: data/theme.json
+## "o2_life".
 
 ## The value dropped / rose by `amount` (a share of the bar), enough to be a hit / a gulp.
 signal dropped(amount: float)
@@ -69,7 +70,7 @@ func _ready() -> void:
 	_shader.set_shader_parameter(&"key_water", key_water)
 	_shader.set_shader_parameter(&"hide_empty", hide_empty)
 	_shader.set_shader_parameter(&"empty_tint", UiTokens.color(empty_color))
-	_shader.set_shader_parameter(&"warn_tint", UiTokens.color(&"warn"))
+	_shader.set_shader_parameter(&"pale_tint", UiTokens.color(&"air_pale"))
 	_shader.set_shader_parameter(&"ghost_lighten", UiTokens.num("o2_life.ghost_lighten"))
 	_shader.set_shader_parameter(&"glow_width", UiTokens.num("o2_life.glow_width"))
 	_shader.set_shader_parameter(&"slosh_speed", UiTokens.num("o2_life.slosh_speed"))
@@ -87,7 +88,7 @@ func set_alarm(on: bool) -> void:
 	_clock = 0.0
 
 
-## A quick red flash on the water (a hit).
+## A quick white flash on the water (a hit).
 func flash_hit() -> void:
 	_flash = UiTokens.num("o2_life.flash_amount")
 

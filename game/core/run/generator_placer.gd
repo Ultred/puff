@@ -6,12 +6,14 @@ extends RefCounted
 var _tuning: TuningData
 var _patterns: Dictionary
 var _rng: RandomNumberGenerator
+var _combo_ref: float
 
 
 func _init(tuning: TuningData, rng: RandomNumberGenerator) -> void:
 	_tuning = tuning
 	_patterns = tuning.table("generator.patterns")
 	_rng = rng
+	_combo_ref = tuning.num("generator.combo_ref_px_per_s")
 
 
 ## A combo pattern ("one_of") becomes one of its patterns; any other stays itself.
@@ -31,26 +33,33 @@ func marks(pattern: StringName) -> Array:
 	return _def(pattern).get("marks", [])
 
 
+## How much a pick's own spacing (dx, dx_step, after) widens at `speed`: it is laid out for combo_ref_px_per_s, so
+## faster play keeps the same seconds between its hazards.
+func stretch(speed: float) -> float:
+	return maxf(1.0, speed / _combo_ref)
+
+
 ## Places the pattern for pick `number` (1-based) into the two lists; returns the extra room it needs after it.
 ## `formation` (from the opening) replaces the pattern's own pickup shape when not empty.
 func place(pattern: StringName, x: float, number: int, formation: String, field: HazardField,
-		hazards: Array[Hazard], requests: Array[Dictionary]) -> float:
+		hazards: Array[Hazard], requests: Array[Dictionary], widen: float = 1.0) -> float:
 	var def: Dictionary = _def(pattern)
 	for spec: Dictionary in def["place"]:
 		if spec.has("when_over") and number <= int(spec["when_over"]):
 			continue
-		_place_one(spec, x, number, formation, field, hazards, requests)
+		_place_one(spec, x, number, formation, field, hazards, requests, widen)
 	return float(def.get("after", 0.0)) + float(def.get("after_per_hazard", 0.0)) * hazards.size()
 
 
 func _place_one(spec: Dictionary, x: float, number: int, formation: String, field: HazardField,
-		hazards: Array[Hazard], requests: Array[Dictionary]) -> void:
-	var start: float = x + float(GeneratorValues.resolve(spec.get("dx", 0.0), number, _rng))
+		hazards: Array[Hazard], requests: Array[Dictionary], widen: float) -> void:
+	var start: float = x + float(GeneratorValues.resolve(spec.get("dx", 0.0), number, _rng)) * widen
 	var count: int = int(GeneratorValues.resolve(spec.get("count", 1), number, _rng))
 	var args: Dictionary = GeneratorValues.resolve_all(spec.get("args", {}), number, _rng)
 	var members: Array[Dictionary] = _members(spec, count, number)
 	for i: int in count:
-		var at_x: float = start + i * float(GeneratorValues.resolve(spec.get("dx_step", 0.0), number, _rng))
+		var step: float = float(GeneratorValues.resolve(spec.get("dx_step", 0.0), number, _rng))
+		var at_x: float = start + i * step * widen
 		var member: Dictionary = args.duplicate()
 		member.merge(members[i], true)
 		if spec.has("hazard"):

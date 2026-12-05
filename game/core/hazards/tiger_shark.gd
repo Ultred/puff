@@ -41,7 +41,7 @@ func _wait(puff: PuffModel, field: HazardField) -> void:
 	if phase == Phase.GONE or _screen_x(puff) >= field.width + num("trigger_px") or field.live(kind, self) > 0:
 		return
 	# A chase runs for seconds, so it only starts when what is already placed ahead leaves it room.
-	if not field.has_room(puff, field.planned_ahead_px, self):
+	if not field.has_room(puff, field.planned_ahead(puff), self):
 		return
 	screen_x = num("start_x")
 	x = puff.distance + screen_x
@@ -53,7 +53,8 @@ func _wait(puff: PuffModel, field: HazardField) -> void:
 
 
 func _chase(dt: float, puff: PuffModel, field: HazardField) -> void:
-	screen_x += (puff.ramp.at(puff.distance) * num("chase_mul") - puff.speed) * dt
+	var chase: float = num("chase_mul") + num("heat_chase_mul") * heat(puff)
+	screen_x += (puff.ramp.at(puff.distance) * chase - puff.speed) * dt
 	y = lerpf(y, puff.swim.y, minf(1.0, dt * num("follow_per_s")))
 	var close: bool = screen_x > puff.puff_x - puff.size.radius * num("reach_share")
 	if close and absf(y - puff.swim.y) < puff.size.radius + num("reach_y"):

@@ -9,7 +9,7 @@ game/
   autoload/        the only globals: Services, Router, Tuning, Strings (one job each, nothing else)
   core/            pure rules: RefCounted + class_name, no nodes, input, rendering or files
     shared/        Rng, Events (the event list), Curve and Range helpers, Ids
-    puff/          PuffModel (size, O₂, speed, swim), Boost, Mega, Flow, WarmUp
+    puff/          PuffModel (size, O₂, speed, swim), Boost, Mega and its earned meter (MegaCharge), Flow, WarmUp
     run/           RunState, RunClock (fixed step), SpeedRamp, Generator, Opening, Score
     hazards/       one file per hazard (shark.gd, moray.gd, ...) + HazardRegistry
     pickups/       bubbles, power-ups, pearls (trail, clam, buried) + PickupRegistry
@@ -60,6 +60,7 @@ tools/             Python for the repo: rules_check.py (run by check.py), releas
 | A screen | `ui/screens/<name>/` | Built from `ui/components/` and `ui/theme/`; registered in `Router`. |
 | A Puff pose or expression | `art/approved/sprites/` → `art/sprites/cut_sprites.py` | Always a whole ChatGPT drawing used whole: cut it as an anim in `cut_sprites.py`, measure its bend rig with `art/sprites/bend_rigs.py` (the face is kept rigid) and bake `tools/bend_weights.gd`, then name it in `data/puff_rig.json` ("poses.swaps": the motion values that show it). Code never cuts, moves or pastes eyes, brows or mouths. |
 | An effect | `data/fx.json` | A cut piece (`art`) or a strip played as a frame animation (`anim`, a sheet in `art/approved/cut_assets.py` with an `anim` entry, written to `assets/vfx/anims.json`); fired by an event or held while rig motion values are up. |
+| A speed cue (lines, smear, stretch, shake) | `data/speed_feel.json`, a layer's `speed_feel` in `data/depth.json`, a cue's `shake` in `data/cues.json` | All scale with one value (`SpeedFeel`: FEVER, Mega dash, top speed); the play layer, hazards, pickups and HUD are never blurred. |
 | A platform feature | `platform/<service>/` | Add to the interface first, then the Android, iOS and fake versions. Game code only calls `Services.<service>`. |
 | A save field | `platform/save/` | Bump `SAVE_VERSION`, add a migration from the previous version and a test that loads an old save. |
 

@@ -1,12 +1,16 @@
 {
   "first_x": 1080,
   "ahead_px": 1360,
+  "ahead_s": 1.7,
+  "combo_ref_px_per_s": 800,
   "max_threats": 3,
+  "heat": { "from_px": 9000, "over_px": 20000, "keep_soon": [0.5, 1.0], "gap_shrink": 0.5 },
   "late_after": 17,
   "crowded_pattern": "bubbles",
   "gap": {
     "min": 420,
     "max": 540,
+    "min_s": 0.75,
     "speed_ref": 265,
     "speed_power": 0.7,
     "level_px": 30000,
@@ -20,17 +24,17 @@
     { "height": 7, "per_px": 0.029, "phase": 2 }
   ],
   "picks": [
-    { "pattern": "net", "weight": 12 },
-    { "pattern": "jelly", "weight": 11 },
-    { "pattern": "shark", "weight": 10 },
-    { "pattern": "moray", "weight": 11 },
-    { "pattern": "clam", "weight": 4, "late_weight": 8 },
-    { "pattern": "tiger", "weight": 0, "late_weight": 7, "none_live": "tiger", "since": { "mark": "tiger", "over": 8 } },
-    { "pattern": "bird_bait", "weight": 4 },
-    { "pattern": "buried", "weight": 4 },
+    { "pattern": "net", "weight": 9, "heat_weight": -7 },
+    { "pattern": "jelly", "weight": 11, "heat_weight": -5 },
+    { "pattern": "shark", "weight": 10, "heat_weight": 6 },
+    { "pattern": "moray", "weight": 11, "heat_weight": 6 },
+    { "pattern": "clam", "weight": 4, "late_weight": 8, "heat_weight": 4 },
+    { "pattern": "tiger", "weight": 0, "late_weight": 9, "none_live": "tiger", "since": { "mark": "tiger", "over": 8 } },
+    { "pattern": "bird_bait", "weight": 4, "heat_weight": 4 },
+    { "pattern": "buried", "weight": 6 },
     { "pattern": "bubbles", "weight": 12, "low_o2_below": 40, "low_o2_weight": 24 },
-    { "pattern": "pearls", "weight": 2 },
-    { "pattern": "combo", "weight": 0, "late_weight": 9, "late_per_px": 0.0004 },
+    { "pattern": "pearls", "weight": 10 },
+    { "pattern": "combo", "weight": 0, "late_weight": 9, "late_per_px": 0.0004, "heat_weight": 20 },
     { "pattern": "power_up", "weight": 10, "since": { "mark": "power", "over": 6 } }
   ],
   "patterns": {
@@ -103,8 +107,15 @@
         { "hazard": "clam", "dx": 900, "args": { "cy": [240, 320] } }
       ]
     },
+    "shark_moray": {
+      "after": 200,
+      "place": [
+        { "hazard": "shark", "args": { "y": [300, 380] } },
+        { "hazard": "moray", "dx": [260, 320] }
+      ]
+    },
     "combo": {
-      "one_of": ["moray_net", "tiger_clam", "bird_jelly"]
+      "one_of": ["moray_net", "tiger_clam", "bird_jelly", "shark_moray"]
     },
     "power_up": {
       "marks": ["power"],

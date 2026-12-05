@@ -1,7 +1,7 @@
 class_name GeneratorSpacing
 extends RefCounted
 ## Keeps a run to at most max_threats encounters at once. Each placed encounter claims the stretch of Puff's travel
-## in which it can warn or hit (from lead_px before its first hazard to tail_px after its last, data/hazards.json);
+## in which it can warn or hit (from its lead at Puff's speed before its first hazard to tail_px after its last);
 ## a random pick that would overlap max_threats claims (what is out now counts too) is swapped for a calm one.
 
 var _spans: Dictionary[int, Vector2] = {}
@@ -15,11 +15,11 @@ func _init(tuning: TuningData) -> void:
 
 
 ## The stretch a pick's hazards claim, in Puff's world x (distance + puff_x); empty when none of them threaten.
-func span_of(hazards: Array[Hazard]) -> Vector2:
+func span_of(hazards: Array[Hazard], speed: float) -> Vector2:
 	var span := Vector2(INF, -INF)
 	for hazard: Hazard in hazards:
 		if hazard.threat:
-			span.x = minf(span.x, hazard.x - hazard.num("lead_px"))
+			span.x = minf(span.x, hazard.x - hazard.lead_px(speed))
 			span.y = maxf(span.y, hazard.x + hazard.num("tail_px"))
 	return span
 

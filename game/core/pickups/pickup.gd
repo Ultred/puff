@@ -34,11 +34,12 @@ func try_take(puff: PuffModel, score: Score, stats: RunStats) -> bool:
 	if taken or lost or not reaches(puff):
 		return false
 	taken = true
-	score.add(_points)
+	score.add(_points + _bonus(puff))
 	if _award > 0.0:
 		score.award(_award, puff)
 	for stat: String in _stats:
 		stats.add(StringName(stat), int(_stats[stat]))
+	puff.mega.earn_stats(_stats)
 	_apply(puff)
 	return true
 
@@ -55,6 +56,11 @@ func reaches(_puff: PuffModel) -> bool:
 ## Reads the kind's own numbers from data under `path`.
 func _configure(_tuning: TuningData, _path: String) -> void:
 	pass
+
+
+## Flat points on top of its own for taking it now (a shield taken while shielded); read before _apply.
+func _bonus(_puff: PuffModel) -> float:
+	return 0.0
 
 
 ## What taking it does to Puff, beyond points and stats.

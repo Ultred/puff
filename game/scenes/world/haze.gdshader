@@ -17,6 +17,8 @@ uniform float value : hint_range(0.0, 1.5) = 1.0;
 uniform vec3 cool = vec3(1.0);
 uniform float lod = 0.0;
 uniform float strength = 1.0;
+// Speed smear: texels of the painting trailed along x (the far world at speed; 0 = the exact painting).
+uniform float smear = 0.0;
 
 varying vec4 tint;
 
@@ -24,8 +26,24 @@ void vertex() {
 	tint = COLOR;
 }
 
+vec4 paint_at(sampler2D tex, vec2 uv) {
+	return lod > 0.0 ? textureLod(tex, uv, lod) : texture(tex, uv);
+}
+
 void fragment() {
-	vec4 paint = lod > 0.0 ? textureLod(TEXTURE, UV, lod) : texture(TEXTURE, UV);
+	vec4 paint = paint_at(TEXTURE, UV);
+	if (smear > 0.0) {
+		vec4 sum = vec4(paint.rgb * paint.a, paint.a);
+		float weights = 1.0;
+		for (int i = 1; i <= 6; i++) {
+			float k = float(i) / 6.0;
+			float w = 1.0 - 0.6 * k;
+			vec4 s = paint_at(TEXTURE, UV + vec2(smear * k * TEXTURE_PIXEL_SIZE.x, 0.0));
+			sum += vec4(s.rgb * s.a, s.a) * w;
+			weights += w;
+		}
+		paint = vec4(sum.rgb / max(sum.a, 0.0001), sum.a / weights);
+	}
 	vec3 c = paint.rgb;
 	vec3 water = mix(top_color, bottom_color, clamp(SCREEN_UV.y, 0.0, 1.0));
 	float h = haze * strength;

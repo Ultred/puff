@@ -101,8 +101,8 @@ func test_the_cut_has_every_size_stage() -> void:
 			assert_not_null(poses.bend_of(pose), "pose %s has a weight map but shows as a flat sprite" % pose)
 
 
-# FEVER on a small Puff is his own happy-wiggle drawings, looped; a big Puff in FEVER keeps his size drawings.
-func test_fever_swaps_in_the_happy_wiggle_when_small() -> void:
+# FEVER is whole looped drawings: the small Puff's happy wiggle, the big Puff's bouncy spiky ball.
+func test_fever_swaps_in_its_loops_small_and_big() -> void:
 	var data: TuningData = TuningScript.load_all()
 	var body := PuffBody.new(data.table("puff_rig"))
 	for big: bool in [false, true]:
@@ -119,8 +119,8 @@ func test_fever_swaps_in_the_happy_wiggle_when_small() -> void:
 			model.drain_events()
 			rig.show_puff(model, false, STEP)
 			shown[rig.pose] = true
-		var fever: Array = shown.keys().filter(func(p: String) -> bool: return p.begins_with("fever_"))
-		if big:
-			assert_true(body.stages.has(rig.pose), "a big Puff in FEVER should keep his size drawing, not %s" % rig.pose)
-		else:
-			assert_gt(fever.size(), 2, "the FEVER wiggle should loop through its drawings, saw %s" % [shown.keys()])
+		var prefix: String = "fever_big_" if big else "fever_"
+		var fever: Array = shown.keys().filter(func(p: String) -> bool:
+			return p.begins_with(prefix) and (big or not p.begins_with("fever_big_")))
+		assert_gt(fever.size(), 2, "the FEVER loop should run through its drawings, saw %s" % [shown.keys()])
+		assert_false(body.stages.has(rig.pose), "Puff in FEVER showed his plain size drawing %s" % rig.pose)

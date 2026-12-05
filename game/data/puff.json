@@ -67,13 +67,20 @@
     "touch_gap": 4,
     "o2": 9,
     "overflow_at": 90,
-    "overflow_charge": 12,
     "note_window_s": 0.7,
     "note_max": 10
   },
   "mega": {
     "full": 100,
-    "charge_full": 100,
+    "meter": {
+      "costs": [100, 200, 300],
+      "fill": { "flow_up": 1.4, "perfect_release": 0.7, "overflow": 0.2 },
+      "fill_per_stat": { "dodges": 1.0, "escapes": 1.0, "bonks": 0.8 },
+      "hit_cost": 25,
+      "leak_after_s": 8,
+      "leak_per_s": 2,
+      "ready_share": 0.8
+    },
     "drain_boosting_per_s": 24,
     "drain_holding_per_s": 4,
     "speed_min": 1.7,
@@ -87,6 +94,8 @@
     "chain_puff_max_s": 1.1,
     "chain_gap_s": 1.5,
     "chain_min_size": 0.3,
+    "perfect_puff_max_s": 0.6,
+    "perfect_gap_max_s": 1.0,
     "hold_s": 3.5,
     "step_down_s": 2.2,
     "cooldown_s": 0.25,

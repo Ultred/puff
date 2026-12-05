@@ -25,7 +25,8 @@
       "touch_px": 18
     },
     "shield": {
-      "touch_px": 18
+      "touch_px": 18,
+      "bonus_points": 5
     },
     "mega": {
       "touch_px": 18

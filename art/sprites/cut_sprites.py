@@ -34,6 +34,7 @@ SOLID = 70.0  # paint this strong (or dark ink) is opaque, as is everything insi
 GAP = 3  # marks within this many px of each other are one piece when finding which piece is the body
 PAD = 3
 RIM = 2  # px of soft edge kept outside the solid body
+OPAQUE = 248  # a transparent render's alpha from here up is the solid body
 
 # Per animation: the sheet, its frame count (one row), playback, how frames are aligned, and the source frames left
 # out (1-based) with the measured reason. Frames are written 0.. in the order kept. "more" adds sheets whose frames
@@ -52,10 +53,20 @@ ANIMS = {
     "swim": {"sheet": "puff_swim.png", "count": 8, "fps": 12, "loop": True, "align": "face", "drop": {}},
     # Whole-body drawings swapped in for the full size (data/puff_rig.json "poses.swaps"); "clip" reaches the whole
     # ball of a drawing this much bigger than the strips' frames.
+    # Big Puff in FEVER: a bouncy loop of the full spiky ball with star eyes.
+    "fever_big": {"sheet": "puff_full_fever.png", "count": 4, "fps": 12, "loop": True, "align": "ball", "drop": {}, "clip": 900},
+    # Charge to fierce (spikes swinging out, a tall overshoot in 3): played as a one-shot bridge between the two swaps.
+    "charge_fierce": {"sheet": "puff_charge_to_fierce.png", "count": 5, "fps": 15, "loop": False, "align": "ball", "drop": {},
+                      "clip": 900},
     "fierce": {"sheet": "puff_full_fierce.png", "count": 1, "fps": None, "loop": False, "align": "ball", "drop": {},
                "clip": 900},
     # FEVER: small Puff's happy wiggle with star eyes, a loop swapped in for the small and half sizes.
-    "fever": {"sheet": "puff_fever.png", "count": 4, "fps": 8, "loop": True, "align": "ball", "drop": {}},
+    # Four sheets of four, played in "order" (source frames numbered on across the sheets: A 1-4, B 5-8, C 9-12,
+    # D 13-16), so the tilt and tail move on smoothly: A1 C1 B1 C2 A2 C3 B2 C4 A3 D1 B3 D2 A4 D3 B4 D4.
+    "fever": {"sheet": "puff_fever.png", "count": 4, "more": [("puff_fever_inbetweens.png", 4),
+              ("puff_fever_inbetweens_2.png", 4), ("puff_fever_inbetweens_3.png", 4)],
+              "order": [1, 9, 5, 10, 2, 11, 6, 12, 3, 13, 7, 14, 4, 15, 8, 16],
+              "fps": 15, "loop": True, "align": "ball", "drop": {}},
     "charge": {"sheet": "puff_full_charge.png", "count": 1, "fps": None, "loop": False, "align": "ball", "drop": {},
                "clip": 900},
 }
@@ -179,15 +190,51 @@ def cut_anim(name: str, spec: dict) -> list[dict]:
     return frames
 
 
+def has_alpha(img: Image.Image) -> bool:
+    """True for a render that arrived on a transparent background (real alpha), cut as it is."""
+    return img.mode == "RGBA" and img.getextrema()[3][0] == 0
+
+
+def alpha_frames(rgba: np.ndarray, count: int) -> tuple[list[np.ndarray], list[str]]:
+    """find_frames for a transparent sheet: the `count` biggest solid pieces left to right, each with the faint paint
+    joined to it; loose marks are dropped."""
+    al = rgba[..., 3]
+    strong, n = nd.label(al > 128)
+    sizes = nd.sum(np.ones_like(al), strong, range(1, n + 1))
+    top = list(np.argsort(sizes)[::-1][:count] + 1)
+    top.sort(key=lambda k: nd.center_of_mass(strong == k)[1])
+    pieces, _ = matting.groups(al > 8, GAP)
+    masks = [pieces == np.bincount(pieces[strong == k]).argmax() for k in top]
+    kept = np.any(masks, axis=0)
+    gone, _ = nd.label((pieces > 0) & ~kept)
+    dropped = [f"{int((gone[sl] == j).sum())} px at {(sl[1].start, sl[0].start)}"
+               for j, sl in enumerate(nd.find_objects(gone), 1) if (gone[sl] == j).sum() > 40]
+    return masks, dropped
+
+
+def cut_alpha(rgba: np.ndarray, mask: np.ndarray) -> tuple[np.ndarray, tuple[int, int]]:
+    """A transparent sheet's frame as it is (only trimmed, with its edge colour decontaminated) and its top-left."""
+    ys, xs = np.nonzero(mask)
+    t, l = max(ys.min() - PAD, 0), max(xs.min() - PAD, 0)
+    sub = rgba[t:ys.max() + PAD + 1, l:xs.max() + PAD + 1].copy()
+    sub[~mask[t:ys.max() + PAD + 1, l:xs.max() + PAD + 1]] = 0
+    # The renders leave the body at 251-254 alpha; a body must be fully solid, or the drawings behind ghost through.
+    sub[..., 3][sub[..., 3] >= OPAQUE] = 255
+    return matting.decontaminate(sub), (int(l), int(t))
+
+
 def cut_sheet(name: str, sheet: str, count: int, first: int, clip: int) -> list[dict]:
-    a = np.asarray(Image.open(SRC / sheet).convert("RGB")).astype(np.float32)
-    bg = matting.background(a)
-    masks, dropped = find_frames(a, bg, count)
+    img = Image.open(SRC / sheet)
+    transparent = has_alpha(img)
+    whole = np.asarray(img.convert("RGBA"))
+    a = whole[..., :3].astype(np.float32)
+    bg = None if transparent else matting.background(a)
+    masks, dropped = alpha_frames(whole, count) if transparent else find_frames(a, bg, count)
     for msg in dropped:
         print(f"  {name}: dropped a loose mark of {msg}")
     frames = []
     for n, mask in enumerate(masks, first + 1):
-        rgba, (l, t) = cut(a, bg, mask)
+        rgba, (l, t) = cut_alpha(whole, mask) if transparent else cut(a, bg, mask)
         cy, cx = nd.center_of_mass(mask)
         full = np.zeros(a.shape[:2] + (4,), np.uint8)
         full[t:t + rgba.shape[0], l:l + rgba.shape[1]] = rgba
@@ -214,9 +261,13 @@ def write(name: str, spec: dict, frames: list[dict]) -> dict:
     if spec["loop"]:
         # One scale for the whole loop, so the drawings' own small size changes don't boil on screen.
         entry["radius"] = round(float(np.median([f["radius"] for f in frames])), 1)
-        # Each frame is drawn at that scale too (its own ball radius is kept as "ball_radius").
-        for item in entry["frames"]:
-            item["ball_radius"], item["radius"] = item["radius"], entry["radius"]
+        # Each frame is drawn the same size as the others: by the loop's radius, scaled with the square root of the
+        # frame's body area against the median, so a drawing painted a little bigger doesn't pulse (its own ball radius
+        # is kept as "ball_radius").
+        areas = [float((f["rgba"][..., 3] > 128).sum()) for f in frames]
+        for item, area in zip(entry["frames"], areas):
+            scale = float(np.sqrt(area / np.median(areas)))
+            item["ball_radius"], item["radius"] = item["radius"], round(entry["radius"] * scale, 1)
     entry["source"] = f"art/approved/sprites/{spec['sheet']}"
     entry["dropped_frames"] = {str(k): v for k, v in spec["drop"].items()}
     return entry
@@ -246,6 +297,9 @@ def main() -> None:
         frames = cut_anim(name, spec)
         every[name] = frames
         kept[name] = [f for f in frames if f["source_frame"] not in spec["drop"]]
+        if "order" in spec:
+            at = {f["source_frame"]: f for f in kept[name]}
+            kept[name] = [at[k] for k in spec["order"] if k in at]
         if spec.get("by_size"):
             size_ranges(kept[name])
         manifest[name] = write(name, spec, kept[name])

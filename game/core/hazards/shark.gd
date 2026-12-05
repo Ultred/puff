@@ -7,6 +7,7 @@ var bonked: bool = false
 var spin: float = 0.0
 
 var _vx: float = 0.0
+var _speed: float = 0.0
 var _vy: float = 0.0
 
 
@@ -14,9 +15,17 @@ func _configure(args: Dictionary, _field: HazardField, _rng: RandomNumberGenerat
 	y = float(args["y"])
 
 
+func closing_speed() -> float:
+	return _speed
+
+
 func step(dt: float, puff: PuffModel, field: HazardField) -> void:
+	# Hotter runs send faster sharks; the warning counts the speed they come at.
+	_speed = num("swim_speed") * (1.0 + num("heat_swim_share") * heat(puff))
 	var sx: float = _screen_x(puff)
-	if phase == Phase.WAIT and sx <= field.width + num("warn_px"):
+	var floor_px: float = field.width + num("warn_px") - puff.puff_x
+	var reach: float = puff.size.radius - num("front_gap")
+	if phase == Phase.WAIT and sx - puff.puff_x <= warn_distance(puff, floor_px, _speed, reach):
 		_warn(field)
 	if phase == Phase.WARN and sx < puff.puff_x + puff.size.radius - num("front_gap"):
 		phase = Phase.ACTIVE
@@ -43,7 +52,7 @@ func _knock_away() -> void:
 
 func _move(dt: float, puff: PuffModel) -> void:
 	if not bonked:
-		x -= num("swim_speed") * dt
+		x -= _speed * dt
 		return
 	x += (_vx + puff.speed) * dt
 	_vy += num("fall_gravity") * dt

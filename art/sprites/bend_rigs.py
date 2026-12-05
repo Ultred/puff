@@ -22,7 +22,7 @@ from scipy import ndimage as nd
 ROOT = Path(__file__).resolve().parents[2]
 CAST = ROOT / "game" / "assets" / "cast"
 BEND = ROOT / "game" / "data" / "bend.json"
-ANIMS = ("puffup", "boost", "fierce", "charge", "fever")
+ANIMS = ("puffup", "boost", "fierce", "charge", "fever", "fever_big", "charge_fierce")
 
 MIN_PIECE = 0.004  # an orange piece smaller than this share of the body is a speck, not a fin
 CHEEK = (0.1, 0.3, 0.45, 0.35)  # centre (x, y), radius and softness as shares of the ball radius
@@ -34,7 +34,8 @@ EYE_PAD = 6
 FIN_SHARE = {"charge_0": {"near": 0.7}}
 # Orange paint the fin finder takes for a fin that isn't one, per frame, with the measured reason.
 FIN_DROP = {"boost_3": ("far",)}  # the orange blush beside the puckered mouth, inside the face
-FACE_PAD = 0.12  # the face circle reaches this share of the ball radius past its outermost mark
+FACE_CELL = 0.16  # the face's marks are covered in squares this share of the ball radius wide, one circle each
+FACE_MARGIN = 0.05  # each circle reaches this share of the ball radius past its marks
 FACE_LOW = 0.58  # face marks end this share of the ball radius below its centre (the belly marks start below)
 FACE_EDGE = 0.1  # marks this close to the silhouette (shares of the ball radius) are the outline, not the face
 # Tail: shape centre and root as shares of how far the silhouette runs behind the ball, its radius as a share of that
@@ -43,8 +44,10 @@ TAIL = (0.4, 0.65, 0.31, 0.15, 0.36)
 
 
 def orange(rgb: np.ndarray) -> np.ndarray:
-    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-    return (r > 190) & (g > 80) & (g < 178) & (b < 110)
+    """Fin paint, by the same colour test the game's weight maps use (data/bend.json "weights.fin.colour")."""
+    c = json.loads(BEND.read_text(encoding="utf-8"))["weights"]["fin"]["colour"]
+    r, g, b = rgb[..., 0] / 255.0, rgb[..., 1] / 255.0, rgb[..., 2] / 255.0
+    return (r > c["r_min"]) & (g > c["g"][0]) & (g < c["g"][1]) & (b < c["b_max"])
 
 
 def eye_whites(rgb: np.ndarray, inside: np.ndarray, pivot: tuple, radius: float) -> list[tuple[float, float, float]]:
@@ -64,9 +67,11 @@ def eye_whites(rgb: np.ndarray, inside: np.ndarray, pivot: tuple, radius: float)
     return sorted(out)
 
 
-def face(rgb: np.ndarray, alpha: np.ndarray, fins: np.ndarray, pivot: tuple, radius: float) -> tuple | None:
-    """One circle (x, y, r) over the face's marks: dark ink, eye and tooth whites and mouth reds well inside the
-    silhouette, in front of the tail and away from the fins and the body's spots."""
+def face(rgb: np.ndarray, alpha: np.ndarray, fins: np.ndarray, pivot: tuple, radius: float) -> list:
+    """Small circles (x, y, r) over the face's own marks only (dark ink, eye and tooth whites, mouth reds well inside
+    the silhouette, in front of the tail, away from the fins and the body's spots): the marks are tiled in squares of
+    FACE_CELL of the ball radius and each square's marks get one circle reaching FACE_MARGIN past them, so the rigid
+    face hugs the eyes, brows and mouth and a fin beside it stays free to swing."""
     luma = rgb @ np.array([0.299, 0.587, 0.114])
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
     inside = nd.distance_transform_edt(alpha) > FACE_EDGE * radius
@@ -80,15 +85,21 @@ def face(rgb: np.ndarray, alpha: np.ndarray, fins: np.ndarray, pivot: tuple, rad
     marks = nd.binary_opening(marks, iterations=1)
     lab, n = nd.label(marks)
     if n == 0:
-        return None
+        return []
     # Only the marks of a size to be features; specks of paint texture don't count.
     sizes = nd.sum(marks, lab, range(1, n + 1))
-    keep = np.isin(lab, [k + 1 for k, size in enumerate(sizes) if size > 0.0015 * alpha.sum()])
+    keep = nd.binary_fill_holes(np.isin(lab, [k + 1 for k, size in enumerate(sizes) if size > 0.0015 * alpha.sum()]))
     ys, xs = np.nonzero(keep)
-    if len(xs) == 0:
-        return None
-    cx, cy = (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2
-    return cx, cy, float(np.hypot(xs - cx, ys - cy).max()) + FACE_PAD * radius
+    cell = max(FACE_CELL * radius, 4.0)
+    circles = []
+    for key in set(zip((ys // cell).astype(int), (xs // cell).astype(int))):
+        inside_cell = ((ys // cell).astype(int) == key[0]) & ((xs // cell).astype(int) == key[1])
+        if inside_cell.sum() < 0.1 * cell * cell:
+            continue
+        cy, cx = ys[inside_cell].mean(), xs[inside_cell].mean()
+        reach = float(np.hypot(xs[inside_cell] - cx, ys[inside_cell] - cy).max())
+        circles.append((cx, cy, reach + FACE_MARGIN * radius))
+    return sorted(circles)
 
 
 def rig(texture: Path, pivot: tuple[float, float], radius: float, weights: str, drop: tuple = (),
@@ -118,6 +129,10 @@ def rig(texture: Path, pivot: tuple[float, float], radius: float, weights: str, 
         m = pieces == k
         if m.sum() < MIN_PIECE * alpha.sum():
             continue
+        # A fin is mid orange: paler orange is the body's shading, redder is the mouth.
+        g_low, g_high = json.loads(BEND.read_text(encoding="utf-8"))["weights"]["fin"]["piece_g"]
+        if not g_low <= rgb[..., 1][m].mean() / 255.0 <= g_high:
+            continue
         ys, xs_ = np.nonzero(m)
         near = np.argmin((xs_ - px) ** 2 + (ys - py) ** 2)
         found.append({"at": (xs_.mean(), ys.mean()), "root": (float(xs_[near]), float(ys[near])),
@@ -138,8 +153,7 @@ def rig(texture: Path, pivot: tuple[float, float], radius: float, weights: str, 
     for f in fins:
         for c in f["shapes"]:
             fin_mask |= np.hypot(xx - c["at"][0], yy - c["at"][1]) < c["r"]
-    found_face = face(rgb, alpha, fin_mask, pivot, radius)
-    rigid = [(x, y, r) for x, y, r in eyes] + ([found_face] if found_face else [])
+    rigid = [(x, y, r) for x, y, r in eyes] + face(rgb, alpha, fin_mask, pivot, radius)
     return {
         "weights": weights,
         "tail": {"root": _pt(tail["root"]), "shapes": [{"at": _pt(tail["at"]), "r": round(tail["r"]), "soft": round(soft * 2)}]},

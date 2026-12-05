@@ -1,8 +1,10 @@
 class_name BendWeights
 extends RefCounted
 ## A pose's weight map for bend.gdshader, built from simple masks in data/bend.json plus the pose's own alpha:
-## r tail, g fins, b cheek, a free (0 = rigid). Rigid = the listed circles (the face: eyes, brows, mouth, so no bend
-## ever moves a face part, even a fin that reaches into it) and every painted stroke that is
+## r tail, g fins, b cheek, a free (0 = rigid). A fin's weight is its own painted piece (the fin colour inside its
+## zone, grown over its outline, data "weights.fin"), 1 across the whole fin so it turns as one solid piece, easing to
+## 0 only over a short band at its hinge so the joint never tears. Rigid = the listed circles (the face: eyes, brows,
+## mouth, so no bend ever moves a face part, even a fin that reaches into it) and every painted stroke that is
 ## not joined to the body (motion lines, marks), found as the alpha's smaller islands. Written to assets by
 ## tools/bend_weights.gd; the game only loads the PNG.
 
@@ -32,13 +34,11 @@ static func build(source: Image, rig: Dictionary, cfg: Dictionary) -> Image:
 	var strokes: PackedByteArray = _loose_strokes(source, float(cfg["alpha_min"]))
 	var pad: int = int(cfg["fx_pad_px"])
 	var out := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
-	var fins: Array = rig["fins"]
+	var fins: PackedFloat32Array = _fin_weights(source, rig["fins"], cfg["fin"], size, scale)
 	for y: int in size.y:
 		for x: int in size.x:
 			var at := Vector2((x + 0.5) / scale, (y + 0.5) / scale)
-			var fin: float = 0.0
-			for entry: Dictionary in fins:
-				fin = maxf(fin, _cover(entry["shapes"], at))
+			var fin: float = fins[y * size.x + x]
 			var rigid: float = _cover(rig["rigid"], at)
 			if _near(strokes, source.get_width(), source.get_height(), Vector2i(at), pad):
 				rigid = 1.0
@@ -46,6 +46,102 @@ static func build(source: Image, rig: Dictionary, cfg: Dictionary) -> Image:
 			var cheek: float = _cover(rig["cheek"], at)
 			out.set_pixel(x, y, Color(tail, fin, cheek, 1.0 - rigid))
 	return out
+
+
+# Per map pixel, the most of any fin's weight: its piece (fin-coloured paint in its zone, grown by the outline and
+# feathered) times a ramp from 0 at its hinge to 1 a "root_band" share of its zone's radius away.
+static func _fin_weights(
+	source: Image, fins: Array, cfg: Dictionary, size: Vector2i, scale: float
+) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize(size.x * size.y)
+	var edge: float = float(cfg["edge_px"]) * scale
+	var feather: float = float(cfg["feather_px"]) * scale
+	# Fin paint is looked for this deep in the zone only, so a fin-coloured spike at its rim stays with the body.
+	var zone: float = float(cfg["zone_min"])
+	for entry: Dictionary in fins:
+		var seed := PackedByteArray()
+		seed.resize(size.x * size.y)
+		for y: int in size.y:
+			for x: int in size.x:
+				var at := Vector2((x + 0.5) / scale, (y + 0.5) / scale)
+				var px := Vector2i(mini(int(at.x), source.get_width() - 1), mini(int(at.y), source.get_height() - 1))
+				if _cover(entry["shapes"], at) >= zone and _is_fin(source.get_pixelv(px), cfg["colour"]):
+					seed[y * size.x + x] = 1
+		var centre := Vector2(float(entry["shapes"][0]["at"][0]), float(entry["shapes"][0]["at"][1])) * scale
+		var dist: PackedFloat32Array = _distance(_piece_at(seed, size, Vector2i(centre)), size)
+		var root := Vector2(float(entry["root"][0]), float(entry["root"][1]))
+		var band: float = float(cfg["root_band"]) * float(entry["shapes"][0]["r"])
+		for y: int in size.y:
+			for x: int in size.x:
+				var i: int = y * size.x + x
+				var at := Vector2((x + 0.5) / scale, (y + 0.5) / scale)
+				var piece: float = 1.0 - smoothstep(edge, edge + feather, dist[i])
+				out[i] = maxf(out[i], piece * smoothstep(0.0, band, at.distance_to(root)))
+	return out
+
+
+# Only the fin-coloured paint joined to the fin's middle (`at`, map px), so orange shading on the body near it, which
+# would tear the body's outline if it turned with the fin, is left out.
+static func _piece_at(seed: PackedByteArray, size: Vector2i, at: Vector2i) -> PackedByteArray:
+	var out := PackedByteArray()
+	out.resize(seed.size())
+	var start: int = -1
+	var best: float = INF
+	for i: int in seed.size():
+		var d: float = Vector2(i % size.x, i / size.x).distance_squared_to(Vector2(at))
+		if seed[i] == 1 and d < best:
+			best = d
+			start = i
+	if start < 0:
+		return out
+	var stack := PackedInt32Array([start])
+	out[start] = 1
+	while not stack.is_empty():
+		var i: int = stack[stack.size() - 1]
+		stack.resize(stack.size() - 1)
+		for n: int in _neighbours(i, size.x, size.y):
+			if seed[n] == 1 and out[n] == 0:
+				out[n] = 1
+				stack.append(n)
+	return out
+
+
+static func _is_fin(c: Color, colour: Dictionary) -> bool:
+	var g: Array = colour["g"]
+	var green: bool = c.g > float(g[0]) and c.g < float(g[1])
+	return c.a > 0.5 and c.r > float(colour["r_min"]) and green and c.b < float(colour["b_max"])
+
+
+# Distance in map pixels to the nearest seed pixel (a two-pass chamfer, close enough for a feathered edge).
+static func _distance(seed: PackedByteArray, size: Vector2i) -> PackedFloat32Array:
+	var d := PackedFloat32Array()
+	d.resize(size.x * size.y)
+	for i: int in d.size():
+		d[i] = 0.0 if seed[i] == 1 else 1.0e6
+	for y: int in size.y:
+		for x: int in size.x:
+			var i: int = y * size.x + x
+			if x > 0:
+				d[i] = minf(d[i], d[i - 1] + 1.0)
+			if y > 0:
+				d[i] = minf(d[i], d[i - size.x] + 1.0)
+				if x > 0:
+					d[i] = minf(d[i], d[i - size.x - 1] + 1.4142)
+				if x < size.x - 1:
+					d[i] = minf(d[i], d[i - size.x + 1] + 1.4142)
+	for y: int in range(size.y - 1, -1, -1):
+		for x: int in range(size.x - 1, -1, -1):
+			var i: int = y * size.x + x
+			if x < size.x - 1:
+				d[i] = minf(d[i], d[i + 1] + 1.0)
+			if y < size.y - 1:
+				d[i] = minf(d[i], d[i + size.x] + 1.0)
+				if x < size.x - 1:
+					d[i] = minf(d[i], d[i + size.x + 1] + 1.4142)
+				if x > 0:
+					d[i] = minf(d[i], d[i + size.x - 1] + 1.4142)
+	return d
 
 
 # 1 inside a circle's radius, easing to 0 at radius + soft; the most of any listed circle.

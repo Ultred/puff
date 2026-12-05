@@ -28,6 +28,8 @@ const BEATS: Dictionary = {
 }
 
 var _flow: bool = false
+var _edge: bool = false
+var _alarm: ColorRect
 var _drain: bool = false
 var _hud: Node
 var _frame: int = 0
@@ -37,18 +39,27 @@ var _state: Dictionary = {"score": 12340, "distance": 846, "pearls": 12, "flow":
 func _initialize() -> void:
 	_flow = OS.get_cmdline_user_args().has("flow")
 	_drain = OS.get_cmdline_user_args().has("drain")
+	_edge = OS.get_cmdline_user_args().has("edge")
 
 
 func _process(_delta: float) -> bool:
 	if _hud == null:
 		var water := ColorRect.new()
 		water.color = Color("2c6f7d")
-		water.size = Vector2(960, 540)
+		water.size = Vector2(root.size)
 		root.add_child(water)
+		var alarm := ColorRect.new()
+		alarm.set_script(load("res://scenes/world/alarm_vignette.gd"))
+		alarm.size = Vector2(root.size)
+		root.add_child(alarm)
+		_alarm = alarm
 		_hud = (load("res://ui/hud/hud.tscn") as PackedScene).instantiate()
+		_hud.connect("low_o2_changed", Callable(_alarm, "set_active"))
 		root.add_child(_hud)
 		return false
 	var beats: Dictionary = FLOW_BEATS if _flow else BEATS
+	if _edge:
+		_state["o2"] = 0.1
 	if _drain:
 		_state["o2"] = _drain_o2(_frame)
 		beats = {0: {}, DRAIN_FRAMES: {}}
@@ -61,6 +72,11 @@ func _process(_delta: float) -> bool:
 	_hud.call("show_state", _state)
 	if _frame % EVERY == 0:
 		ShotUtil.shot(root, DRAIN_OUT if _drain else (FLOW_OUT if _flow else OUT), "f%03d" % (_frame / EVERY))
+	if _edge and _frame == 90:
+		ShotUtil.shot(root, "../build/ui/", "low_air_edges_%dx%d" % [root.size.x, root.size.y])
+		quit()
+	if _frame == 500 and not _flow and not _drain:
+		ShotUtil.shot(root, "../build/ui/", "low_air_calm")
 	if _frame == 30:
 		ShotUtil.shot(root, "../build/ui/", "o2_life_idle")
 	_frame += 1

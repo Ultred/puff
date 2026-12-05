@@ -12,6 +12,9 @@ var hazard: Hazard:
 var phase_t: float = 0.0
 
 var _seen_phase: int = -1
+# Drawn above the kind's own art; shows while the hazard warns from past the right edge.
+var _edge := Node2D.new()
+var _edge_t: float = -1.0
 var _smash: FrameAnim
 var _smash_t: float = -1.0
 
@@ -21,12 +24,35 @@ func anchor() -> Vector2:
 
 
 func show_at(scroll: float, width: float) -> void:
+	if _edge.get_parent() == null:
+		_edge.z_index = 100
+		_edge.draw.connect(_draw_edge)
+		add_child(_edge)
 	if hazard.phase != _seen_phase:
 		_seen_phase = hazard.phase
 		phase_t = 0.0
 	else:
 		phase_t += get_process_delta_time()
 	super.show_at(scroll, width)
+	var off_screen: bool = hazard.threatens() and position.x > view_width - marker_edge()
+	_edge_t = (maxf(_edge_t, 0.0) + get_process_delta_time()) if off_screen else -1.0
+	_edge.queue_redraw()
+
+
+# Warned while still off screen (fast play): the "!" slides in at the right edge at its height, until it shows itself.
+func _draw_edge() -> void:
+	if _edge_t < 0.0:
+		return
+	var u: float = clampf(_edge_t / Tuning.data.num("views.marker.slide_s"), 0.0, 1.0)
+	var slide: float = Tuning.data.num("views.marker.slide_px") * (1.0 - u) * (1.0 - u)
+	var edge: float = marker_edge()
+	var at_y: float = clampf(hazard.warn_y(), edge, Tuning.data.num("field.height") - edge)
+	draw_marker(Vector2(local_x(view_width - edge) + slide, at_y - position.y), _edge)
+
+
+## Whether the off-screen "!" is showing (fast play), for tests and probes.
+func edge_marker_on() -> bool:
+	return _edge_t >= 0.0
 
 
 func warning() -> bool:

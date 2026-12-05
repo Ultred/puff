@@ -1,9 +1,10 @@
 class_name O2Life
 extends Node
 ## The life of the HUD O2 board (data/theme.json "o2_life"), reading only what the bars report: a hit (the water
-## dropped, or a hit word popped) shakes the board and flashes the water red; a gulp bounces the water bar and
+## dropped, or a hit word popped) shakes the board and flashes the water white; a gulp bounces the water bar and
 ## sparkles at the fill's edge; a few tiny bubbles rise inside the fill, clipped to it; low O2 shivers the bubble icon;
-## a full Mega bar pops and sparkles. Everything is timers in _process, so effects retrigger cleanly.
+## an almost full Mega bar pulses and glows; a full one pops and sparkles. Everything is timers in _process, so
+## effects retrigger cleanly.
 
 var _board: Control
 var _water: MeterBar
@@ -17,6 +18,7 @@ var _board_rest := Vector2.ZERO
 var _bounce_t: float = 1.0e9
 var _pop_t: float = 1.0e9
 var _low: bool = false
+var _ready: bool = false
 var _clock: float = 0.0
 var _spark: Texture2D
 
@@ -37,7 +39,7 @@ func setup(board: Control, water: MeterBar, mega: MeterBar, icons: Array[Texture
 	_build_bubbles()
 
 
-## A hit: the board shakes and the water flashes red.
+## A hit: the board shakes and the water flashes white.
 func hit() -> void:
 	if _shake_t >= UiTokens.num("o2_life.shake_s"):
 		_board_rest = _board.position
@@ -51,6 +53,12 @@ func set_low(on: bool) -> void:
 		for icon: TextureRect in _icons:
 			icon.position = _rest[icon]
 			icon.rotation = 0.0
+
+
+## The Mega meter is almost full: the bar breathes and glows warmer until Mega starts.
+func set_ready(on: bool) -> void:
+	_ready = on
+	_mega.glow_base = UiTokens.num("o2_life.mega.glow") + (UiTokens.num("o2_life.mega.ready_glow") if on else 0.0)
 
 
 ## boost: 0 at run speed, 1 at full boost; the water sloshes more the faster Puff goes.
@@ -86,6 +94,9 @@ func _springs(delta: float) -> void:
 	_pulse_scale(_board, _bounce_t, UiTokens.num("o2_life.bounce_s"), UiTokens.num("o2_life.bounce_scale"))
 	_pop_t += delta
 	_pulse_scale(_mega, _pop_t, UiTokens.num("o2_life.mega.pop_s"), UiTokens.num("o2_life.mega.pop_scale"))
+	if _ready and _pop_t >= UiTokens.num("o2_life.mega.pop_s"):
+		var wave: float = 0.5 - 0.5 * cos(TAU * UiTokens.num("o2_life.mega.ready_hz") * _clock)
+		_mega.scale = Vector2.ONE * (1.0 + UiTokens.num("o2_life.mega.ready_scale") * wave)
 
 
 func _pulse_scale(bar: Control, t: float, length: float, amount: float) -> void:

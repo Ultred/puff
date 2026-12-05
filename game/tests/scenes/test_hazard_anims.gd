@@ -47,16 +47,20 @@ func test_the_traps_teeth_sit_on_the_live_gap_and_its_cage_reaches_surface_and_f
 	var top: Sprite2D = view.get("_top")
 	var bottom: Sprite2D = view.get("_bottom")
 	var checked: int = 0
+	var at_min: int = 0
 	for _i: int in 200:
 		Kit.glide(puff, field, DT, 345.0)
 		view.call("_animate", DT)
-		if clam.gap <= clam.min_gap:
+		if clam.phase == Hazard.Phase.DONE:
 			break
+		at_min += 1 if clam.gap <= clam.min_gap else 0
+		assert_true(bottom.visible, "the open jaws stay while the gap is open, even at its minimum")
 		# A piece's hinge row (its teeth) is drawn at its position.
 		assert_almost_eq(top.position.y, -clam.gap * 0.5, 0.01, "the top jaw's teeth on the gap's top edge")
 		assert_almost_eq(bottom.position.y, clam.gap * 0.5, 0.01, "the bottom jaw's teeth on its bottom edge")
 		checked += 1
 	assert_gt(checked, 30, "the jaws were followed while the gap closed")
+	assert_gt(at_min, 5, "and while it sat at its minimum, never drawn shut")
 	var cap: Sprite2D = view.get("_cap")
 	var foot: Sprite2D = view.get("_foot")
 	assert_almost_eq(cap.position.y, clam.surface_y - clam.y + view.look("cap_dip_px"), 0.01)
@@ -79,13 +83,14 @@ func test_the_top_jaw_drops_through_every_closing_drawing_as_the_gap_shrinks() -
 	assert_eq(seen.size(), tops.size(), "every top-jaw drawing was the one shown at some gap")
 
 
-func test_the_trap_snaps_shut_then_bounces_then_holds() -> void:
+func test_the_trap_snaps_shut_only_when_it_catches_puff_then_bounces_then_holds() -> void:
 	var field: HazardField = Kit.field()
 	var puff: PuffModel = Kit.puff(MIDDLE)
+	Kit.set_size(puff, 1.0)
 	var clam: GiantClam = Kit.place(field, &"clam", puff, 1100.0, {"cy": MIDDLE}) as GiantClam
 	var view: HazardView = _view(GiantClamView, clam)
 	var snaps: Array[Sprite2D] = view.get("_snaps")
-	while clam.gap > clam.min_gap:
+	while not clam.smashed:
 		Kit.glide(puff, field, DT, 345.0)
 	view.call("_animate", DT)
 	assert_false((view.get("_top") as Sprite2D).visible, "the open jaws give way to the closing drawings")

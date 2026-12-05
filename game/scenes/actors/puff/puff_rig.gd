@@ -175,9 +175,11 @@ func _pose_layer(dt: float) -> void:
 	var m: PuffMotion = motion
 	# The swap pulse squashes along y; x takes the inverse so the ball keeps its area through the cut.
 	var flutter: float = 1.0 + float(look["flutter"]) * m.swim * m.wave(m.clock(float(look["flutter_hz"])))
-	var stretch: float = clampf(m.squash.value * flutter / _swap.squash(), float(limits["min"]), float(limits["max"]))
+	var glide: float = 1.0 + _body.glide_squash
+	var want: float = m.squash.value * flutter * glide / _swap.squash()
+	var stretch: float = clampf(want, float(limits["min"]), float(limits["max"]))
 	_squash.scale = Vector2(stretch, 1.0 / stretch)
-	_squash.rotation_degrees = _turn_deg() + drive.rock_deg * m.base
+	_squash.rotation_degrees = _turn_deg() + drive.rock_deg * m.base + _body.glide_tilt_deg
 	var jitter: float = float(base["fever_jitter_px"]) * m.fever
 	_squash.position = Vector2(jitter * sin(m.jitter), jitter * cos(m.jitter * 1.3) - m.faint * float(faint["float_px"]))
 	# The drive's breath and bob fade with the base layer, as the rest of the idle life does on a faint.
@@ -185,14 +187,18 @@ func _pose_layer(dt: float) -> void:
 	var throb_share: float = smoothstep(float(base["throb_from_a"]), 1.0, m.a)
 	var throb: float = 1.0 + float(base["throb_scale"]) * throb_share * m.wave(m.clock(float(base["throb_hz"])))
 	_shape.scale = Vector2.ONE * breath * throb
-	_shape.position = drive.bob * m.base
+	_shape.position = drive.bob * m.base + Vector2(0.0, _body.glide_bob * m.r)
 	_squash.modulate = _tint()
 	# The bubble widens with a drawing that is longer than it is tall (the charge), eased so it never pops.
 	var rate: float = float(_cfg["shield"]["stretch_per_s"]) * dt
 	_stretch_x = move_toward(_stretch_x, _body.stretch_x if _swap.shown == BODY else 1.0, rate)
-	var shield_stretch: float = lerpf(1.0, _stretch_x, float(_cfg["shield"]["stretch_share"]))
+	# A big Puff's bubble hugs him (a smaller ring and less stretch in the dash), so it never balloons over the screen.
+	var shield: Dictionary = _cfg["shield"]
+	var share: float = lerpf(float(shield["stretch_share"]), float(shield["dash_stretch_share"]), m.dash)
+	var shield_stretch: float = lerpf(1.0, _stretch_x, share)
+	var hug: float = lerpf(1.0, float(shield["big_ring_r"]) / float(shield["ring_r"]), m.a)
 	var travel := Vector2(m.speed, m.sink - m.rise)
-	_shield.step(m.drawn_r * breath + float(_cfg["shield"]["gap"]), m.shield, shield_stretch, travel, dt)
+	_shield.step((m.drawn_r * breath + float(shield["gap"])) * hug, m.shield, shield_stretch, travel, dt)
 
 
 # The whole body's turn: pitch, wobble, the swim and sink lean, and the faint's roll.

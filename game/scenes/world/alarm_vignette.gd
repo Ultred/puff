@@ -1,9 +1,11 @@
 class_name AlarmVignette
 extends ColorRect
-## The low-O2 urgency at the screen's edges: the world's vignette shader in the warn colour, fading in while O2 is
-## low and pulsing slowly, never over the HUD strip. Numbers: data/depth.json "alarm_vignette"; colour: theme "warn".
+## Low air at the screen's edges: a deep navy band (theme "low_air") along all four edges, the top included (the HUD
+## is drawn over it), the same width in pixels on every side at any aspect ratio, fading in slowly while O2 is low and
+## breathing, like the light fading; never red, never flashing. Strength and pulse: data/depth.json "alarm_vignette"
+## (its inner/outer are no longer used); the band's width: theme o2_life.low.edge_band.
 
-const VIGNETTE := preload("res://scenes/world/vignette.gdshader")
+const EDGE := preload("res://scenes/world/alarm_edge.gdshader")
 
 var _cfg: Dictionary
 var _material := ShaderMaterial.new()
@@ -14,14 +16,11 @@ var _clock: float = 0.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var depth: Dictionary = Tuning.data.table("depth")
-	_cfg = depth["alarm_vignette"]
-	_material.shader = VIGNETTE
-	_material.set_shader_parameter(&"inner", float(_cfg["inner"]))
-	_material.set_shader_parameter(&"outer", float(_cfg["outer"]))
-	_material.set_shader_parameter(&"hud_share", float(depth["vignette"]["hud_px"]) / Tuning.data.num("field.height"))
-	var warn: Color = UiTokens.color(&"warn")
-	_material.set_shader_parameter(&"tint", Vector3(warn.r, warn.g, warn.b))
+	_cfg = Tuning.data.table("depth")["alarm_vignette"]
+	_material.shader = EDGE
+	_material.set_shader_parameter(&"band", UiTokens.num("o2_life.low.edge_band"))
+	var dusk: Color = UiTokens.color(&"low_air")
+	_material.set_shader_parameter(&"tint", Vector3(dusk.r, dusk.g, dusk.b))
 	material = _material
 	_show()
 
@@ -43,6 +42,7 @@ func _process(delta: float) -> void:
 
 
 func _show() -> void:
+	_material.set_shader_parameter(&"aspect", size.x / maxf(size.y, 1.0))
 	var span: Array = _cfg["strength"]
 	var wave: float = 0.5 - 0.5 * cos(_clock * TAU * float(_cfg["pulse_hz"]))
 	_material.set_shader_parameter(&"strength", _level * lerpf(float(span[0]), float(span[1]), wave))

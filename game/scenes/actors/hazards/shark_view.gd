@@ -1,7 +1,7 @@
 class_name SharkView
 extends HazardView
-## The shark, facing Puff and bobbing as it swims; a "!" at the right edge while it is still off screen. A bonk squashes
-## it flat, then it tumbles away (its spin from core).
+## The shark, facing Puff and bobbing as it swims (its "!" while still off screen is every hazard's, HazardView). A
+## bonk squashes it flat, then it tumbles away (its spin from core).
 
 var shark: Shark:
 	get:
@@ -20,8 +20,3 @@ func _animate(_dt: float) -> void:
 		_bonked = true
 		kick_squash()
 	_body.pose(squash(), shark.spin + sway(), bob())
-
-
-func _draw() -> void:
-	if warning() and position.x > view_width - marker_edge():
-		draw_marker(Vector2(local_x(view_width - marker_edge()), 0.0))

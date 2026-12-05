@@ -7,6 +7,8 @@ extends Node
 signal ended(cause: StringName)
 ## A status word to pop over Puff (a strings.status key).
 signal status_popped(key: String)
+## A shake pulse is called for (a cue with "shake": FEVER or Mega start, a Mega smash).
+signal shaken
 ## Any event, after the rig and its cue have had it (FxSpawner.on_event).
 signal happened(event: Dictionary)
 
@@ -40,6 +42,10 @@ func drain(events: Array[Dictionary]) -> void:
 func _cue(_event: Dictionary, cue: Dictionary) -> void:
 	if cue.has("haptic_ms"):
 		Services.haptics.pulse(int(cue["haptic_ms"]))
+	if cue.has("sound"):
+		Services.audio.cue(StringName(cue["sound"]))
+	if cue.get("shake", false):
+		shaken.emit()
 	if cue.has("status"):
 		status_popped.emit(String(cue["status"]))
 
@@ -47,6 +53,8 @@ func _cue(_event: Dictionary, cue: Dictionary) -> void:
 # An outcome named in cues.json (a bonk) becomes its own event for the rig and its cue; any other pops FAST! when fast.
 func _beaten(event: Dictionary) -> void:
 	var outcome: Dictionary = _outcomes.get(String(event.get(Hazard.KEY_OUTCOME, &"")), {})
+	if outcome.has("cue"):
+		_cue(event, outcome["cue"])
 	if outcome.has("event"):
 		var named: Dictionary = event.duplicate()
 		named[Events.KEY_NAME] = StringName(outcome["event"])

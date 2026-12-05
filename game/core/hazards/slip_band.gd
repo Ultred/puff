@@ -14,9 +14,14 @@ var _inside: bool = false
 var _spent: bool = false
 
 
+func warn_y() -> float:
+	return (top + bottom) * 0.5
+
+
 func step(_dt: float, puff: PuffModel, field: HazardField) -> void:
 	var sx: float = _screen_x(puff)
-	if phase == Phase.WAIT and sx <= field.width + num("warn_px"):
+	var floor_px: float = field.width + num("warn_px") - puff.puff_x
+	if phase == Phase.WAIT and sx - puff.puff_x <= warn_distance(puff, floor_px, 0.0, num("reach_x")):
 		_warn(field)
 	if not _spent:
 		_pass(sx, puff, field)

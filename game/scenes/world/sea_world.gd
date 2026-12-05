@@ -60,11 +60,11 @@ func fit(visible_size: Vector2) -> void:
 
 
 ## speed_share: 0 at run speed, 1 at full boost; casters as for ContactShadows; fade_targets are the screen boxes
-## (Puff, warnings) the occluders fade over.
+## (Puff, warnings) the occluders fade over; feel is the speed feel 0..1.
 func show_at(distance: float, speed_share: float, puff_y: float, casters: Array[Vector3],
-		fade_targets: Array[Rect2], t: float, dt: float) -> void:
-	back.show_at(distance, speed_share, puff_y, t, on)
-	front.show_at(distance, speed_share, puff_y, t, on)
+		fade_targets: Array[Rect2], t: float, dt: float, feel: float = 0.0) -> void:
+	back.show_at(distance, speed_share, puff_y, t, on, feel)
+	front.show_at(distance, speed_share, puff_y, t, on, feel)
 	var fade: Dictionary = _depth["occluder_fade"]
 	var grown: Array[Rect2] = []
 	for target: Rect2 in fade_targets:

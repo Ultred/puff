@@ -30,8 +30,9 @@ func set_floor(seabed: Seabed) -> void:
 		layer.set_floor(seabed)
 
 
-## speed_share: 0 at run speed, 1 at full boost. puff_y is the centre of Puff on the field.
-func show_at(distance: float, speed_share: float, puff_y: float, t: float, on: Dictionary) -> void:
+## speed_share: 0 at run speed, 1 at full boost. puff_y is the centre of Puff on the field. feel: the speed feel 0..1;
+## a layer with a "speed_feel" {stretch, smear_px} stretches along x and smears with it, never the play layer.
+func show_at(distance: float, speed_share: float, puff_y: float, t: float, on: Dictionary, feel: float = 0.0) -> void:
 	var rise: float = puff_y - float(_camera["drift_ref_y"]) if on["drift"] else 0.0
 	var zoom: float = 1.0 + float(_camera["zoom_max"]) * clampf(speed_share, 0.0, 1.0) if on["drift"] else 1.0
 	var pivot := Vector2(float(_camera["pivot"][0]), float(_camera["pivot"][1]))
@@ -42,8 +43,11 @@ func show_at(distance: float, speed_share: float, puff_y: float, t: float, on: D
 		if not shown:
 			continue
 		var z: float = zoom if layer.spec["zoom"] else 1.0
-		_wraps[i].scale = Vector2.ONE * z
-		_wraps[i].position = pivot * (1.0 - z)
+		var stretch: float = float(layer.spec.get("speed_feel", {}).get("stretch", 0.0)) * feel
+		var scale := Vector2(z * (1.0 + stretch), z)
+		_wraps[i].scale = scale
+		_wraps[i].position = pivot * (Vector2.ONE - scale)
+		layer.set_smear(feel)
 		layer.set_haze(on["haze"])
 		layer.show_at(distance, not on["speeds"], rise, t)
 

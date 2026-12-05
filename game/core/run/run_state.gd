@@ -90,6 +90,7 @@ func _beaten(event: Dictionary) -> void:
 	if event.has("award"):
 		score.award(float(event["award"]), model)
 	var counts: Dictionary = event.get("stats", {})
+	model.mega.earn_stats(counts)
 	for stat: String in counts:
 		stats.add(StringName(stat), int(counts[stat]))
 	if event.has("push_vy"):

@@ -3,54 +3,54 @@
     "shark": {
       "texture": "res://assets/hazards/shark.png",
       "size": [
-        444,
-        331
+        440,
+        328
       ],
       "pivot": [
-        222.3,
-        174.2
+        220.3,
+        173.1
       ],
       "source_sheet": "art/approved/hazards.png",
       "source_rect": [
-        8,
-        54,
-        452,
-        385
+        10,
+        55,
+        450,
+        383
       ]
     },
     "moray": {
       "texture": "res://assets/hazards/moray.png",
       "size": [
-        440,
-        422
+        435,
+        420
       ],
       "pivot": [
-        203.8,
-        235.7
+        201.7,
+        234.7
       ],
       "source_sheet": "art/approved/hazards.png",
       "source_rect": [
-        441,
-        10,
-        881,
-        432
+        443,
+        11,
+        878,
+        431
       ]
     },
     "seagull": {
       "texture": "res://assets/hazards/seagull.png",
       "size": [
-        411,
-        327
+        407,
+        326
       ],
       "pivot": [
-        221.6,
-        132.7
+        219.7,
+        131.5
       ],
       "source_sheet": "art/approved/hazards.png",
       "source_rect": [
-        902,
-        4,
-        1313,
+        904,
+        5,
+        1311,
         331
       ]
     },
@@ -75,91 +75,91 @@
     "tiger_shark": {
       "texture": "res://assets/hazards/tiger_shark.png",
       "size": [
-        447,
-        295
+        445,
+        294
       ],
       "pivot": [
-        208.7,
-        145.2
+        207.8,
+        145.1
       ],
       "source_sheet": "art/approved/hazards.png",
       "source_rect": [
-        1321,
+        1322,
         99,
-        1768,
-        394
+        1767,
+        393
       ]
     },
     "clam": {
       "texture": "res://assets/hazards/clam.png",
       "size": [
-        453,
-        406
+        452,
+        403
       ],
       "pivot": [
-        224.1,
-        217.5
+        224.0,
+        216.6
       ],
       "source_sheet": "art/approved/hazards.png",
       "source_rect": [
         0,
-        463,
-        453,
-        869
+        464,
+        452,
+        867
       ]
     },
     "net": {
       "texture": "res://assets/hazards/net.png",
       "size": [
-        439,
-        428
+        433,
+        425
       ],
       "pivot": [
-        215.2,
-        228.6
+        210.3,
+        226.7
       ],
       "source_sheet": "art/approved/hazards.png",
       "source_rect": [
-        448,
-        445,
-        887,
-        873
+        453,
+        447,
+        886,
+        872
       ]
     },
     "jellyfish": {
       "texture": "res://assets/hazards/jellyfish.png",
       "size": [
-        347,
-        422
+        341,
+        418
       ],
       "pivot": [
-        169.4,
-        184.6
+        167.5,
+        182.4
       ],
       "source_sheet": "art/approved/hazards.png",
       "source_rect": [
-        926,
-        452,
-        1273,
-        874
+        928,
+        454,
+        1269,
+        872
       ]
     },
     "sand_pearl": {
       "texture": "res://assets/hazards/sand_pearl.png",
       "size": [
-        451,
-        398
+        449,
+        397
       ],
       "pivot": [
-        229.2,
-        245.2
+        227.0,
+        245.3
       ],
       "source_sheet": "art/approved/hazards.png",
       "source_rect": [
-        1323,
+        1325,
         476,
         1774,
-        874
+        873
       ]
     }
   },
@@ -167,144 +167,144 @@
     "bubbles": {
       "texture": "res://assets/pickups/bubbles.png",
       "size": [
-        398,
-        388
+        393,
+        386
       ],
       "pivot": [
-        195.7,
+        193.8,
         174.3
       ],
       "source_sheet": "art/approved/pickups.png",
       "source_rect": [
-        27,
+        29,
         21,
-        425,
-        409
+        422,
+        407
       ]
     },
     "pearl": {
       "texture": "res://assets/pickups/pearl.png",
       "size": [
-        266,
-        264
+        263,
+        261
       ],
       "pivot": [
-        134.0,
-        131.8
+        132.1,
+        129.8
       ],
       "source_sheet": "art/approved/pickups.png",
       "source_rect": [
-        531,
-        94,
-        797,
-        358
+        533,
+        96,
+        796,
+        357
       ]
     },
     "pearl_trail": {
       "texture": "res://assets/pickups/pearl_trail.png",
       "size": [
-        419,
-        234
+        417,
+        231
       ],
       "pivot": [
-        211.9,
-        125.4
+        209.9,
+        123.4
       ],
       "source_sheet": "art/approved/pickups.png",
       "source_rect": [
-        892,
-        78,
+        894,
+        80,
         1311,
-        312
+        311
       ]
     },
     "o2_tank": {
       "texture": "res://assets/pickups/o2_tank.png",
       "size": [
-        408,
-        428
+        405,
+        425
       ],
       "pivot": [
-        200.6,
-        219.5
+        198.6,
+        217.5
       ],
       "source_sheet": "art/approved/pickups.png",
       "source_rect": [
-        1352,
-        7,
-        1760,
-        435
+        1354,
+        9,
+        1759,
+        434
       ]
     },
     "shield": {
       "texture": "res://assets/pickups/shield.png",
       "size": [
-        403,
-        402
+        399,
+        399
       ],
       "pivot": [
-        202.1,
-        203.3
+        200.1,
+        202.2
       ],
       "source_sheet": "art/approved/pickups.png",
       "source_rect": [
-        19,
-        452,
-        422,
-        854
+        21,
+        453,
+        420,
+        852
       ]
     },
     "mega": {
       "texture": "res://assets/pickups/mega.png",
       "size": [
-        436,
-        427
+        432,
+        425
       ],
       "pivot": [
-        218.2,
-        211.8
+        217.2,
+        212.1
       ],
       "source_sheet": "art/approved/pickups.png",
       "source_rect": [
-        446,
+        447,
         441,
-        882,
-        868
+        879,
+        866
       ]
     },
     "magnet": {
       "texture": "res://assets/pickups/magnet.png",
       "size": [
-        404,
-        404
+        400,
+        400
       ],
       "pivot": [
-        201.7,
-        215.9
+        201.8,
+        214.1
       ],
       "source_sheet": "art/approved/pickups.png",
       "source_rect": [
         900,
-        449,
-        1304,
-        853
+        451,
+        1300,
+        851
       ]
     },
     "fortune_cookie": {
       "texture": "res://assets/pickups/fortune_cookie.png",
       "size": [
-        440,
-        380
+        436,
+        378
       ],
       "pivot": [
-        209.4,
-        190.8
+        207.4,
+        188.8
       ],
       "source_sheet": "art/approved/pickups.png",
       "source_rect": [
-        1324,
-        457,
-        1764,
+        1326,
+        459,
+        1762,
         837
       ]
     }
@@ -673,73 +673,217 @@
     "water_boost_trail_0": {
       "texture": "res://assets/vfx/water_boost_trail_0.png",
       "size": [
-        506,
-        318
+        530,
+        331
       ],
       "pivot": [
-        252.5,
-        161.0
+        258.5,
+        159.0
       ],
-      "source_sheet": "art/approved/sprites/water_boost_trail.png",
+      "source_sheet": "art/approved/sprites/water_boost_trail_v2.png",
       "source_rect": [
-        19,
-        201,
-        525,
-        519
+        13,
+        203,
+        543,
+        534
       ]
     },
     "water_boost_trail_1": {
       "texture": "res://assets/vfx/water_boost_trail_1.png",
       "size": [
-        519,
-        326
+        537,
+        357
       ],
       "pivot": [
-        256.5,
-        166.0
+        268.5,
+        174.0
       ],
-      "source_sheet": "art/approved/sprites/water_boost_trail.png",
+      "source_sheet": "art/approved/sprites/water_boost_trail_v2.png",
       "source_rect": [
-        558,
-        196,
-        1077,
-        522
+        546,
+        188,
+        1083,
+        545
       ]
     },
     "water_boost_trail_2": {
       "texture": "res://assets/vfx/water_boost_trail_2.png",
       "size": [
-        518,
-        338
+        540,
+        365
       ],
       "pivot": [
-        254.5,
-        164.0
+        269.5,
+        191.0
       ],
-      "source_sheet": "art/approved/sprites/water_boost_trail.png",
+      "source_sheet": "art/approved/sprites/water_boost_trail_v2.png",
       "source_rect": [
-        1103,
-        198,
-        1621,
+        1088,
+        171,
+        1628,
         536
       ]
     },
     "water_boost_trail_3": {
       "texture": "res://assets/vfx/water_boost_trail_3.png",
       "size": [
-        513,
-        329
+        541,
+        376
       ],
       "pivot": [
-        249.5,
-        169.0
+        269.5,
+        188.0
       ],
-      "source_sheet": "art/approved/sprites/water_boost_trail.png",
+      "source_sheet": "art/approved/sprites/water_boost_trail_v2.png",
       "source_rect": [
-        1651,
-        193,
-        2164,
-        522
+        1631,
+        174,
+        2172,
+        550
+      ]
+    },
+    "speed_streak_0": {
+      "texture": "res://assets/vfx/speed_streak_0.png",
+      "size": [
+        1065,
+        77
+      ],
+      "pivot": [
+        532.5,
+        38.5
+      ],
+      "source_sheet": "art/approved/sprites/speed_streaks.png",
+      "source_rect": [
+        13,
+        166,
+        1078,
+        243
+      ]
+    },
+    "speed_streak_1": {
+      "texture": "res://assets/vfx/speed_streak_1.png",
+      "size": [
+        1057,
+        85
+      ],
+      "pivot": [
+        528.5,
+        42.5
+      ],
+      "source_sheet": "art/approved/sprites/speed_streaks.png",
+      "source_rect": [
+        15,
+        337,
+        1072,
+        422
+      ]
+    },
+    "speed_streak_2": {
+      "texture": "res://assets/vfx/speed_streak_2.png",
+      "size": [
+        833,
+        70
+      ],
+      "pivot": [
+        416.5,
+        35.0
+      ],
+      "source_sheet": "art/approved/sprites/speed_streaks.png",
+      "source_rect": [
+        114,
+        519,
+        947,
+        589
+      ]
+    },
+    "speed_streak_3": {
+      "texture": "res://assets/vfx/speed_streak_3.png",
+      "size": [
+        810,
+        62
+      ],
+      "pivot": [
+        405.0,
+        31.0
+      ],
+      "source_sheet": "art/approved/sprites/speed_streaks.png",
+      "source_rect": [
+        134,
+        680,
+        944,
+        742
+      ]
+    },
+    "speed_streak_4": {
+      "texture": "res://assets/vfx/speed_streak_4.png",
+      "size": [
+        624,
+        65
+      ],
+      "pivot": [
+        312.0,
+        32.5
+      ],
+      "source_sheet": "art/approved/sprites/speed_streaks.png",
+      "source_rect": [
+        212,
+        821,
+        836,
+        886
+      ]
+    },
+    "speed_streak_5": {
+      "texture": "res://assets/vfx/speed_streak_5.png",
+      "size": [
+        363,
+        53
+      ],
+      "pivot": [
+        181.5,
+        26.5
+      ],
+      "source_sheet": "art/approved/sprites/speed_streaks.png",
+      "source_rect": [
+        352,
+        970,
+        715,
+        1023
+      ]
+    },
+    "speed_streak_6": {
+      "texture": "res://assets/vfx/speed_streak_6.png",
+      "size": [
+        391,
+        61
+      ],
+      "pivot": [
+        195.5,
+        30.5
+      ],
+      "source_sheet": "art/approved/sprites/speed_streaks.png",
+      "source_rect": [
+        332,
+        1092,
+        723,
+        1153
+      ]
+    },
+    "speed_streak_7": {
+      "texture": "res://assets/vfx/speed_streak_7.png",
+      "size": [
+        332,
+        50
+      ],
+      "pivot": [
+        166.0,
+        25.0
+      ],
+      "source_sheet": "art/approved/sprites/speed_streaks.png",
+      "source_rect": [
+        364,
+        1229,
+        696,
+        1279
       ]
     },
     "mega_powerup_0": {
@@ -855,108 +999,108 @@
     "sunny": {
       "texture": "res://assets/skins/sunny.png",
       "size": [
-        491,
+        489,
         419
       ],
       "pivot": [
-        250.6,
-        209.6
+        250.5,
+        209.5
       ],
       "source_sheet": "art/approved/skins.png",
       "source_rect": [
         11,
         56,
-        502,
+        500,
         475
       ]
     },
     "blush": {
       "texture": "res://assets/skins/blush.png",
       "size": [
-        492,
-        421
+        489,
+        419
       ],
       "pivot": [
-        251.5,
-        209.4
+        250.4,
+        209.3
       ],
       "source_sheet": "art/approved/skins.png",
       "source_rect": [
-        516,
+        517,
         56,
-        1008,
-        477
+        1006,
+        475
       ]
     },
     "lagoon": {
       "texture": "res://assets/skins/lagoon.png",
       "size": [
-        492,
-        420
+        490,
+        419
       ],
       "pivot": [
-        252.3,
-        209.1
+        250.3,
+        209.2
       ],
       "source_sheet": "art/approved/skins.png",
       "source_rect": [
-        1026,
+        1028,
         56,
         1518,
-        476
+        475
       ]
     },
     "mint": {
       "texture": "res://assets/skins/mint.png",
       "size": [
-        494,
-        423
+        489,
+        421
       ],
       "pivot": [
-        251.5,
-        212.1
+        249.4,
+        210.1
       ],
       "source_sheet": "art/approved/skins.png",
       "source_rect": [
-        10,
-        556,
-        504,
+        12,
+        558,
+        501,
         979
       ]
     },
     "grape": {
       "texture": "res://assets/skins/grape.png",
       "size": [
-        496,
-        421
+        490,
+        420
       ],
       "pivot": [
-        252.4,
-        210.9
+        251.4,
+        210.0
       ],
       "source_sheet": "art/approved/skins.png",
       "source_rect": [
-        516,
-        558,
-        1012,
+        517,
+        559,
+        1007,
         979
       ]
     },
     "golden": {
       "texture": "res://assets/skins/golden.png",
       "size": [
-        504,
-        468
+        501,
+        467
       ],
       "pivot": [
-        259.4,
-        248.9
+        257.5,
+        248.0
       ],
       "source_sheet": "art/approved/skins.png",
       "source_rect": [
-        1023,
-        511,
-        1527,
+        1025,
+        512,
+        1526,
         979
       ]
     }

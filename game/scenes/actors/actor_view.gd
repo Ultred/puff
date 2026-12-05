@@ -167,16 +167,16 @@ func burst(trigger: String, world: Vector2) -> void:
 		_fx.trigger(trigger, world)
 
 
-## A pulsing "!" sign: the warning that something is coming from off screen.
-func draw_marker(at: Vector2) -> void:
+## A pulsing "!" sign: the warning that something is coming from off screen; drawn on `on` (this view by default).
+func draw_marker(at: Vector2, on: CanvasItem = self) -> void:
 	var size: float = Tuning.data.num("views.marker.size_px")
 	var pulse: float = 1.0 + 0.15 * sin(clock * Tuning.data.num("views.marker.pulse_per_s"))
 	var r: float = size * pulse
 	var mark: Color = UiTokens.color(StringName(Tuning.data.text("views.marker.ink")))
-	draw_circle(at, r, UiTokens.color(StringName(Tuning.data.text("views.marker.color"))))
-	draw_arc(at, r, 0.0, TAU, POINTS, ink(), outline(), true)
-	draw_rect(Rect2(at + Vector2(-r * 0.12, -r * 0.6), Vector2(r * 0.24, r * 0.75)), mark)
-	draw_circle(at + Vector2(0.0, r * 0.45), r * 0.13, mark)
+	on.draw_circle(at, r, UiTokens.color(StringName(Tuning.data.text("views.marker.color"))))
+	on.draw_arc(at, r, 0.0, TAU, POINTS, ink(), outline(), true)
+	on.draw_rect(Rect2(at + Vector2(-r * 0.12, -r * 0.6), Vector2(r * 0.24, r * 0.75)), mark)
+	on.draw_circle(at + Vector2(0.0, r * 0.45), r * 0.13, mark)
 
 
 func marker_edge() -> float:

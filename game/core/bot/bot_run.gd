@@ -35,17 +35,24 @@ func step() -> Array[Dictionary]:
 	return events
 
 
-## Plays to the end or `cap_s`; returns {metres, seconds, pearls, score, end}.
+## Plays to the end or `cap_s`; returns {metres, seconds, pearls, score, megas, earned_megas, first_earned_s, end};
+## first_earned_s is when the Mega meter first started a Mega (-1 if it never did).
 static func play(tuning: TuningData, seed_value: int, cap_s: float, warm_up_on: bool = true) -> Dictionary:
 	var played := BotRun.new(tuning, seed_value, warm_up_on)
+	var first_earned: float = -1.0
 	while not played.run.is_over() and played.run.model.time < cap_s:
 		played.step()
+		if first_earned < 0.0 and played.run.model.mega.charge.earned > 0:
+			first_earned = played.run.model.time
 	var state: RunState = played.run
 	return {
 		"metres": float(state.stats.distance_m),
 		"seconds": state.model.time,
 		"pearls": float(state.stats.count(RunStats.PEARLS)),
 		"score": float(state.score.value(state.model.distance)),
+		"megas": float(state.stats.count(RunStats.MEGAS)),
+		"earned_megas": float(state.model.mega.charge.earned),
+		"first_earned_s": first_earned,
 		"end": played.end,
 	}
 

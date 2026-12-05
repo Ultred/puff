@@ -43,6 +43,12 @@ func deflate(dt: float) -> void:
 	amount = maxf(0.0, amount - _deflate * dt)
 
 
+## During Mega the size follows the meter left (1 .. 0); the air let out that way is Mega's, not a jet.
+func follow_mega(share: float) -> void:
+	amount = clampf(share, 0.0, 1.0)
+	_previous = amount
+
+
 func fill() -> void:
 	amount = 1.0
 	_previous = 1.0
@@ -78,5 +84,5 @@ func speed_multiplier() -> float:
 
 func ease_radius(mega_share: float, dt: float) -> void:
 	var mega: bool = mega_share > 0.0
-	var target: float = _radius_max + _mega_extra * mega_share if mega else size_radius()
+	var target: float = size_radius() + _mega_extra * mega_share if mega else size_radius()
 	radius = lerpf(radius, target, minf(1.0, dt * (_mega_ease if mega else _ease)))

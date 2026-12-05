@@ -5,9 +5,7 @@ extends BotAnswer
 
 
 func read(hazard: Hazard, puff: PuffModel, _field: HazardField, aim: float) -> BotIntent:
-	var approach_key: String = _params.get("approach_key", "")
-	var closing: float = hazard.num(approach_key) if not approach_key.is_empty() else 0.0
-	var when: float = eta(hazard, puff, closing)
+	var when: float = eta(hazard, puff, hazard.closing_speed())
 	var over: float = _over_y(hazard) + absf(aim)
 	if not is_nan(over) and puff.swim.y - over < maxf(0.0, when) * param("move_px_per_s"):
 		return BotIntent.new(when, BotIntent.Want.NONE, over)

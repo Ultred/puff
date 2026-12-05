@@ -28,6 +28,7 @@ func decide(run: RunState, dt: float) -> void:
 	var model: PuffModel = run.model
 	var want: BotIntent.Want = BotIntent.Want.NONE
 	var y: float = NAN
+	var first_eta: float = INF
 	# Mega smashes whatever it reaches before it runs out, so only what comes after matters.
 	var mega_s: float = model.mega.meter / _tuning.num("puff.mega.drain_boosting_per_s") if model.mega.is_active() else 0.0
 	for intent: BotIntent in _read_hazards(run.field, model):
@@ -38,6 +39,11 @@ func decide(run: RunState, dt: float) -> void:
 			want = BotIntent.Want.BIG
 		if want == BotIntent.Want.NONE:
 			want = intent.want
+			first_eta = intent.eta
+		# Something that must be met small (a jellyfish, a clam) right behind a puff-up answer wins: big there is a hit.
+		elif want == BotIntent.Want.BIG and intent.want == BotIntent.Want.SMALL:
+			if first_eta < INF and intent.eta - first_eta < _num("steer.small_wins_s"):
+				want = BotIntent.Want.SMALL
 		if is_nan(y):
 			y = intent.y
 	if is_nan(y):
@@ -45,7 +51,7 @@ func decide(run: RunState, dt: float) -> void:
 	if want == BotIntent.Want.NONE and not model.mega.is_active():
 		want = _free_want(run, model)
 	puff = _thumb(want, dt)
-	swim = model.swim.y + model.swim.vy * _num("steer.look_ahead_s") > y
+	swim = _stop_y(model) > y
 
 
 ## What the hazards it has noticed ask, soonest first.
@@ -110,6 +116,21 @@ func _free_want(run: RunState, model: PuffModel) -> BotIntent.Want:
 	if model.oxygen.level > _num("steer.boost_above_o2"):
 		return BotIntent.Want.BOOST
 	return BotIntent.Want.NONE
+
+
+# Where Puff would come to rest if it started braking now (letting go while rising, swimming while sinking), a
+# look-ahead later: steering on this stops it at the target instead of gliding past it.
+func _stop_y(model: PuffModel) -> float:
+	var vy: float = model.swim.vy
+	var a: float = model.size.amount
+	var brake: float
+	if vy < 0.0:
+		brake = _tuning.num("puff.swim.sink") + _tuning.num("puff.swim.sink_added_when_big") * a
+	elif model.mega.is_active():
+		brake = _tuning.num("puff.swim.mega_lift")
+	else:
+		brake = _tuning.num("puff.swim.lift") - _tuning.num("puff.swim.lift_lost_when_big") * a
+	return model.swim.y + vy * _num("steer.look_ahead_s") + vy * absf(vy) / (2.0 * brake)
 
 
 func _thumb(want: BotIntent.Want, dt: float) -> bool:
