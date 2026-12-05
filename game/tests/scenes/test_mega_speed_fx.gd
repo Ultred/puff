@@ -1,7 +1,7 @@
 extends GutTest
 ## Giant Puff's speed look (the developer: the water trail fought the shield, and a bow wave on the shield read as a
 ## piece resting on top of it): in Mega no water trail, a faint bow wave rides in front of his nose with streaks rushing
-## past, and with a shield on only the shield's own bow wave shows, never two.
+## past, and with a shield on no bow wave drawing shows at all (the shield shows its speed on its own rim).
 
 const RIG := preload("res://scenes/actors/puff/puff_rig.tscn")
 const TuningScript := preload("res://autoload/tuning.gd")
@@ -40,7 +40,7 @@ func _run(made: Array, seconds: float) -> Array[int]:
 		rig.speed_feel = 1.0
 		rig.show_puff(model, false, STEP)
 		fx.show_at(0.0, STEP)
-		var count: int = 1 if rig.shield().speed_look().bow.anim.visible else 0
+		var count: int = 0
 		for sprite: Sprite2D in _shown(made):
 			assert_false(sprite.texture.resource_path.contains("water"), "a water trail showed in Mega")
 			if sprite.texture.resource_path.contains("bow"):
@@ -50,11 +50,12 @@ func _run(made: Array, seconds: float) -> Array[int]:
 	return bows
 
 
+# Every drawing on show in the fx layers and the rig (the shield's halves included).
 func _shown(made: Array) -> Array[Sprite2D]:
 	var out: Array[Sprite2D] = []
-	for holder: Node in [made[2], made[3]]:
-		for node: Node in holder.get_children():
-			if node is Sprite2D and (node as Sprite2D).visible:
+	for holder: Node in [made[1], made[2], made[3]]:
+		for node: Node in holder.find_children("*", "Sprite2D", true, false):
+			if (node as Sprite2D).visible and (node as Sprite2D).texture != null:
 				out.append(node)
 	return out
 
@@ -69,9 +70,8 @@ func test_mega_shows_a_faint_bow_wave_streaks_and_no_water_trail() -> void:
 	assert_gt(streaks.size(), 0, "Mega's faint streaks should still rush past")
 
 
-func test_with_a_shield_only_the_shields_own_bow_wave_shows() -> void:
+func test_with_a_shield_no_bow_wave_drawing_ever_shows() -> void:
 	var made: Array = _mega(true)
 	var bows: Array[int] = _run(made, 2.0)
-	assert_eq(bows.max(), 1, "two bow waves at once")
-	assert_eq(bows[-1], 1, "no bow wave with the shield at full speed")
-	assert_true((made[1] as PuffRig).shield().speed_look().bow.anim.visible, "the shield's own bow wave should be the one")
+	assert_eq(bows.max(), 0, "a bow wave drawing showed with the shield up")
+	assert_gt((made[1] as PuffRig).shield().speed_look().rush.amount, 0.9, "the shield should show its speed itself")

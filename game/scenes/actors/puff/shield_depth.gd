@@ -3,7 +3,8 @@ extends RefCounted
 ## Puff inside the Bubble Shield as a sphere: every drawing of the bubble (ring, in-betweens, teardrop, hit
 ## and break, rim bubbles) is drawn twice from the same art, a soft mask splitting it across the bubble's middle: the
 ## half toward "front_deg" (where the highlights are painted) over Puff, the other half under him and fainter, so a rim
-## bubble passes behind him on the back arc and in front on the front arc. Numbers: data/puff_rig.json "shield.depth".
+## bubble passes behind him on the back arc and in front on the front arc. The same shader draws the speed look on the
+## rim (rush). Numbers: data/puff_rig.json "shield.depth" and "shield.rush".
 
 const SHADER := preload("res://scenes/actors/puff/shield_depth.gdshader")
 
@@ -46,6 +47,31 @@ func back_of(front: Sprite2D) -> Sprite2D:
 	return _backs[i] if i >= 0 else null
 
 
+## The speed look's fixed numbers (data "shield.rush": lead, trail, glint) on every drawing's shader.
+func setup_rush(cfg: Dictionary) -> void:
+	var lead: Dictionary = cfg["lead"]
+	var trail: Dictionary = cfg["trail"]
+	var glint: Dictionary = cfg["glint"]
+	var values: Dictionary = {&"lead_bright": lead["bright"], &"lead_sat": lead["sat"], &"lead_lift": lead["lift"],
+		&"lead_crisp": lead["crisp"], &"lead_cos": ShieldSpeedLook.vec(lead["cos"]), &"rim_from": lead["rim_from"],
+		&"trail_fade": trail["fade"], &"trail_soft_px": trail["soft_px"], &"trail_cos": ShieldSpeedLook.vec(trail["cos"]),
+		&"glint_bright": glint["bright"], &"glint_width": glint["width"], &"glint_reach": glint["reach"]}
+	for key: StringName in values:
+		_set_all(key, values[key])
+
+
+## How much the speed look shows now (0..1) and where its glint is on its slide (0..1).
+func rush(amount: float, glint: float) -> void:
+	_set_all(&"rush", amount)
+	_set_all(&"glint", glint)
+
+
+func _set_all(key: StringName, value: Variant) -> void:
+	for sprites: Array[Sprite2D] in [_fronts, _backs]:
+		for sprite: Sprite2D in sprites:
+			(sprite.material as ShaderMaterial).set_shader_parameter(key, value)
+
+
 ## Copies every drawing to its twin and splits both at the bubble's middle `centre` (front root's space), `radius` its
 ## size.
 func sync(centre: Vector2, radius: float) -> void:
@@ -67,10 +93,14 @@ func sync(centre: Vector2, radius: float) -> void:
 		var place: Transform2D = _to_root(front)
 		var axis := Vector2(place.x.dot(front_way), place.y.dot(front_way)) / radius
 		var bias: float = (place.origin - centre).dot(front_way) / radius
+		var ahead := Vector2(place.x.x, place.y.x) / radius
+		var ahead_bias: float = (place.origin.x - centre.x) / radius
 		for sprite: Sprite2D in [front, twin]:
 			var mat: ShaderMaterial = sprite.material
 			mat.set_shader_parameter(&"axis", axis)
 			mat.set_shader_parameter(&"bias", bias)
+			mat.set_shader_parameter(&"fwd_axis", ahead)
+			mat.set_shader_parameter(&"fwd_bias", ahead_bias)
 
 
 func _material(back: float) -> ShaderMaterial:

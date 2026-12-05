@@ -2,18 +2,19 @@ class_name ShieldSpeedLook
 extends RefCounted
 ## How the worn shield bubble looks at its speed: the clean ring's looping wobble, the six in-between drawings from
 ## ring to teardrop (art/approved/sprites/shield_speed_transition.png row 1) picked by the speed blend with each pair of
-## neighbours cross-faded, the looping teardrop, and near full speed its own bow wave ahead of the nose (ShieldBow).
+## neighbours cross-faded, the looping teardrop, and near full speed its speed shown on itself (ShieldRush).
 ## Every drawing is fitted so its round front part's radius is the shield's size and its middle sits on Puff, so the
 ## bubble round him never jumps. The rim's outer edge drawn now (rim_profile) is what the bubble is sized by.
-## Numbers: data/puff_rig.json "shield" (ring, to_speed, speed, bow).
+## Numbers: data/puff_rig.json "shield" (ring, to_speed, speed, rush).
 
 ## Where the bubble is drawn along ring (-1), the in-betweens (0 .. n-1) and the teardrop (n).
 var layer: float = -1.0
 
 var ring: FrameAnim
 var teardrop: FrameAnim
-## The bow wave ahead of the teardrop (the shield's own, near full speed).
-var bow: ShieldBow
+## The speed shown on the teardrop itself near full speed, and the spray off its front rim.
+var rush: ShieldRush
+var spray := ShieldSpray.new()
 
 var _cfg: Dictionary
 var _blend: float = 0.0
@@ -22,7 +23,8 @@ var _in_ring: Array[float] = []
 var _rims: Array[PackedFloat32Array] = []
 
 
-func _init(cfg: Dictionary, parent: Node2D) -> void:
+## `parent` holds the drawings, `spray_parent` the spray (the bubble, outside its soft body).
+func _init(cfg: Dictionary, parent: Node2D, spray_parent: Node2D) -> void:
 	_cfg = cfg
 	ring = _strip(cfg["ring"], parent)
 	teardrop = _strip(cfg["speed"], parent)
@@ -38,7 +40,9 @@ func _init(cfg: Dictionary, parent: Node2D) -> void:
 	for i: int in _in_ring.size():
 		_rims.append(ShieldFit.rim("to_speed", i))
 	_rims.append(ShieldFit.rim("speed"))
-	bow = ShieldBow.new(cfg["bow"], parent)
+	rush = ShieldRush.new(cfg["rush"])
+	spray_parent.add_child(spray)
+	spray.setup(cfg["spray"])
 
 
 ## Fits `sprite` so its ring's radius is `size` and its ring's middle sits on the origin (`centre`: where the ring's
@@ -72,22 +76,29 @@ func rim_profile(blend: float) -> PackedFloat32Array:
 	return out
 
 
+## A sudden stop (ShieldRush) throws a burst of spray.
 func advance(dt: float, feel: float, blend: float) -> void:
 	ring.advance(dt)
 	teardrop.advance(dt)
 	_blend = blend
-	bow.step(feel, blend, dt)
+	if rush.step(feel, blend, dt):
+		burst()
+
+
+## A short burst of spray off the nose (a stop, a hit, a bump, a puff-up), if it is rushing.
+func burst() -> void:
+	spray.burst(rush.amount, rim_profile(_blend))
 
 
 func reset() -> void:
 	hide()
-	bow.reset()
+	rush.reset()
+	spray.reset()
 
 
 func hide() -> void:
 	for sprite: ArtSprite in sprites():
 		sprite.visible = false
-	bow.hide()
 
 
 ## `blend` 0 ring .. 1 teardrop, `light`
@@ -99,11 +110,6 @@ func show(size: float, stretch: Vector2, alpha: float, bright: float, blend: flo
 	_draw_layer(low, 0, size, stretch, alpha * light * split.y, bright)
 	if low < _ins[0].count():
 		_draw_layer(low + 1, 1, size, stretch, alpha * light * split.z, bright)
-
-
-## The bow wave, drawn with `share` of the shield (its fade; Mega's lighter bubble), `pitch` Puff's way up or down.
-func show_bow(size: float, stretch: Vector2, pitch: float, share: float) -> void:
-	bow.show(size, stretch, ShieldFit.edge_at(rim_profile(_blend), 0.0), pitch, share)
 
 
 # Where `blend` sits: the lower layer (x) and how much it and the next one show (y, z).

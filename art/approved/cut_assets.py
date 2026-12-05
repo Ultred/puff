@@ -87,18 +87,6 @@ SHEETS = {
                                                      {"name": "shield_bow", "fps": 11, "loop": True}],
                                             "cells": [[(f"shield_to_speed_{i}", "all", 72)] for i in range(6)]
                                             + [[(f"shield_bow_{i}", "all", 80)] for i in range(4)] + [[]] * 2},
-    # The shield's own bow wave (shield_bow_wide.png is the approved look; this is its eight-frame seamless loop): a wide
-    # soft arc of pushed water with a foam lip, its inner side fading out; two rows of four equal cells, each hung on its
-    # inner edge so the loop never jitters; a low alpha floor keeps the soft fade.
-    "sprites/shield_bow_wide_loop.png": {"kind": "vfx", "grid": (4, 2), "hang": "inner", "alpha_floor": 20,
-                                         "anim": {"name": "shield_bow_wide", "fps": 11, "loop": True},
-                                         "cells": [[(f"shield_bow_wide_{i}", "all", 80)] for i in range(8)]},
-    # The shield bow wave's way out (shield_bow_breakup.png): the intact arc, its lip curling forward, splitting into pieces
-    # and droplets that travel right, tiny bubbles fading. The first two hang on their inner edge as the loop does, the
-    # rest keep the second's place in their cell, so the arc breaks up in place. Played once.
-    "sprites/shield_bow_breakup.png": {"kind": "vfx", "grid": (4, 2), "hang": "inner", "inner_frames": 2, "alpha_floor": 20,
-                                       "anim": {"name": "shield_bow_breakup", "fps": 22, "loop": False},
-                                       "cells": [[(f"shield_bow_breakup_{i}", "all", 80)] for i in range(8)]},
     # The lit pickups, transparent, six equal cells a row, each drawing hung on its cell's centre: the pearl's looping
     # shimmer, the air bubble's looping wobble, then the pearl's collect pop (3) and the air bubble's burst (3). Per
     # cell anims, since one row holds two.
