@@ -147,8 +147,14 @@
     "float_px": 18
   },
   "shield": {
-    "gap": 4,
-    "ring_r": 1.5, "stretch_share": 0.5, "big_ring_r": 1.2, "dash_stretch_share": 0.15,
+    "fit": {
+      "gap": 0.035, "floor_gap": 0.0, "bend_r": 0.04, "lead_s": 0.3, "lead_max": 0.12, "rate_s": 0.06,
+      "centre_s": 0.12, "round_max": 1.25, "round_s": 0.2, "mega_cap_r": 1.15, "mega_cap_px": 190,
+      "spring": { "freq": 12, "damping": 0.35 }
+    },
+    "depth": { "front_deg": -90, "soft": 0.35, "back_alpha": 0.6 },
+    "mega": { "alpha": 0.6, "rim_alpha": 0.55, "rim_count": 2 },
+    "stretch_share": 0.5, "dash_stretch_share": 0.15,
     "stretch_per_s": 3.0,
     "ring": { "anim": "vfx.shield_ring", "fps": 8, "ring": 0.48, "centre": [-0.02, 0.04] },
     "break": { "anim": "vfx.shield_break", "fps": 10, "ring": 0.45, "centre": [0.0, 0.02] },
@@ -174,7 +180,6 @@
       "trail_r": 0.06,
       "jiggle_kick": -2.5
     },
-    "size_spring": { "freq": 12, "damping": 0.35 },
     "rim": {
       "anim": "vfx.shield_rim_bubble", "fps": 7, "ring": 0.47, "centre": [0.0, 0.0],
       "seed": 11, "count": 3, "jitter_deg": [-25, 25],

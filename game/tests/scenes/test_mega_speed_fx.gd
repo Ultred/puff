@@ -1,7 +1,7 @@
 extends GutTest
-## Giant Puff's speed look (the developer: the water trail fought the shield): in Mega no water trail shows, a faint
-## bow wave rides in front of his nose with streaks rushing past, and with a shield on only the shield's bow wave
-## shows, never two.
+## Giant Puff's speed look (the developer: the water trail fought the shield, and a bow wave of his own read as a broken
+## piece of shield): in Mega no water trail and no bow wave of his own show, only faint streaks rushing past, and with
+## a shield on the shield's bow wave is the only one.
 
 const RIG := preload("res://scenes/actors/puff/puff_rig.tscn")
 const TuningScript := preload("res://autoload/tuning.gd")
@@ -26,7 +26,7 @@ func _mega(shielded: bool) -> Array:
 	return [model, rig, fx, back]
 
 
-# Each frame: the bow waves on screen (the shield's and the held one) and whether a water trail showed.
+# Each frame: the bow waves on screen (the shield's and any effect's), with no water trail ever.
 func _run(made: Array, seconds: float) -> Array[int]:
 	var model: PuffModel = made[0]
 	var rig: PuffRig = made[1]
@@ -43,9 +43,8 @@ func _run(made: Array, seconds: float) -> Array[int]:
 		var count: int = 1 if rig.shield().speed_look().bow.visible else 0
 		for sprite: Sprite2D in _shown(made):
 			assert_false(sprite.texture.resource_path.contains("water"), "a water trail showed in Mega")
-			if sprite.texture.resource_path.contains("shield_bow"):
+			if sprite.texture.resource_path.contains("bow"):
 				count += 1
-				assert_lte(sprite.modulate.a, 0.3, "Mega's own bow wave should stay faint")
 		bows.append(count)
 	return bows
 
@@ -59,10 +58,13 @@ func _shown(made: Array) -> Array[Sprite2D]:
 	return out
 
 
-func test_mega_shows_a_faint_bow_wave_and_no_water_trail() -> void:
-	var bows: Array[int] = _run(_mega(false), 1.5)
-	assert_eq(bows.max(), 1, "two bow waves at once")
-	assert_eq(bows[-1], 1, "no bow wave in front of giant Puff")
+func test_mega_shows_streaks_but_no_bow_wave_or_water_trail() -> void:
+	var made: Array = _mega(false)
+	var bows: Array[int] = _run(made, 1.5)
+	assert_eq(bows.max(), 0, "a bow wave showed in front of giant Puff without a shield")
+	var streaks: Array[Sprite2D] = _shown(made).filter(
+		func(s: Sprite2D) -> bool: return s.texture.resource_path.contains("streak"))
+	assert_gt(streaks.size(), 0, "Mega's faint streaks should still rush past")
 
 
 func test_with_a_shield_only_one_bow_wave_shows() -> void:

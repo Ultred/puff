@@ -14,6 +14,7 @@ var names: Array[String] = []
 var sprites: Array[Node2D] = []
 
 var _radius: PackedFloat32Array
+var _texture: PackedStringArray
 var _mirror: PackedFloat32Array
 var _angle: PackedFloat32Array
 
@@ -30,6 +31,7 @@ func build(parent: Node2D, wanted: Array[String], data: TuningData, drive: BendD
 		sprite.name = name.to_pascal_case()
 		parent.add_child(sprite)
 		_radius.append(float(entry["radius"]))
+		_texture.append(String(entry["texture"]))
 		_mirror.append(-1.0 if String(entry.get("facing", "right")) == "left" else 1.0)
 		_angle.append(deg_to_rad(float(entry.get("angle", 0.0))))
 		# A mirrored drawing turns the other way, so its correction does too.
@@ -49,6 +51,11 @@ func index(name: String) -> int:
 ## The ball's radius in the pose's texture px.
 func radius(i: int) -> float:
 	return _radius[i]
+
+
+## The pose's texture path (its measured reach is keyed by it).
+func texture(i: int) -> String:
+	return _texture[i]
 
 
 ## Where the pose's nose points in its own texture (unit vector), for checks that the heading stays continuous.

@@ -9,6 +9,8 @@ fever_color = Color(1, 0.69, 0.3, 1)
 mega_color = Color(1, 0.88, 0.45, 1)
 gasp_color = Color(0.8, 0.9, 1.05, 1)
 
+[node name="ShieldBack" type="Node2D" parent="."]
+
 [node name="Squash" type="Node2D" parent="."]
 
 [node name="Shape" type="Node2D" parent="Squash"]

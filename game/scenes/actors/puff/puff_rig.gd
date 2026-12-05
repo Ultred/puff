@@ -41,6 +41,7 @@ var _stretch_x: float = 1.0
 @onready var _squash: Node2D = $Squash
 @onready var _shape: Node2D = $Squash/Shape
 @onready var _shield: ShieldBubble = $Shield
+@onready var _shield_back: Node2D = $ShieldBack
 
 
 func _ready() -> void:
@@ -59,7 +60,7 @@ func _ready() -> void:
 	poses.build(_shape, wanted, data, drive)
 	_swap = PoseSwap.new(_cfg["swap"])
 	_cues = PuffCues.new(_cfg)
-	_shield.setup(_cfg["shield"])
+	_shield.setup(_cfg["shield"], _shield_back)
 
 
 ## A new run: everything settles on the model's current state, with no blend from the last run.
@@ -192,14 +193,14 @@ func _pose_layer(dt: float) -> void:
 	# The bubble widens with a drawing that is longer than it is tall (the charge), eased so it never pops.
 	var rate: float = float(_cfg["shield"]["stretch_per_s"]) * dt
 	_stretch_x = move_toward(_stretch_x, _body.stretch_x if _swap.shown == BODY else 1.0, rate)
-	# A big Puff's bubble hugs him (a smaller ring and less stretch in the dash), so it never balloons over the screen.
+	# Less stretch in the dash; the bubble is sized round the drawings as shown now, spikes and fins included.
 	var shield: Dictionary = _cfg["shield"]
 	var share: float = lerpf(float(shield["stretch_share"]), float(shield["dash_stretch_share"]), m.dash)
 	var shield_stretch: float = lerpf(1.0, _stretch_x, share)
-	var hug: float = lerpf(1.0, float(shield["big_ring_r"]) / float(shield["ring_r"]), m.a)
 	var travel := Vector2(m.speed, m.sink - m.rise)
-	var radius: float = (m.drawn_r * breath + float(shield["gap"])) * hug
-	_shield.step(radius, m.shield, shield_stretch, travel, speed_feel, dt)
+	var outline: ShieldFit.Silhouette = ShieldFit.silhouette(poses, _squash.transform * _shape.transform,
+		float(shield["fit"]["bend_r"]), m.drawn_r)
+	_shield.step(outline, m.shield, shield_stretch, travel, speed_feel, m.mega, dt)
 
 
 # The whole body's turn: pitch, wobble, the swim and sink lean, and the faint's roll.

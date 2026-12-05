@@ -27,6 +27,8 @@ Needs Pillow, numpy, scipy and scikit-image (about 15 s). It writes:
 
 `bend_rigs.py` then measures each frame's bend rig (tail, fins, cheek, and the face circles kept rigid so no bend moves eyes, brows or mouth) into `game/data/bend.json` "poses" (`puff/<anim>_<n>`); bake the weight maps after it with `godot --headless --path game -s res://tools/bend_weights.gd`.
 
+`shield_fit.py` measures what the Bubble Shield is sized by into `game/assets/cast/shield_fit.json`: how far every Puff drawing's paint reaches from its pivot in each direction (spikes, fins and tail included), and the shield drawings' rim outer edge per direction (a spike may sit in the tube, never past its outline). Re-run it after any cut of Puff or of the shield art (about 3 s); `tests/scenes/test_shield_fit.gd` fails on a shown drawing it never measured.
+
 ## How a frame is cut
 
 1. **Frames.** The sheet's white is estimated at every pixel (`art/tools/matting.py`). The `count` largest pieces of strong paint, left to right, are the frames. Each keeps only its body's connected paint, so detached marks (dashes, specks) are dropped, and only the solid paint and ink with everything inside it, plus a 2 px soft rim. Without that, pale specks the render's sharpening left near the outline would be filled in as opaque white.

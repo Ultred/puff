@@ -5,10 +5,10 @@ extends Node2D
 ## art piece ("art") or a cut strip played as a frame animation ("anim", FrameAnim), with a size, place, life, fade,
 ## growth, rise and spin; a strip may name an event it sends Puff's rig on one of its frames ("cue_frame", "cue": the
 ## burst of Mega's power-up squashes him). Effects on Puff sit at a share of his radius and may follow him; the rest
-## stay where they happened and scroll with the sea. "held" effects (Mega's bow wave and streaks) show as long as the
-## rig's motion values they name are up ("when": value -> [from, to], multiplied) and those in "unless" are down, faded
-## and scaled by that; one with "flow_r" slides that far (in Puff's radii) over each "flow_s", from "flow_phase" on,
-## fading in and out, again and again. The rig's own cues ("gasp") are triggers too.
+## stay where they happened and scroll with the sea. "held" effects (Mega's streaks) show as long as the rig's motion
+## values they name are up ("when": value -> [from, to], multiplied), faded by that; one with "flow_r" slides that far
+## (in Puff's radii) over each "flow_s", from "flow_phase" on, fading in and out, again and again. The rig's own cues
+## ("gasp") are triggers too.
 
 var _puff: PuffRig
 var _back: Node2D
@@ -62,7 +62,7 @@ func show_at(scroll: float, delta: float) -> void:
 			_live.remove_at(i)
 	_clock += delta
 	for name: String in _held:
-		_show_held(_held[name], Tuning.data.table("fx.held." + name), delta)
+		_show_held(_held[name], Tuning.data.table("fx.held." + name))
 
 
 func clear() -> void:
@@ -104,28 +104,17 @@ func _place(fx: Dictionary) -> bool:
 	return true
 
 
-func _show_held(sprite: ArtSprite, look: Dictionary, delta: float) -> void:
+func _show_held(sprite: ArtSprite, look: Dictionary) -> void:
 	var amount: float = 1.0
 	var when: Dictionary = look["when"]
 	for value: String in when:
 		var span: Array = when[value]
 		amount *= smoothstep(float(span[0]), float(span[1]), float(_puff.motion.get(value)))
-	var unless: Dictionary = look.get("unless", {})
-	for value: String in unless:
-		var span: Array = unless[value]
-		amount *= 1.0 - smoothstep(float(span[0]), float(span[1]), float(_puff.motion.get(value)))
-	var was: bool = sprite.visible
 	sprite.visible = amount > 0.01
 	if not sprite.visible:
 		return
-	if sprite is FrameAnim:
-		var anim: FrameAnim = sprite
-		if not was:
-			anim.play(anim.at)
-		anim.advance(delta)
 	var r: float = _puff.motion.r
-	var pulse: float = 1.0 + float(look.get("pulse", 0.0)) * sin(TAU * float(look.get("pulse_hz", 1.0)) * _clock)
-	var size: float = float(look["size_r"]) * r * pulse * lerpf(float(look.get("scale_from", 1.0)), 1.0, amount)
+	var size: float = float(look["size_r"]) * r
 	var at: Vector2 = _on_puff(look)
 	if look.has("flow_r"):
 		var k: float = fposmod(_clock / float(look["flow_s"]) + float(look.get("flow_phase", 0.0)), 1.0)

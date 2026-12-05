@@ -225,7 +225,7 @@ func test_rim_bubbles_glide_without_jumps() -> void:
 	var rig: PuffRig = made[1]
 	var last: Array[Vector2] = _rim_points(rig)
 	assert_eq(last.size(), int(_data.table("puff_rig")["shield"]["rim"]["count"]), "every rim bubble should show")
-	var size: float = rig.motion.r * float(_data.table("puff_rig")["shield"]["ring_r"])
+	var size: float = rig.shield().fit().size
 	for i: int in roundi(2.0 / STEP):
 		_run(rig, model, STEP)
 		var now: Array[Vector2] = _rim_points(rig)
